@@ -64,8 +64,12 @@
 
         <!-- ===== Lab 7 · T-069：Checkstyle 规范 ===== -->
         <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
-        <checkstyle.config.location>${maven.multiModuleProjectDirectory}/config/checkstyle/checkstyle.xml</checkstyle.config.location>
-        <checkstyle.suppressions.location>${maven.multiModuleProjectDirectory}/config/checkstyle/suppressions.xml</checkstyle.suppressions.location>
+        <!-- 基准目录用 ${user.dir}（执行 mvn 的目录，即 campus-overflow-student）：
+             ${maven.multiModuleProjectDirectory} 在仓库未提交 .mvn 目录时，随 Maven
+             版本在「pom 所在目录 backend」与「执行目录」之间漂移，CI 上会解析
+             成 backend/config/... 以致找不到规则文件。约定构建命令均在该目录执行。 -->
+        <checkstyle.config.location>${user.dir}/config/checkstyle/checkstyle.xml</checkstyle.config.location>
+        <checkstyle.suppressions.location>${user.dir}/config/checkstyle/suppressions.xml</checkstyle.suppressions.location>
         <!-- 默认拦截违规；仅在采集存量基线时临时覆盖为 false，不允许长期置 false -->
         <checkstyle.failOnViolation>true</checkstyle.failOnViolation>
     </properties>
