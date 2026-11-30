@@ -54,7 +54,11 @@
                 <executions>
                     <execution>
                         <id>unpack-module-classes</id>
-                        <phase>process-classes</phase>
+                        <!-- 必须晚于 test：unpack-dependencies 在 reactor 内要求上游模块已经打包产出 jar；
+                             绑定在 process-classes 时，CI 的「单元测试」步骤（mvn test）会在本模块报
+                             MDEP-98「Artifact has not been packaged yet」。本机因本地仓库留有
+                             0.1.0-SNAPSHOT jar 才不会复现。 -->
+                        <phase>prepare-package</phase>
                         <goals><goal>unpack-dependencies</goal></goals>
                         <configuration>
                             <includeGroupIds>com.campusoverflow</includeGroupIds>
@@ -70,7 +74,9 @@
                 <executions>
                     <execution>
                         <id>copy-bootstrap-classes</id>
-                        <phase>process-classes</phase>
+                        <!-- 与 unpack-module-classes 同步后移：仅 verify 阶段需要这些 classes
+                             汇总覆盖率，mvn test 不应触碰其他模块产物。 -->
+                        <phase>prepare-package</phase>
                         <goals><goal>copy-resources</goal></goals>
                         <configuration>
                             <outputDirectory>${project.build.outputDirectory}</outputDirectory>
