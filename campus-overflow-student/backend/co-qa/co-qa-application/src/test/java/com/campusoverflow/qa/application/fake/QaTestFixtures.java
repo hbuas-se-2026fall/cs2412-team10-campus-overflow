@@ -97,25 +97,6 @@ public final class QaTestFixtures {
         }
     }
 
-    public static class InMemoryComments implements CommentRepository {
-        private final Map<Long, Comment> store = new LinkedHashMap<>();
-        private final AtomicLong sequence = new AtomicLong();
-
-        @Override
-        public Optional<Comment> findById(long id) {
-            return Optional.ofNullable(store.get(id));
-        }
-
-        @Override
-        public Comment save(Comment comment) {
-            if (comment.id() == null) {
-                comment.assignId(sequence.incrementAndGet());
-            }
-            store.put(comment.id(), comment);
-            return comment;
-        }
-    }
-
     public static class StubTags implements TagRepository {
         public final Map<String, Integer> usage = new HashMap<>();
 
