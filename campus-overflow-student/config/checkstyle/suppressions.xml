@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<!--
+  CampusOverflow Lab 7 (T-069) - baseline suppressions.
+
+  Only violations that existed before checkstyle was enabled are listed here,
+  keyed by file + check. New files and new violations are never suppressed and
+  are therefore blocked by mvn verify. Accounting: docs/lab7/evidence/checkstyle-baseline.md
+  (14 LineLength violations in 13 files, measured on main c425836, 2026-11-30).
+  New entries require a reason in the PR description; the list may only shrink.
+-->
+<suppressions>
+    <suppress checks="LineLengthCheck" files=".*outbox[\\/]OutboxRelay\.java"/>
+    <suppress checks="LineLengthCheck" files=".*search[\\/]RelatedQuestionPolicy\.java"/>
+    <suppress checks="LineLengthCheck" files=".*search[\\/]AbstractJdbcSearchAdapter\.java"/>
+    <suppress checks="LineLengthCheck" files=".*search[\\/]JdbcSearchIndex\.java"/>
+    <suppress checks="LineLengthCheck" files=".*domain[\\/]Course\.java"/>
+    <suppress checks="LineLengthCheck" files=".*domain[\\/]User\.java"/>
+    <suppress checks="LineLengthCheck" files=".*crypto[\\/]FieldEncryptor\.java"/>
+    <suppress checks="LineLengthCheck" files=".*persistence[\\/]CourseRepositoryAdapter\.java"/>
+    <suppress checks="LineLengthCheck" files=".*security[\\/]RedisLoginThrottle\.java"/>
+    <suppress checks="LineLengthCheck" files=".*command[\\/]QuestionCommandService\.java"/>
+    <suppress checks="LineLengthCheck" files=".*cache[\\/]RedisViewCounter\.java"/>
+    <suppress checks="LineLengthCheck" files=".*query[\\/]JdbcQaReadModel\.java"/>
+    <suppress checks="LineLengthCheck" files=".*domain[\\/]Bounty\.java"/>
+</suppressions>
