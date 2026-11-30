@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 31e7cf1207b8d082b268a2ac107cd18b_91f33a5eecb111f1a20652540072b1e8
+    ReservedCode1: Y2oTk+d8EzcKL/KTOAI8QVg9BkeGXWYeprGtnhfqZcPDblIVOLhFiL9dgMM87t04hFrSMzt48b/HqCnEuOqLCTi9it2DpOtdlsG4++JaAMh9D2tWVBV+YClRCrPSuKF3ZsuZcC0UeGqK4JCn0ekX+dCWPMWqtz7E2zMIUMEKiY8YZuw7QRayVs1/UGg=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 31e7cf1207b8d082b268a2ac107cd18b_91f33a5eecb111f1a20652540072b1e8
+    ReservedCode2: Y2oTk+d8EzcKL/KTOAI8QVg9BkeGXWYeprGtnhfqZcPDblIVOLhFiL9dgMM87t04hFrSMzt48b/HqCnEuOqLCTi9it2DpOtdlsG4++JaAMh9D2tWVBV+YClRCrPSuKF3ZsuZcC0UeGqK4JCn0ekX+dCWPMWqtz7E2zMIUMEKiY8YZuw7QRayVs1/UGg=
+---
+
 # CI 门禁联调记录（T-068 / T-069 / T-070）
 
 记录 GitHub Actions 流水线在接入双层 JaCoCo 覆盖率门禁与 Checkstyle 后，由「基础设施缺陷导致的红」收敛为「门禁真实判红」的过程。
@@ -5,7 +16,7 @@
 - 仓库：`hbuas-se-2026fall/cs2412-team10-campus-overflow`
 - 工作流文件：仓库根目录 `.github/workflows/ci.yml`（GitHub 仅识别根目录 `.github/workflows/`）
 - 后端 job 默认工作目录：`defaults.run.working-directory: campus-overflow-student`
-- 观察区间：CI #73 ~ #76（2026-11-30）
+- 观察区间：CI #73 ~ #79（2026-11-30）
 
 ## 1. 失败链与根因
 
@@ -74,11 +85,38 @@ Job `后端构建与验证`（id=141815619033，run id=46409280475，sha `8be905
 2. 聚合模块 `co-coverage` 的 BUNDLE 规则与逐类规则均被真实求值，门禁具备判红能力；
 3. 差异仅来自测试覆盖缺口，不再是配置缺陷。
 
-## 4. 当前状态与待办
+## 4. CI #79：补测试后门禁转绿（2026-11-30）
 
-- 基础设施缺陷已清零：unpack 阶段、Checkstyle 路径两处均已修复并在 CI 验证。
-- CI 仍为红，唯一原因是覆盖率未达阈值，属预期内的「门禁判红」，可作为门禁有效性证据留存。
-- 如需 CI 转绿：需为 `com.campusoverflow.qa.domain.Answer`（0.78 → 0.90）、`com.campusoverflow.qa.domain.Comment`（0.84 → 0.90）补充分支覆盖用例，并顺带把 BUNDLE 从 0.68 抬到 0.70。按当前统计（行总数 1761），BUNDLE 需新增约 35 行覆盖。
+补测思路：不改阈值、不关 check，只补真实分支覆盖。
+
+| 新增测试 | 用例数 | 覆盖目标 |
+| --- | --- | --- |
+| `backend/co-reputation/co-reputation-application/src/test/java/com/campusoverflow/reputation/application/BountyServiceTest.java` | 11 | `BountyService` open 权限/积分合法性、settleOnAccept 结算与自身采纳退款、expireDue 回收、latest 视图映射 |
+| `backend/co-qa/co-qa-domain/src/test/java/com/campusoverflow/qa/domain/AnswerCommentEditTest.java` | 7 | `Answer.edit/endorse/softDelete/取值器`、`Comment.reconstitute/取值器` |
+
+- 提交：`4d835dc`（sprint/lab7-quality-gate）、`b0bfb2b`（lab7/t067-t070-quality-gate）
+- run #79 结论：**success**（前端构建 success、后端构建与验证 success、容器镜像构建 success；SonarQube 仍为 skipped，未配置 token）
+- 门禁原文：
+
+```text
+[INFO] Running com.campusoverflow.qa.domain.AnswerCommentEditTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.campusoverflow.reputation.application.BountyServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
+[INFO] BUILD SUCCESS
+```
+
+覆盖率前后对比（行级，聚合模块 `co-coverage`）：
+
+| 指标 | #76 判红 | #79 转绿 | 阈值 |
+| --- | --- | --- | --- |
+| BUNDLE | 0.6863 | **0.7188** | ≥ 0.70 |
+| `qa.domain.Answer` | 0.788 | **1.000** | ≥ 0.90 |
+| `qa.domain.Comment` | 0.844 | **1.000** | ≥ 0.90 |
+| `reputation.application.BountyService` | 1.000 | 1.000 | — |
+
+踩坑记录：新增测试第一次误提交到仓库根 `backend/`（真实构建路径是 `campus-overflow-student/backend/`），CI 检出后不编译这两个文件，门禁数字与 #76 完全一致；改到真实源码树后 #79 一次通过。
 
 ## 5. 证据索引
 
@@ -88,5 +126,9 @@ Job `后端构建与验证`（id=141815619033，run id=46409280475，sha `8be905
 | run #74 后端 job 日志 | `temp/job-74-backend-logs.txt` |
 | run #75 后端 job 日志 | `temp/job-75-backend-logs.txt` |
 | run #76 后端 job 日志 | `temp/job-76-backend-logs.txt` |
+| run #78 后端 job 日志（错路径，未生效） | `temp/job-78-backend-logs.txt` |
+| run #79 后端 job 日志（转绿） | `temp/job79-logs.zip`（实为纯文本日志） |
+| run #79 覆盖率报告归档 | `temp/ci79/cov/` |
 | 本地覆盖率基线 | `evidence/coverage-baseline.md`、`evidence/jacoco/` |
 | 本地 Checkstyle 基线 | `evidence/checkstyle-baseline.md`、`evidence/logs/checkstyle-repo.log` |
+*（内容由AI生成，仅供参考）*
