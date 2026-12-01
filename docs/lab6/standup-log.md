@@ -56,3 +56,23 @@
 2. **main 前端构建持续失败**：自 `7bd8ee4` 起 `前端构建` 为 failure，PR #35（luck970，`fix/frontend-dev-boot`）该阶段为 success，待合并后基于旧 main 的 PR 需 rebase 才能正确判读 CI。
 
 开放 PR 存活时长点检（2026-11-26 实查）：#35（luck970）、#36（houhai6）、#37（Ke-1226）均创建于 2026-11-26，未满 24h；#27（Flagg32）为 draft，长期开放。
+
+---
+
+## 2026-12-01（周二，Sprint 3 T+12）
+
+出席 / 缺席：柯博（T-055~058）书面回报；其余成员回报由 SM 按当日点检归集，本段不代为填写。
+
+关键路径状态：本段只记录 T-055~058 相关进展，搜索侧与通知侧状态以 SM 当日点检为准。
+
+| 成员 | 昨日完成 | 今日计划 | 阻塞 | 证据 |
+| --- | --- | --- | --- | --- |
+| 柯博（T-055~058） | 复核 PR #37 合并后的 main（`c425836`），按 ADR-004「账本为主、余额为派生汇总」逐条比对写入方向，发现 `ReputationLedgerService.record` 先更新派生余额、后追加流水；改为「先查重 → 追加流水 → 更新派生余额」并补次序回归用例；ADR-006 补「删除的级联范围」段落，D-QA-09 处置口径同步写入台账；D-QA-10 由待排期移入已修复 | 提交 D-QA-10 修复 PR 并送评审；修复 D-QA-08（删除问题后通知文案与链接残留，高严重度）；T-059 的 `.feature` 入库后回填对照表「Gherkin 编号」列 | D-QA-08 的修复点在 `co-discovery` 通知侧（`NotificationProjector` / `NotificationService`），与何欣怡 T-052~T-054 同域，需先定由谁改以免同文件双改；T-055 收口仍等 T-059 入库 | 分支 `fix/lab6-reputation-ledger-ke1226`：`c50379c` 代码与用例、`cf01f85` 台账与 ADR，本段随同一 PR 提交；`mvn -B test -pl co-reputation/co-reputation-application -am -Dtest=ReputationChainAcceptanceTest -Dsurefire.failIfNoSpecifiedTests=false` 9 例通过 |
+
+待升级问题（需 PO 或跨团队协调）：
+
+1. **D-QA-08 归属待定**：台账登记在 T-058 范围内，但根因位于通知投影与订阅侧；何欣怡的 T-052~T-054 当前尚无分支，若由其承接需在台账标注转派，否则 `co-discovery` 通知链路存在同文件双改风险。
+2. **T-059 仍未入库**：`docs/backlog/stories/` 无 US-016~US-019 的 `.feature`，T-055 对照表「Gherkin 编号」列保持空缺，Review 上按缺口说明，不改口径为「已覆盖」。
+3. **Retro 交付物未启动**：12-03 课内需交 Sprint 3 Retro，当前无载体文件与责任人，建议 12-02 前认领，否则该交付物将无缓冲。
+
+开放 PR 存活时长点检（2026-12-01 实查）：本段提交前 GitHub 上开放 PR 为 0，`24h 未评审 PR = 0` 达标；本 PR 为当日新建，未满 24h。
