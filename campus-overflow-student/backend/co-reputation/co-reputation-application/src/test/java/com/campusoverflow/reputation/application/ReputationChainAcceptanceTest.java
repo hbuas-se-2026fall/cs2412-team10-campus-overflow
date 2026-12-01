@@ -12,6 +12,7 @@ import com.campusoverflow.reputation.api.event.ReputationChangedEvent;
 import com.campusoverflow.reputation.domain.BadgeType;
 import com.campusoverflow.reputation.domain.Bounty;
 import com.campusoverflow.reputation.domain.BountyRepository;
+import com.campusoverflow.reputation.domain.LedgerEntry;
 import com.campusoverflow.reputation.domain.ReputationAccount;
 import com.campusoverflow.reputation.domain.ReputationReason;
 import com.campusoverflow.shared.audit.AuditTrail;
@@ -154,6 +155,39 @@ class ReputationChainAcceptanceTest {
         assertThat(mismatches.get(0).userId()).isEqualTo(2L);
         assertThat(mismatches.get(0).accountReputation()).isEqualTo(115);
         assertThat(mismatches.get(0).ledgerSum()).isEqualTo(15L);
+    }
+
+    @Test
+    @DisplayName("记账次序：流水先追加，账户余额后更新，落库时流水已存在")
+    void ledgerEntryIsAppendedBeforeAccountIsSaved() {
+        List<Integer> balanceWhenAppending = new ArrayList<>();
+        List<Long> entryCountWhenSaving = new ArrayList<>();
+
+        InMemoryLedger probeLedger = new InMemoryLedger() {
+            @Override
+            public void append(LedgerEntry entry) {
+                balanceWhenAppending.add(accounts.findByUserId(entry.userId())
+                        .map(ReputationAccount::reputation).orElse(0));
+                super.append(entry);
+            }
+        };
+        InMemoryAccounts probeAccounts = new InMemoryAccounts() {
+            @Override
+            public ReputationAccount save(ReputationAccount account) {
+                entryCountWhenSaving.add(
+                        probeLedger.countByUserAndReason(account.userId(), ReputationReason.ANSWER_ACCEPTED));
+                return super.save(account);
+            }
+        };
+
+        ReputationLedgerService service = new ReputationLedgerService(probeAccounts, probeLedger,
+                new BadgeService(badges, events, clock), events, clock);
+        boolean recorded = service.record(2L, "evt-order-1", ReputationReason.ANSWER_ACCEPTED, 15, "ANSWER", 501L);
+
+        assertThat(recorded).isTrue();
+        assertThat(balanceWhenAppending).containsExactly(0);
+        assertThat(entryCountWhenSaving).containsExactly(1L);
+        assertThat(probeAccounts.findByUserId(2L).orElseThrow().reputation()).isEqualTo(15);
     }
 
     private ReputationAccount account(long userId) {

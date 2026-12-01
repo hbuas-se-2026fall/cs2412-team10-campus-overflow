@@ -15,8 +15,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 声誉记账核心：先查重（幂等）→ 改余额 → 追加流水 → 发布 ReputationChanged。
- * 余额与流水在同一事务中提交，保证“余额 = 流水之和”。
+ * 声誉记账核心：先查重（幂等）→ 追加流水 → 更新派生余额 → 发布 ReputationChanged。
+ * 余额与流水在同一事务中提交，保证“余额 = 流水之和”；写入次序遵循 ADR-004：账本为主、余额为派生值。
  */
 @Service
 public class ReputationLedgerService {
@@ -44,9 +44,9 @@ public class ReputationLedgerService {
             return false;
         }
         ReputationAccount account = accounts.findByUserId(userId).orElseGet(() -> ReputationAccount.open(userId, 0));
+        ledger.append(LedgerEntry.of(userId, sourceEventId, reason, delta, refType, refId, clock.instant()));
         account.applyReputation(delta);
         accounts.save(account);
-        ledger.append(LedgerEntry.of(userId, sourceEventId, reason, delta, refType, refId, clock.instant()));
         events.publish(new ReputationChangedEvent(EventIds.next(), clock.instant(), userId, delta,
                 account.reputation(), reason.name()));
         BadgePolicy.forReputation(account.reputation()).forEach(b -> badges.grant(userId, b));
