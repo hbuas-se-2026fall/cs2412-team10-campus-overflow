@@ -1,8 +1,9 @@
 # Lab 6 Sprint3 缺陷台账
 
 > Sprint：Sprint 3　|　实验：Lab 6　|　维护人：柯博（Ke-1226）
-> 模块范围：`co-qa/**`、`co-reputation/**`　|　最近更新：2026-11-26
-> 来源：T-058 优先排查清单三项（搜索投影重试、采纳后声誉与通知事务边界、删除后索引与通知残留）的只读调研，以及 T-055 逐条对照过程中发现的不一致。
+> 模块范围：`co-qa/**`、`co-reputation/**`　|　最近更新：2026-12-01
+> 来源：T-058 优先排查清单三项（搜索投影重试、采纳后声誉与通知事务边界、删除后索引与通知残留）的只读调研，
+> 以及 T-055 逐条对照过程中发现的不一致；2026-12-01 补记 D-QA-10 修复与 D-QA-09 口径。
 
 ## 一、状态说明
 
@@ -40,6 +41,19 @@
 | 修复 PR | #37 |
 | 回归测试 | `TagUsageAndEndorseRegressionTest`：`deletedAnswerCannotBeEndorsed`（断言错误码 `QA-2004` 且未写入认证人）、`activeAnswerCanStillBeEndorsed` |
 
+### D-QA-10　声誉记账写入次序与 ADR-004 不变式相反
+
+| 项 | 内容 |
+| --- | --- |
+| 严重度 | 低 |
+| 位置 | `co-reputation/co-reputation-application/.../application/ReputationLedgerService.java` 的 `record` 方法 |
+| 复现步骤 | 1) 触发一次采纳（回答者 +15）；2) 在账户仓储 `save` 与账本 `append` 上各加一处调用记录；3) 观察先后次序：预期账本在前，实际账户在前 |
+| 实际结果 | 先 `applyReputation` + `accounts.save`，后 `ledger.append`。ADR-004 把 `rep_account.reputation` 定义为账本的派生汇总，写入方向应是「账本 → 余额」；次序相反时，一旦遇到跨事务补偿或人工修数，会先看到余额变动而查不到对应流水 |
+| 根因 | 实现沿用了「先改对象再记流水」的直觉顺序，未对照 ADR-004 的派生方向。同一事务内提交不产生脏数据，因此验收与既有用例都没有暴露 |
+| 修复 | `record` 内改为 `ledger.append(...)` 在前、`applyReputation` + `accounts.save` 在后；类注释同步改为「先查重 → 追加流水 → 更新派生余额」 |
+| 修复 PR | 本 PR（`fix/lab6-reputation-ledger-ke1226`） |
+| 回归测试 | `ReputationChainAcceptanceTest.ledgerEntryIsAppendedBeforeAccountIsSaved`：用探针仓储记录 `append` 时刻的账户余额（应为记账前的 0）与 `save` 时刻的流水条数（应为 1），把次序固化成断言 |
+
 ## 三、已登记待排期
 
 | 编号 | 缺陷 | 严重度 | 位置 | 根因摘要 | 处置建议 |
@@ -50,8 +64,7 @@
 | D-QA-06 | 死信导致「声誉成功 / 通知缺失」半边完成且无检测 | 高 | `ReputationEventHandlers`、`NotificationProjector` | 事件进死信后被永久跳过，各监听器事务相互独立，通知与搜索侧无对账服务 | 需补死信告警与跨上下文对账任务 |
 | D-QA-07 | 排行榜 Redis 写与去重记录非原子 | 中 | `LeaderboardService.on(ReputationChangedEvent)` | `processed_event` 插入与 Redis `ZINCRBY` 不在同一事务，MySQL 提交失败时去重行回滚而 Redis 已累加，重投后分值虚高 | 改为先写 Redis 记录待重算标记，或由定时任务整体重算 |
 | D-QA-08 | 删除问题后通知文案与链接永久残留 | 高（可演示） | `NotificationProjector`、`NotificationService.list` | `ContentDeletedEvent` 仅有 `SearchIndexProjector` 一个消费者，通知侧未订阅；通知在创建时固化 `link=/questions/{id}`，问题删除后点击返回 `QA-1000` | 通知侧订阅删除事件置失效态，或查询时过滤 |
-| D-QA-09 | 管理者删除有回答的问题后回答成孤儿 | 低 | `Question.softDelete` | 不级联软删 `qa_answer`，回答不可从详情页到达但仍存于表内 | 软删语义下可接受，需在 ADR-006 明确口径 |
-| D-QA-10 | 记账顺序与 ADR-004 不变式相反 | 低 | `ReputationLedgerService.record` | 实现为「先改账户余额后追加流水」，文档要求先写流水再改账户；同事务下不产生脏数据 | 随下次改动调整顺序，保持与文档一致 |
+| D-QA-09 | 管理者删除有回答的问题后回答成孤儿 | 低 | `Question.softDelete` | 不级联软删 `qa_answer`，回答不可从详情页到达但仍存于表内 | 软删语义下可接受；口径已于 2026-12-01 补入 `docs/adr/006-软删除.md`「删除的级联范围」 |
 
 ## 四、口径留档
 
@@ -67,4 +80,13 @@ cd backend
 mvn -o -B test -pl co-qa/co-qa-domain,co-qa/co-qa-application -am
 ```
 
-本 PR 提交时结果：`co-qa-domain` 22 个用例、`co-qa-application` 22 个用例全部通过（含新增 `TagUsageAndEndorseRegressionTest` 6 个用例）。集成类用例（D-QA-03 至 D-QA-08 的复现）依赖本机 MySQL 与 Redis，本次未启动，未纳入本 PR 验证范围。
+PR #37 提交时结果：`co-qa-domain` 22 个用例、`co-qa-application` 22 个用例全部通过（含新增 `TagUsageAndEndorseRegressionTest` 6 个用例）。集成类用例（D-QA-03 至 D-QA-08 的复现）依赖本机 MySQL 与 Redis，本次未启动，未纳入该 PR 验证范围。
+
+D-QA-10 的验证命令与结果：
+
+```
+cd backend
+mvn -B test -pl co-reputation/co-reputation-application -am -Dtest=ReputationChainAcceptanceTest -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+2026-12-01 执行结果：`ReputationChainAcceptanceTest` 9 个用例全部通过，含新增的次序用例 `ledgerEntryIsAppendedBeforeAccountIsSaved`。
