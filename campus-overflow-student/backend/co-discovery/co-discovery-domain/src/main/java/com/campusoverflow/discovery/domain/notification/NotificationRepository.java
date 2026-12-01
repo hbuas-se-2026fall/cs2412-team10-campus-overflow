@@ -2,6 +2,7 @@ package com.campusoverflow.discovery.domain.notification;
 
 import com.campusoverflow.shared.page.PageRequest;
 import com.campusoverflow.shared.page.PageResult;
+import java.util.List;
 import java.util.Optional;
 
 public interface NotificationRepository {
@@ -16,4 +17,7 @@ public interface NotificationRepository {
     long countUnread(long recipientId);
 
     int markAllRead(long recipientId);
+
+    /** 引用指定问题的全部通知（用于问题删除后置失效态）。 */
+    List<Notification> findReferencingQuestion(long questionId);
 }

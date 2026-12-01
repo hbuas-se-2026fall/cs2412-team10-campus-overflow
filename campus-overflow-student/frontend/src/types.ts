@@ -94,8 +94,10 @@ export interface Notification {
   id: number;
   type: string;
   title: string;
-  link: string;
+  link: string | null;
   read: boolean;
+  /** 关联问题已被删除：标题带删除标记，link 为空，前端不再渲染跳转。 */
+  invalidated: boolean;
   createdAt: string;
 }
 export interface ReputationProfile {
