@@ -12,17 +12,21 @@ public class Notification {
     private static final int TITLE_MAX_LENGTH = 200;
     private static final int LINK_MAX_LENGTH = 200;
 
+    /** 关联内容被删除后加在标题前的标记，便于用户在通知列表里直接看出该条已失效。 */
+    public static final String DELETED_MARKER = "[内容已删除] ";
+
     private Long id;
     private final long recipientId;
     private final NotificationType type;
-    private final String title;
-    private final String link;
+    private String title;
+    private String link;
     private final String sourceEventId;
     private boolean read;
+    private boolean invalidated;
     private final Instant createdAt;
 
     private Notification(Long id, long recipientId, NotificationType type, String title, String link,
-                         String sourceEventId, boolean read, Instant createdAt) {
+                         String sourceEventId, boolean read, boolean invalidated, Instant createdAt) {
         this.id = id;
         this.recipientId = recipientId;
         this.type = Objects.requireNonNull(type);
@@ -30,6 +34,7 @@ public class Notification {
         this.link = link;
         this.sourceEventId = Objects.requireNonNull(sourceEventId);
         this.read = read;
+        this.invalidated = invalidated;
         this.createdAt = createdAt;
     }
 
@@ -40,12 +45,13 @@ public class Notification {
             throw new BusinessRuleException("DIS-1003", "通知标题不能为空");
         }
         return new Notification(null, recipientId, type, truncate(title, TITLE_MAX_LENGTH),
-                truncate(link, LINK_MAX_LENGTH), sourceEventId, false, now);
+                truncate(link, LINK_MAX_LENGTH), sourceEventId, false, false, now);
     }
 
     public static Notification reconstitute(Long id, long recipientId, NotificationType type, String title,
-                                            String link, String sourceEventId, boolean read, Instant createdAt) {
-        return new Notification(id, recipientId, type, title, link, sourceEventId, read, createdAt);
+                                            String link, String sourceEventId, boolean read, boolean invalidated,
+                                            Instant createdAt) {
+        return new Notification(id, recipientId, type, title, link, sourceEventId, read, invalidated, createdAt);
     }
 
     /** 已读状态只能由接收人本人推进，且不可逆（重复标记为已读是幂等的）。 */
@@ -54,6 +60,19 @@ public class Notification {
             throw new ForbiddenException("DIS-3001", "只能操作自己的通知");
         }
         this.read = true;
+    }
+
+    /**
+     * 关联内容（问题）被删除后使通知失效：清空跳转链接，避免点进已删除内容报 QA-1000；
+     * 标题加删除标记，保留事件痕迹供用户回溯。重复失效是幂等的。
+     */
+    public void invalidate() {
+        if (invalidated) {
+            return;
+        }
+        this.invalidated = true;
+        this.link = null;
+        this.title = truncate(DELETED_MARKER + (title == null ? "" : title), TITLE_MAX_LENGTH);
     }
 
     public void assignId(long id) {
@@ -67,6 +86,7 @@ public class Notification {
     public String link() { return link; }
     public String sourceEventId() { return sourceEventId; }
     public boolean read() { return read; }
+    public boolean invalidated() { return invalidated; }
     public Instant createdAt() { return createdAt; }
 
     private static String truncate(String value, int max) {

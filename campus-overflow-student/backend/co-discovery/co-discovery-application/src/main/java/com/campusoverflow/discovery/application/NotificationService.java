@@ -43,6 +43,7 @@ public class NotificationService {
     }
 
     private static NotificationView toView(Notification n) {
-        return new NotificationView(n.id(), n.type().name(), n.title(), n.link(), n.read(), n.createdAt());
+        return new NotificationView(n.id(), n.type().name(), n.title(), n.link(), n.read(), n.invalidated(),
+                n.createdAt());
     }
 }

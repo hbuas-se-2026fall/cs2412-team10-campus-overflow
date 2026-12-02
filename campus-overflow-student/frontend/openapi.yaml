@@ -578,8 +578,11 @@ components:
         id: { type: integer }
         type: { type: string }
         title: { type: string }
-        link: { type: string }
+        # 关联问题被删除后置空，前端不再渲染跳转（D-QA-08）
+        link: { type: string, nullable: true }
         read: { type: boolean }
+        # 关联问题已删除：标题带 [内容已删除] 前缀，链接为空
+        invalidated: { type: boolean }
         createdAt: { type: string, format: date-time }
 
     NotificationPage:
