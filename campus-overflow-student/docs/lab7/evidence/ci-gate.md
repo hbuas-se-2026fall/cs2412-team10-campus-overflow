@@ -118,6 +118,23 @@ Job `后端构建与验证`（id=141815619033，run id=46409280475，sha `8be905
 
 踩坑记录：新增测试第一次误提交到仓库根 `backend/`（真实构建路径是 `campus-overflow-student/backend/`），CI 检出后不编译这两个文件，门禁数字与 #76 完全一致；改到真实源码树后 #79 一次通过。
 
+### 4.1 归档日志与索引推送后的复跑（run #90）
+
+把 `evidence/logs/` 下的 10 份原始日志与更新后的 `README.md` 推送回 `sprint/lab7-quality-gate` 后，CI 自动触发 run #90（id=47005534408，2026-12-03）。
+
+| 步骤 | 结论 |
+| --- | --- |
+| 5 编译 | success |
+| 6 单元测试 | success |
+| 7 架构约束检查 | success |
+| 8 规范检查（Checkstyle） | success |
+| 9 覆盖率采集（单元） | success |
+| 10 集成测试与覆盖率门禁 | **success**（`All coverage checks have been met.`） |
+| 11 SonarQube 扫描 | skipped（未配置 `SONAR_TOKEN`） |
+| 12/13 归档报告 | success |
+
+三个 job（前端构建 success、后端构建与验证 success、容器镜像构建 success）全绿。该 run 证明：**证据归档动作本身不影响门禁判定，分支在归档后仍为绿**，可作为"日志已推、门禁仍过"的直接凭据。
+
 ## 5. 证据索引
 
 | 内容 | 位置 |
