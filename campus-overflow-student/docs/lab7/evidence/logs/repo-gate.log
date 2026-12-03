@@ -1,0 +1,1559 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] CampusOverflow :: Parent                                           [pom]
+[INFO] CampusOverflow :: Shared Kernel                                    [jar]
+[INFO] CampusOverflow :: Identity 身份与认证                                   [pom]
+[INFO] Identity 身份与认证 :: api（发布语言）                                        [jar]
+[INFO] Identity 身份与认证 :: domain（纯 Java）                                   [jar]
+[INFO] Identity 身份与认证 :: application（用例编排）                                [jar]
+[INFO] Identity 身份与认证 :: infrastructure（持久化与适配器）                          [jar]
+[INFO] Identity 身份与认证 :: interfaces（REST 接口层）                             [jar]
+[INFO] CampusOverflow :: Q&A 问答核心                                         [pom]
+[INFO] Q&A 问答核心 :: api（发布语言）                                              [jar]
+[INFO] Q&A 问答核心 :: domain（纯 Java）                                         [jar]
+[INFO] Q&A 问答核心 :: application（用例编排）                                      [jar]
+[INFO] Q&A 问答核心 :: infrastructure（持久化与适配器）                                [jar]
+[INFO] Q&A 问答核心 :: interfaces（REST 接口层）                                   [jar]
+[INFO] CampusOverflow :: Reputation 声誉与激励                                 [pom]
+[INFO] Reputation 声誉与激励 :: api（发布语言）                                      [jar]
+[INFO] Reputation 声誉与激励 :: domain（纯 Java）                                 [jar]
+[INFO] Reputation 声誉与激励 :: application（用例编排）                              [jar]
+[INFO] Reputation 声誉与激励 :: infrastructure（持久化与适配器）                        [jar]
+[INFO] Reputation 声誉与激励 :: interfaces（REST 接口层）                           [jar]
+[INFO] CampusOverflow :: Discovery 内容发现                                   [pom]
+[INFO] Discovery 内容发现 :: api（发布语言）                                        [jar]
+[INFO] Discovery 内容发现 :: domain（纯 Java）                                   [jar]
+[INFO] Discovery 内容发现 :: application（用例编排）                                [jar]
+[INFO] Discovery 内容发现 :: infrastructure（持久化与适配器）                          [jar]
+[INFO] Discovery 内容发现 :: interfaces（REST 接口层）                             [jar]
+[INFO] CampusOverflow :: Bootstrap（启动装配）                                  [jar]
+[INFO] CampusOverflow :: Coverage Gate                                    [jar]
+[INFO] 
+[INFO] -----------------< com.campusoverflow:campus-overflow >-----------------
+[INFO] Building CampusOverflow :: Parent 0.1.0-SNAPSHOT                  [1/28]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ campus-overflow ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ campus-overflow ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ campus-overflow ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ campus-overflow ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-shared-kernel >-----------------
+[INFO] Building CampusOverflow :: Shared Kernel 0.1.0-SNAPSHOT           [2/28]
+[INFO]   from co-shared-kernel\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-shared-kernel ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-shared-kernel\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-shared-kernel\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-shared-kernel\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-shared-kernel ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.shared.util.MaskingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.266 s -- in com.campusoverflow.shared.util.MaskingTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-shared-kernel ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-shared-kernel ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-shared-kernel ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-shared-kernel ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------------< com.campusoverflow:co-identity >-------------------
+[INFO] Building CampusOverflow :: Identity 身份与认证 0.1.0-SNAPSHOT          [3/28]
+[INFO]   from co-identity\pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-identity ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-identity ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-identity ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-identity ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -----------------< com.campusoverflow:co-identity-api >-----------------
+[INFO] Building Identity 身份与认证 :: api（发布语言） 0.1.0-SNAPSHOT               [4/28]
+[INFO]   from co-identity\co-identity-api\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-identity-api ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-identity-api ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-api\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-identity-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-identity-api ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-identity-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-identity-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-identity-api ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-identity-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-identity-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-identity-api ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ---------------< com.campusoverflow:co-identity-domain >----------------
+[INFO] Building Identity 身份与认证 :: domain（纯 Java） 0.1.0-SNAPSHOT          [5/28]
+[INFO]   from co-identity\co-identity-domain\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-identity-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-identity-domain ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-domain\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-identity-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-identity-domain ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-domain\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-identity-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-identity-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.identity.domain.CourseTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.317 s -- in com.campusoverflow.identity.domain.CourseTest
+[INFO] Running com.campusoverflow.identity.domain.UserTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.campusoverflow.identity.domain.UserTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-identity-domain ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-identity-domain ---
+[INFO] 
+[INFO] --- jacoco:0.8.12:check (check-domain-coverage) @ co-identity-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file:C:\co6c\campus-overflow-student\backend\co-identity\co-identity-domain\target\jacoco.exec
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-identity-domain ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-identity-domain ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-identity-application >-------------
+[INFO] Building Identity 身份与认证 :: application（用例编排） 0.1.0-SNAPSHOT       [6/28]
+[INFO]   from co-identity\co-identity-application\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-identity-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-identity-application ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-application\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-identity-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-identity-application ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-application\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-identity-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-identity-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.identity.application.CrossCutIdentityServiceTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.382 s -- in com.campusoverflow.identity.application.CrossCutIdentityServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-identity-application ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-identity-application ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-identity-application ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-identity-application ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -----------< com.campusoverflow:co-identity-infrastructure >------------
+[INFO] Building Identity 身份与认证 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [7/28]
+[INFO]   from co-identity\co-identity-infrastructure\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-identity-infrastructure ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-identity-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-identity-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-identity-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-identity-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-identity-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-identity-infrastructure ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-identity-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-identity-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-identity-infrastructure ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-identity-interfaces >--------------
+[INFO] Building Identity 身份与认证 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT    [8/28]
+[INFO]   from co-identity\co-identity-interfaces\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-identity-interfaces ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-identity-interfaces ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-interfaces\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-identity-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-identity-interfaces ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-identity\co-identity-interfaces\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-identity-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-identity-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-identity-interfaces ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-identity-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-identity-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-identity-interfaces ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------------< com.campusoverflow:co-qa >----------------------
+[INFO] Building CampusOverflow :: Q&A 问答核心 0.1.0-SNAPSHOT                [9/28]
+[INFO]   from co-qa\pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-qa ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-qa ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-qa ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-qa ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --------------------< com.campusoverflow:co-qa-api >--------------------
+[INFO] Building Q&A 问答核心 :: api（发布语言） 0.1.0-SNAPSHOT                    [10/28]
+[INFO]   from co-qa\co-qa-api\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-qa-api ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-qa-api ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-api\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-qa-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-qa-api ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-qa-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-qa-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-qa-api ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-qa-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-qa-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-qa-api ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-qa-domain >-------------------
+[INFO] Building Q&A 问答核心 :: domain（纯 Java） 0.1.0-SNAPSHOT               [11/28]
+[INFO]   from co-qa\co-qa-domain\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-qa-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-qa-domain ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-domain\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-qa-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-qa-domain ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-domain\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-qa-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-qa-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.qa.domain.AnswerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.244 s -- in com.campusoverflow.qa.domain.AnswerTest
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest$EditingAndDeleting
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.campusoverflow.qa.domain.QuestionTest$EditingAndDeleting
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest$Accepting
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.campusoverflow.qa.domain.QuestionTest$Accepting
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest$Posting
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in com.campusoverflow.qa.domain.QuestionTest$Posting
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in com.campusoverflow.qa.domain.QuestionTest
+[INFO] Running com.campusoverflow.qa.domain.VoteAndCommentTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.campusoverflow.qa.domain.VoteAndCommentTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-qa-domain ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-qa-domain ---
+[INFO] 
+[INFO] --- jacoco:0.8.12:check (check-domain-coverage) @ co-qa-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file:C:\co6c\campus-overflow-student\backend\co-qa\co-qa-domain\target\jacoco.exec
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-qa-domain ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-qa-domain ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-qa-application >----------------
+[INFO] Building Q&A 问答核心 :: application（用例编排） 0.1.0-SNAPSHOT            [12/28]
+[INFO]   from co-qa\co-qa-application\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-qa-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-qa-application ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-application\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-qa-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-qa-application ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-application\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-qa-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-qa-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.qa.application.command.AnswerAndVoteServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.415 s -- in com.campusoverflow.qa.application.command.AnswerAndVoteServiceTest
+[INFO] Running com.campusoverflow.qa.application.command.US012AcceptCrossTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.campusoverflow.qa.application.command.US012AcceptCrossTest
+[INFO] Running com.campusoverflow.qa.application.query.QuestionQueryServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s -- in com.campusoverflow.qa.application.query.QuestionQueryServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-qa-application ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-qa-application ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-qa-application ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-qa-application ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --------------< com.campusoverflow:co-qa-infrastructure >---------------
+[INFO] Building Q&A 问答核心 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT      [13/28]
+[INFO]   from co-qa\co-qa-infrastructure\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-qa-infrastructure ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-qa-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-qa-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-qa-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-qa-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-qa-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-qa-infrastructure ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-qa-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-qa-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-qa-infrastructure ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-qa-interfaces >-----------------
+[INFO] Building Q&A 问答核心 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT         [14/28]
+[INFO]   from co-qa\co-qa-interfaces\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-qa-interfaces ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-qa-interfaces ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-interfaces\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-qa-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-qa-interfaces ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-qa\co-qa-interfaces\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-qa-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-qa-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-qa-interfaces ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-qa-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-qa-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-qa-interfaces ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-reputation >------------------
+[INFO] Building CampusOverflow :: Reputation 声誉与激励 0.1.0-SNAPSHOT       [15/28]
+[INFO]   from co-reputation\pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-reputation ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-reputation ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-reputation ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-reputation ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-reputation-api >----------------
+[INFO] Building Reputation 声誉与激励 :: api（发布语言） 0.1.0-SNAPSHOT            [16/28]
+[INFO]   from co-reputation\co-reputation-api\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-reputation-api ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-reputation-api ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-api\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-reputation-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-reputation-api ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-reputation-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-reputation-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-reputation-api ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-reputation-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-reputation-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-reputation-api ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --------------< com.campusoverflow:co-reputation-domain >---------------
+[INFO] Building Reputation 声誉与激励 :: domain（纯 Java） 0.1.0-SNAPSHOT       [17/28]
+[INFO]   from co-reputation\co-reputation-domain\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-reputation-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-reputation-domain ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-domain\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-reputation-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-reputation-domain ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-domain\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-reputation-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-reputation-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.reputation.domain.BountyAndAccountTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.335 s -- in com.campusoverflow.reputation.domain.BountyAndAccountTest
+[INFO] Running com.campusoverflow.reputation.domain.ReputationRulebookTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.173 s -- in com.campusoverflow.reputation.domain.ReputationRulebookTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-reputation-domain ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-reputation-domain ---
+[INFO] 
+[INFO] --- jacoco:0.8.12:check (check-domain-coverage) @ co-reputation-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file:C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-domain\target\jacoco.exec
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-reputation-domain ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-reputation-domain ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-reputation-application >------------
+[INFO] Building Reputation 声誉与激励 :: application（用例编排） 0.1.0-SNAPSHOT    [18/28]
+[INFO]   from co-reputation\co-reputation-application\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-reputation-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-reputation-application ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-application\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-reputation-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-reputation-application ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-application\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-reputation-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-reputation-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.reputation.application.ReputationQueryServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.315 s -- in com.campusoverflow.reputation.application.ReputationQueryServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-reputation-application ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-reputation-application ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-reputation-application ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-reputation-application ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------< com.campusoverflow:co-reputation-infrastructure >-----------
+[INFO] Building Reputation 声誉与激励 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [19/28]
+[INFO]   from co-reputation\co-reputation-infrastructure\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-reputation-infrastructure ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-reputation-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-reputation-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-reputation-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-reputation-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-reputation-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-reputation-infrastructure ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-reputation-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-reputation-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-reputation-infrastructure ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-reputation-interfaces >-------------
+[INFO] Building Reputation 声誉与激励 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT [20/28]
+[INFO]   from co-reputation\co-reputation-interfaces\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-reputation-interfaces ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-reputation-interfaces ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-interfaces\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-reputation-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-reputation-interfaces ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-reputation\co-reputation-interfaces\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-reputation-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-reputation-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-reputation-interfaces ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-reputation-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-reputation-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-reputation-interfaces ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-discovery >-------------------
+[INFO] Building CampusOverflow :: Discovery 内容发现 0.1.0-SNAPSHOT         [21/28]
+[INFO]   from co-discovery\pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-discovery ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-discovery ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-discovery ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-discovery ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-discovery-api >-----------------
+[INFO] Building Discovery 内容发现 :: api（发布语言） 0.1.0-SNAPSHOT              [22/28]
+[INFO]   from co-discovery\co-discovery-api\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-discovery-api ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-discovery-api ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-api\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-discovery-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-discovery-api ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-discovery-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-discovery-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-discovery-api ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-discovery-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-discovery-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-discovery-api ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ---------------< com.campusoverflow:co-discovery-domain >---------------
+[INFO] Building Discovery 内容发现 :: domain（纯 Java） 0.1.0-SNAPSHOT         [23/28]
+[INFO]   from co-discovery\co-discovery-domain\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-discovery-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-discovery-domain ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-domain\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-discovery-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-discovery-domain ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-domain\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-discovery-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-discovery-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.discovery.domain.DiscoveryDomainTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.288 s -- in com.campusoverflow.discovery.domain.DiscoveryDomainTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-discovery-domain ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-discovery-domain ---
+[INFO] 
+[INFO] --- jacoco:0.8.12:check (check-domain-coverage) @ co-discovery-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file:C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-domain\target\jacoco.exec
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-discovery-domain ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-discovery-domain ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-discovery-application >-------------
+[INFO] Building Discovery 内容发现 :: application（用例编排） 0.1.0-SNAPSHOT      [24/28]
+[INFO]   from co-discovery\co-discovery-application\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-discovery-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-discovery-application ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-application\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-discovery-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-discovery-application ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-application\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-discovery-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-discovery-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.discovery.application.DiscoveryQueryServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.290 s -- in com.campusoverflow.discovery.application.DiscoveryQueryServiceTest
+[INFO] Running com.campusoverflow.discovery.application.SearchIndexProjectorTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in com.campusoverflow.discovery.application.SearchIndexProjectorTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-discovery-application ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-discovery-application ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-discovery-application ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-discovery-application ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -----------< com.campusoverflow:co-discovery-infrastructure >-----------
+[INFO] Building Discovery 内容发现 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [25/28]
+[INFO]   from co-discovery\co-discovery-infrastructure\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-discovery-infrastructure ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-discovery-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-discovery-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-discovery-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-discovery-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-discovery-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-discovery-infrastructure ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-discovery-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-discovery-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-discovery-infrastructure ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-discovery-interfaces >-------------
+[INFO] Building Discovery 内容发现 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT   [26/28]
+[INFO]   from co-discovery\co-discovery-interfaces\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-discovery-interfaces ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-discovery-interfaces ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-interfaces\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-discovery-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-discovery-interfaces ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-discovery\co-discovery-interfaces\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-discovery-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-discovery-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-discovery-interfaces ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-discovery-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-discovery-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-discovery-interfaces ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-bootstrap >-------------------
+[INFO] Building CampusOverflow :: Bootstrap（启动装配） 0.1.0-SNAPSHOT        [27/28]
+[INFO]   from co-bootstrap\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-bootstrap ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-bootstrap ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-bootstrap ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-bootstrap\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.bootstrap.web.TraceIdFilterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.395 s -- in com.campusoverflow.bootstrap.web.TraceIdFilterTest
+[INFO] Running com.campusoverflow.architecture.ArchitectureTest
+13:16:06.906 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.10
+13:16:09.402 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.10
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.573 s -- in com.campusoverflow.architecture.ArchitectureTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-bootstrap ---
+[INFO] 
+[INFO] --- spring-boot:3.4.5:repackage (repackage) @ co-bootstrap ---
+[INFO] Replacing main artifact C:\co6c\campus-overflow-student\backend\co-bootstrap\target\campus-overflow.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\co6c\campus-overflow-student\backend\co-bootstrap\target\campus-overflow.jar.original
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.CampusOverflowFlowIT
+13:16:12.046 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.campusoverflow.CampusOverflowApplication for test class com.campusoverflow.CampusOverflowFlowIT
+13:16:11,354 |-INFO in ch.qos.logback.classic.LoggerContext[default] - This is logback-classic version 1.5.18
+13:16:11,357 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - Here is a list of configurators discovered as a service, by rank: 
+13:16:11,357 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
+13:16:11,357 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
+13:16:11,357 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
+13:16:11,370 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+13:16:11,370 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - Trying to configure with ch.qos.logback.classic.joran.SerializedModelConfigurator
+13:16:11,372 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - Constructed configurator of type class ch.qos.logback.classic.joran.SerializedModelConfigurator
+13:16:11,375 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.scmo]
+13:16:11,375 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.scmo]
+13:16:11,375 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - ch.qos.logback.classic.joran.SerializedModelConfigurator.configure() call lasted 3 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+13:16:11,375 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+13:16:11,376 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+13:16:11,376 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+13:16:11,376 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.xml]
+13:16:11,376 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+13:16:11,376 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - Trying to configure with ch.qos.logback.classic.BasicConfigurator
+13:16:11,378 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - Constructed configurator of type class ch.qos.logback.classic.BasicConfigurator
+13:16:11,378 |-INFO in ch.qos.logback.classic.BasicConfigurator@194eae3e - Setting up default configuration.
+13:16:11,408 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - BEWARE: Writing to the console can be very slow. Avoid logging to the 
+13:16:11,408 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - console in production environments, especially in high volume systems.
+13:16:11,408 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#slowConsole
+13:16:11,409 |-INFO in ch.qos.logback.classic.util.ContextInitializer@49f41c2e - ch.qos.logback.classic.BasicConfigurator.configure() call lasted 31 milliseconds. ExecutionStatus=NEUTRAL
+13:16:12,706 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@2ab39942 - value "logs" substituted for "${LOG_DIR:-logs}"
+13:16:12,706 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@2ab39942 - value "logs/campus-overflow.json" substituted for "${LOG_DIR}/${APP_NAME}.json"
+13:16:12,709 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Registering a new ReconfigureOnChangeTask ReconfigureOnChangeTask(born:1796015772708)
+13:16:12,711 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Will scan for changes in [ConfigurationWatchList(mainURL=file:/C:/co6c/campus-overflow-student/backend/co-bootstrap/target/classes/logback-spring.xml, fileWatchList={C:\co6c\campus-overflow-student\backend\co-bootstrap\target\classes\logback-spring.xml}, urlWatchList=[})] 
+13:16:12,711 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Setting ReconfigureOnChangeTask scanning period to 1 minutes
+13:16:12,713 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [JSON_CONSOLE] not referenced. Skipping further processing.
+13:16:12,713 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [JSON_FILE]
+13:16:12,713 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+13:16:12,724 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@2ab39942 - value "logs/campus-overflow.json" substituted for "${LOG_FILE}"
+13:16:12,727 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@2ab39942 - value "logs/archive/campus-overflow.%d{yyyy-MM-dd}.%i.json.gz" substituted for "${LOG_DIR}/archive/${APP_NAME}.%d{yyyy-MM-dd}.%i.json.gz"
+13:16:12,734 |-INFO in c.q.l.core.rolling.SizeAndTimeBasedRollingPolicy@1679322976 - setting totalSizeCap to 1 GB
+13:16:12,738 |-INFO in c.q.l.core.rolling.SizeAndTimeBasedRollingPolicy@1679322976 - Archive files will be limited to [100 MB] each.
+13:16:12,738 |-INFO in c.q.l.core.rolling.SizeAndTimeBasedRollingPolicy@1679322976 - Will use gz compression
+13:16:12,751 |-INFO in c.q.l.core.rolling.SizeAndTimeBasedRollingPolicy@1679322976 - Will use the pattern logs/archive/campus-overflow.%d{yyyy-MM-dd}.%i.json for the active file
+13:16:12,753 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@de40aa1 - The date pattern is 'yyyy-MM-dd' from file name pattern 'logs/archive/campus-overflow.%d{yyyy-MM-dd}.%i.json.gz'.
+13:16:12,753 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@de40aa1 - Roll-over at midnight.
+13:16:12,754 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@de40aa1 - Setting initial period to 2026-11-25T00:52:07.218Z
+13:16:12,786 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@2ab39942 - value "{"app":"campus-overflow","env":"local"}" substituted for "{"app":"${APP_NAME}","env":"${APP_ENV}"}"
+13:16:12,787 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [net.logstash.logback.fieldnames.LogstashFieldNames] for [fieldNames] property
+13:16:13,052 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[JSON_FILE] - Active log file name: logs/campus-overflow.json
+13:16:13,053 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[JSON_FILE] - Setting currentFileLength to 314876 for logs\campus-overflow.json
+13:16:13,053 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[JSON_FILE] - File property is set to [logs/campus-overflow.json]
+13:16:13,055 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [TEXT_CONSOLE]
+13:16:13,055 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+13:16:13,055 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+13:16:13,074 |-INFO in ch.qos.logback.core.ConsoleAppender[TEXT_CONSOLE] - BEWARE: Writing to the console can be very slow. Avoid logging to the 
+13:16:13,074 |-INFO in ch.qos.logback.core.ConsoleAppender[TEXT_CONSOLE] - console in production environments, especially in high volume systems.
+13:16:13,074 |-INFO in ch.qos.logback.core.ConsoleAppender[TEXT_CONSOLE] - See also https://logback.qos.ch/codes.html#slowConsole
+13:16:13,074 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+13:16:13,074 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@61b76a7d - Propagating INFO level on Logger[ROOT] onto the JUL framework
+13:16:13,076 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [JSON_FILE] to Logger[ROOT]
+13:16:13,076 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+13:16:13,076 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [TEXT_CONSOLE] to Logger[ROOT]
+13:16:13,076 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.campusoverflow] to INFO
+13:16:13,076 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@61b76a7d - Propagating INFO level on Logger[com.campusoverflow] onto the JUL framework
+13:16:13,076 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.web] to INFO
+13:16:13,076 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@61b76a7d - Propagating INFO level on Logger[org.springframework.web] onto the JUL framework
+13:16:13,076 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.hibernate.SQL] to WARN
+13:16:13,076 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@61b76a7d - Propagating WARN level on Logger[org.hibernate.SQL] onto the JUL framework
+13:16:13,076 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@57f89680 - End of configuration.
+13:16:13,076 |-INFO in org.springframework.boot.logging.logback.SpringBootJoranConfigurator@70bc9070 - Registering current configuration as safe fallback point
+
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.5)
+
+13:16:13.119 INFO  [background-preinit] [] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.2.Final
+13:16:13.196 INFO  [main] [] c.c.CampusOverflowFlowIT - Starting CampusOverflowFlowIT using Java 21.0.10 with PID 29684 (started by zyz in C:\co6c\campus-overflow-student\backend\co-bootstrap)
+13:16:13.197 DEBUG [main] [] c.c.CampusOverflowFlowIT - Running with Spring Boot v3.4.5, Spring v6.2.6
+13:16:13.199 INFO  [main] [] c.c.CampusOverflowFlowIT - No active profile set, falling back to 1 default profile: "dev"
+13:16:14.858 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+13:16:14.859 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+13:16:15.126 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 250 ms. Found 12 JPA repository interfaces.
+13:16:15.143 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+13:16:15.145 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+13:16:15.167 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.identity.infrastructure.persistence.CourseJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.167 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.identity.infrastructure.persistence.CourseMemberJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.168 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.identity.infrastructure.persistence.UserJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.168 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.qa.infrastructure.persistence.AnswerJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.168 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.qa.infrastructure.persistence.CommentJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.170 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.qa.infrastructure.persistence.QuestionJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.170 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.qa.infrastructure.persistence.VoteJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.170 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.reputation.infrastructure.persistence.AccountJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.170 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.reputation.infrastructure.persistence.BadgeJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.172 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.reputation.infrastructure.persistence.BountyJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.172 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.reputation.infrastructure.persistence.LedgerJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.172 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.discovery.infrastructure.notification.NotificationJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+13:16:15.172 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 15 ms. Found 0 Redis repository interfaces.
+13:16:16.257 INFO  [main] [] com.zaxxer.hikari.HikariDataSource - co-pool - Starting...
+13:16:16.640 INFO  [main] [] com.zaxxer.hikari.pool.HikariPool - co-pool - Added connection com.mysql.cj.jdbc.ConnectionImpl@3df463da
+13:16:16.642 INFO  [main] [] com.zaxxer.hikari.HikariDataSource - co-pool - Start completed.
+13:16:16.703 INFO  [main] [] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://127.0.0.1:3307/campus_overflow_it (MySQL 8.4)
+13:16:16.719 WARN  [main] [] o.f.c.i.database.base.Database - Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+13:16:16.749 INFO  [main] [] o.f.c.i.command.clean.CleanExecutor - Successfully dropped pre-schema database level objects (execution time 00:00.002s)
+13:16:16.936 INFO  [main] [] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `campus_overflow_it` (execution time 00:00.185s)
+13:16:16.942 INFO  [main] [] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `campus_overflow_it` (execution time 00:00.005s)
+13:16:16.944 INFO  [main] [] o.f.c.i.command.clean.CleanExecutor - Successfully dropped post-schema database level objects (execution time 00:00.001s)
+13:16:16.960 WARN  [main] [] o.f.c.i.database.base.Database - Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+13:16:16.985 INFO  [main] [] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `campus_overflow_it`.`flyway_schema_history` does not exist yet
+13:16:16.988 INFO  [main] [] o.f.core.internal.command.DbValidate - Successfully validated 5 migrations (execution time 00:00.024s)
+13:16:17.004 INFO  [main] [] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `campus_overflow_it`.`flyway_schema_history` ...
+13:16:17.053 INFO  [main] [] o.f.core.internal.command.DbMigrate - Current version of schema `campus_overflow_it`: << Empty Schema >>
+13:16:17.074 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202609010001 - platform init"
+13:16:17.133 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202609010100 - identity init"
+13:16:17.189 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202609010200 - qa init"
+13:16:17.263 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202609010300 - reputation init"
+13:16:17.329 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202609010400 - discovery init"
+13:16:17.424 INFO  [main] [] o.f.core.internal.command.DbMigrate - Successfully applied 5 migrations to schema `campus_overflow_it`, now at version v202609010400 (execution time 00:00.265s)
+13:16:17.564 INFO  [main] [] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+13:16:17.626 INFO  [main] [] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.6.13.Final
+13:16:17.667 INFO  [main] [] o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+13:16:17.958 INFO  [main] [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+13:16:18.048 INFO  [main] [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (co-pool)']
+	Database driver: undefined/unknown
+	Database version: 8.4.8
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+13:16:19.251 INFO  [main] [] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+13:16:19.254 INFO  [main] [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+13:16:20.249 INFO  [main] [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name dbUserDetailsService
+13:16:20.710 INFO  [main] [] o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+13:16:23.018 INFO  [main] [] o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoints beneath base path '/actuator'
+13:16:23.781 DEBUG [main] [] c.c.bootstrap.web.TraceIdFilter - Filter 'traceIdFilter' configured for use
+13:16:23.783 INFO  [main] [] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+13:16:23.783 INFO  [main] [] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+13:16:23.784 INFO  [main] [] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 1 ms
+13:16:23.864 INFO  [main] [] c.c.CampusOverflowFlowIT - Started CampusOverflowFlowIT in 11.605 seconds (process running for 13.652)
+13:16:23.881 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:23.882 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\zyz\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+13:16:24.858 DEBUG [main] [4cd00a7df9c6458b8f56b9159384c5a9] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:24.859 DEBUG [main] [4cd00a7df9c6458b8f56b9159384c5a9] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+13:16:24.862 DEBUG [main] [4cd00a7df9c6458b8f56b9159384c5a9] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:24.862 DEBUG [main] [4cd00a7df9c6458b8f56b9159384c5a9] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+13:16:29.195 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:29.195 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+13:16:29.199 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.199 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?)]
+13:16:29.200 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:29.200 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?) ORDER BY id]
+13:16:29.242 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.242 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+13:16:29.296 DEBUG [main] [3263d4306f8240f998d75bfb631cd617] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.296 DEBUG [main] [3263d4306f8240f998d75bfb631cd617] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+13:16:29.352 DEBUG [main] [8c94ecd4dfaf4a0ead4521aa1ef14a78] o.s.jdbc.core.JdbcTemplate - Executing SQL batch update [INSERT INTO qa_tag (name, question_count) VALUES (?, GREATEST(?, 0))
+ON DUPLICATE KEY UPDATE question_count = GREATEST(question_count + ?, 0)
+]
+13:16:29.352 DEBUG [main] [8c94ecd4dfaf4a0ead4521aa1ef14a78] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO qa_tag (name, question_count) VALUES (?, GREATEST(?, 0))
+ON DUPLICATE KEY UPDATE question_count = GREATEST(question_count + ?, 0)
+]
+13:16:29.369 DEBUG [main] [8c94ecd4dfaf4a0ead4521aa1ef14a78] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.369 DEBUG [main] [8c94ecd4dfaf4a0ead4521aa1ef14a78] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+13:16:29.371 DEBUG [main] [8c94ecd4dfaf4a0ead4521aa1ef14a78] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.371 DEBUG [main] [8c94ecd4dfaf4a0ead4521aa1ef14a78] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+13:16:29.446 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:29.446 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+13:16:29.447 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.448 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?)]
+13:16:29.449 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:29.449 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?) ORDER BY id]
+13:16:29.455 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.455 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT IGNORE INTO processed_event (event_id, consumer, processed_at) VALUES (?, ?, ?)]
+13:16:29.456 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.457 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO dis_search_doc (question_id, course_id, author_id, title, body_text, tag_count, score,
+                            answer_count, accepted, bounty_open, deleted, created_at, last_activity_at)
+VALUES (?, ?, ?, ?, ?, ?, 0, 0, FALSE, FALSE, FALSE, ?, ?)
+ON DUPLICATE KEY UPDATE title = ?, body_text = ?, tag_count = ?
+]
+13:16:29.462 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.462 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [DELETE FROM dis_question_tag WHERE question_id = ?]
+13:16:29.465 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing SQL batch update [INSERT INTO dis_question_tag (question_id, tag) VALUES (?, ?)]
+13:16:29.465 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO dis_question_tag (question_id, tag) VALUES (?, ?)]
+13:16:29.468 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.468 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+13:16:29.545 DEBUG [main] [a653b48810ee477f8dd795efeb83077f] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.545 DEBUG [main] [a653b48810ee477f8dd795efeb83077f] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+13:16:29.545 DEBUG [main] [a653b48810ee477f8dd795efeb83077f] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.545 DEBUG [main] [a653b48810ee477f8dd795efeb83077f] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+13:16:29.609 DEBUG [main] [d233f1fcf6bf4a96985a03676da2251e] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.609 DEBUG [main] [d233f1fcf6bf4a96985a03676da2251e] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+13:16:29.610 DEBUG [main] [d233f1fcf6bf4a96985a03676da2251e] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.610 DEBUG [main] [d233f1fcf6bf4a96985a03676da2251e] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+13:16:29.670 DEBUG [main] [c4c901784d83418a9edca02362c50f71] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.670 DEBUG [main] [c4c901784d83418a9edca02362c50f71] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+13:16:29.670 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:29.670 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+13:16:29.672 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.672 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?, ?)]
+13:16:29.673 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:29.673 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?, ?) ORDER BY id]
+13:16:29.680 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.680 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+13:16:29.688 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.688 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+13:16:29.739 DEBUG [main] [93bf075abd084a97b08ae4924c0e80a0] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.741 DEBUG [main] [93bf075abd084a97b08ae4924c0e80a0] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+13:16:29.755 DEBUG [main] [c36076226ea44efeae029712a33047e7] o.s.jdbc.core.JdbcTemplate - Executing SQL batch update [INSERT INTO qa_tag (name, question_count) VALUES (?, GREATEST(?, 0))
+ON DUPLICATE KEY UPDATE question_count = GREATEST(question_count + ?, 0)
+]
+13:16:29.755 DEBUG [main] [c36076226ea44efeae029712a33047e7] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO qa_tag (name, question_count) VALUES (?, GREATEST(?, 0))
+ON DUPLICATE KEY UPDATE question_count = GREATEST(question_count + ?, 0)
+]
+13:16:29.757 DEBUG [main] [c36076226ea44efeae029712a33047e7] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.757 DEBUG [main] [c36076226ea44efeae029712a33047e7] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+13:16:29.758 DEBUG [main] [c36076226ea44efeae029712a33047e7] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.758 DEBUG [main] [c36076226ea44efeae029712a33047e7] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+13:16:29.789 DEBUG [main] [a819a4a0996548f8a0100b656638c162] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.789 DEBUG [main] [a819a4a0996548f8a0100b656638c162] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+13:16:29.790 DEBUG [main] [a819a4a0996548f8a0100b656638c162] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.790 DEBUG [main] [a819a4a0996548f8a0100b656638c162] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+13:16:29.811 DEBUG [main] [1270d6c2b1934fb2a39f6ee69a794a9c] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.813 DEBUG [main] [1270d6c2b1934fb2a39f6ee69a794a9c] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+13:16:29.813 DEBUG [main] [1270d6c2b1934fb2a39f6ee69a794a9c] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.813 DEBUG [main] [1270d6c2b1934fb2a39f6ee69a794a9c] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+13:16:29.892 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:29.892 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+13:16:29.893 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.893 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?, ?, ?)]
+13:16:29.895 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:29.895 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?, ?, ?) ORDER BY id]
+13:16:29.897 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.897 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT IGNORE INTO processed_event (event_id, consumer, processed_at) VALUES (?, ?, ?)]
+13:16:29.898 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.898 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO dis_search_doc (question_id, course_id, author_id, title, body_text, tag_count, score,
+                            answer_count, accepted, bounty_open, deleted, created_at, last_activity_at)
+VALUES (?, ?, ?, ?, ?, ?, 0, 0, FALSE, FALSE, FALSE, ?, ?)
+ON DUPLICATE KEY UPDATE title = ?, body_text = ?, tag_count = ?
+]
+13:16:29.898 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.898 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [DELETE FROM dis_question_tag WHERE question_id = ?]
+13:16:29.900 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing SQL batch update [INSERT INTO dis_question_tag (question_id, tag) VALUES (?, ?)]
+13:16:29.900 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO dis_question_tag (question_id, tag) VALUES (?, ?)]
+13:16:29.901 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.901 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+13:16:29.911 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.912 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+13:16:29.923 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.923 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT IGNORE INTO processed_event (event_id, consumer, processed_at) VALUES (?, ?, ?)]
+13:16:29.925 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.927 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE dis_search_doc SET answer_count = GREATEST(answer_count + ?, 0),
+       last_activity_at = GREATEST(last_activity_at, ?) WHERE question_id = ?
+]
+13:16:29.928 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.928 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+13:16:29.941 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.941 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+13:16:29.952 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.952 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+13:16:29.965 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.965 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT IGNORE INTO processed_event (event_id, consumer, processed_at) VALUES (?, ?, ?)]
+13:16:29.967 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.967 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE dis_search_doc SET accepted = TRUE, last_activity_at = GREATEST(last_activity_at, ?)
+WHERE question_id = ?
+]
+13:16:29.969 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:29.969 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+13:16:30.171 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:30.171 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+13:16:30.173 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:30.173 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?, ?, ?)]
+13:16:30.173 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:30.173 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?, ?, ?) ORDER BY id]
+13:16:30.182 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:30.182 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+13:16:30.187 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:30.187 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT IGNORE INTO processed_event (event_id, consumer, processed_at) VALUES (?, ?, ?)]
+13:16:30.199 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:30.199 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+13:16:30.200 DEBUG [awaitility-thread] [ed751c35f8644eb1b5fc932b5ec2f082] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:30.200 DEBUG [awaitility-thread] [ed751c35f8644eb1b5fc932b5ec2f082] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT COUNT(*) FROM dis_search_doc d WHERE d.deleted = FALSE AND MATCH(d.title, d.body_text) AGAINST (? IN BOOLEAN MODE)]
+13:16:30.203 DEBUG [awaitility-thread] [ed751c35f8644eb1b5fc932b5ec2f082] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:30.203 DEBUG [awaitility-thread] [ed751c35f8644eb1b5fc932b5ec2f082] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT d.question_id, d.title, LEFT(d.body_text, 200) AS snippet, d.course_id, d.author_id,
+       d.score, d.answer_count, d.accepted, d.bounty_open, d.created_at
+FROM dis_search_doc d WHERE d.deleted = FALSE AND MATCH(d.title, d.body_text) AGAINST (? IN BOOLEAN MODE) ORDER BY MATCH(d.title, d.body_text) AGAINST (? IN BOOLEAN MODE) DESC, d.created_at DESC, d.question_id DESC LIMIT ? OFFSET ?]
+13:16:30.205 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+13:16:30.205 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+13:16:30.205 DEBUG [awaitility-thread] [ed751c35f8644eb1b5fc932b5ec2f082] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+13:16:30.205 DEBUG [awaitility-thread] [ed751c35f8644eb1b5fc932b5ec2f082] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT question_id, tag FROM dis_question_tag WHERE question_id IN (?) ORDER BY tag]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.74 s -- in com.campusoverflow.CampusOverflowFlowIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-bootstrap ---
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ co-bootstrap ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------------< com.campusoverflow:co-coverage >-------------------
+[INFO] Building CampusOverflow :: Coverage Gate 0.1.0-SNAPSHOT          [28/28]
+[INFO]   from co-coverage\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ co-coverage ---
+[INFO] argLine set to -javaagent:C:\\Users\\zyz\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\co6c\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ co-coverage ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-coverage\src\main\resources
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-coverage\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ co-coverage ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- dependency:3.8.1:unpack-dependencies (unpack-module-classes) @ co-coverage ---
+[INFO] com.campusoverflow:co-shared-kernel:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-identity-api:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-identity-application:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-identity-domain:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-identity-infrastructure:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-identity-interfaces:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-qa-api:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-qa-application:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-qa-domain:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-qa-infrastructure:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-qa-interfaces:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-reputation-api:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-reputation-application:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-reputation-domain:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-reputation-infrastructure:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-reputation-interfaces:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-discovery-api:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-discovery-application:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-discovery-domain:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-discovery-infrastructure:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-discovery-interfaces:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] 
+[INFO] --- resources:3.3.1:copy-resources (copy-bootstrap-classes) @ co-coverage ---
+[INFO] Copying 16 resources from ..\co-bootstrap\target\classes to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ co-coverage ---
+[INFO] skip non existing resourceDirectory C:\co6c\campus-overflow-student\backend\co-coverage\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ co-coverage ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ co-coverage ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ co-coverage ---
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default) @ co-coverage ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jacoco:0.8.12:report (aggregate-report) @ co-coverage ---
+[INFO] Loading execution data file C:\co6c\target\jacoco-all.exec
+[INFO] Analyzed bundle 'CampusOverflow :: Coverage Gate' with 201 classes
+[INFO] 
+[INFO] --- jacoco:0.8.12:check (coverage-gate) @ co-coverage ---
+[INFO] Loading execution data file C:\co6c\target\jacoco-all.exec
+[INFO] Analyzed bundle 'co-coverage' with 201 classes
+[WARNING] Rule violated for bundle co-coverage: lines covered ratio is 0.68, but expected minimum is 0.70
+[WARNING] Rule violated for class com.campusoverflow.qa.domain.Comment: lines covered ratio is 0.84, but expected minimum is 0.90
+[WARNING] Rule violated for class com.campusoverflow.qa.domain.Answer: lines covered ratio is 0.78, but expected minimum is 0.90
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for CampusOverflow :: Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] CampusOverflow :: Parent ........................... SUCCESS [  1.447 s]
+[INFO] CampusOverflow :: Shared Kernel .................... SUCCESS [  2.579 s]
+[INFO] CampusOverflow :: Identity 身份与认证 ................... SUCCESS [  0.027 s]
+[INFO] Identity 身份与认证 :: api（发布语言） ........................ SUCCESS [  0.068 s]
+[INFO] Identity 身份与认证 :: domain（纯 Java） ................... SUCCESS [  1.959 s]
+[INFO] Identity 身份与认证 :: application（用例编排） ................ SUCCESS [  2.009 s]
+[INFO] Identity 身份与认证 :: infrastructure（持久化与适配器） .......... SUCCESS [  0.243 s]
+[INFO] Identity 身份与认证 :: interfaces（REST 接口层） ............. SUCCESS [  0.199 s]
+[INFO] CampusOverflow :: Q&A 问答核心 ......................... SUCCESS [  0.020 s]
+[INFO] Q&A 问答核心 :: api（发布语言） .............................. SUCCESS [  0.052 s]
+[INFO] Q&A 问答核心 :: domain（纯 Java） ......................... SUCCESS [  2.001 s]
+[INFO] Q&A 问答核心 :: application（用例编排） ...................... SUCCESS [  2.116 s]
+[INFO] Q&A 问答核心 :: infrastructure（持久化与适配器） ................ SUCCESS [  0.129 s]
+[INFO] Q&A 问答核心 :: interfaces（REST 接口层） ................... SUCCESS [  0.088 s]
+[INFO] CampusOverflow :: Reputation 声誉与激励 ................. SUCCESS [  0.019 s]
+[INFO] Reputation 声誉与激励 :: api（发布语言） ...................... SUCCESS [  0.046 s]
+[INFO] Reputation 声誉与激励 :: domain（纯 Java） ................. SUCCESS [  2.114 s]
+[INFO] Reputation 声誉与激励 :: application（用例编排） .............. SUCCESS [  1.795 s]
+[INFO] Reputation 声誉与激励 :: infrastructure（持久化与适配器） ........ SUCCESS [  0.119 s]
+[INFO] Reputation 声誉与激励 :: interfaces（REST 接口层） ........... SUCCESS [  0.086 s]
+[INFO] CampusOverflow :: Discovery 内容发现 ................... SUCCESS [  0.018 s]
+[INFO] Discovery 内容发现 :: api（发布语言） ........................ SUCCESS [  0.030 s]
+[INFO] Discovery 内容发现 :: domain（纯 Java） ................... SUCCESS [  1.755 s]
+[INFO] Discovery 内容发现 :: application（用例编排） ................ SUCCESS [  1.831 s]
+[INFO] Discovery 内容发现 :: infrastructure（持久化与适配器） .......... SUCCESS [  0.086 s]
+[INFO] Discovery 内容发现 :: interfaces（REST 接口层） ............. SUCCESS [  0.077 s]
+[INFO] CampusOverflow :: Bootstrap（启动装配） .................. SUCCESS [ 26.450 s]
+[INFO] CampusOverflow :: Coverage Gate .................... FAILURE [  1.216 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  49.082 s
+[INFO] Finished at: 2026-11-30T13:16:32+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.jacoco:jacoco-maven-plugin:0.8.12:check (coverage-gate) on project co-coverage: Coverage checks have not been met. See log for details. -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :co-coverage

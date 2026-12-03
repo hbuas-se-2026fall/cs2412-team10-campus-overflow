@@ -1,0 +1,25 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-shared-kernel >-----------------
+[INFO] Building CampusOverflow :: Shared Kernel 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (default-cli) @ co-shared-kernel ---
+[INFO] 开始检查……
+[WARN] C:\co7\lab7\campus-overflow-student\backend\co-shared-kernel\src\main\java\com\campusoverflow\shared\Lab7StyleProbe.java:3:17: 不应使用 '.*' 形式的导入 - java.util.* 。 [AvoidStarImport]
+检查完成。
+[WARNING] src\main\java\com\campusoverflow\shared\Lab7StyleProbe.java:[3,17] (imports) AvoidStarImport: 不应使用 '.*' 形式的导入 - java.util.* 。
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.992 s
+[INFO] Finished at: 2026-11-30T11:25:29+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check (default-cli) on project co-shared-kernel: You have 1 Checkstyle violation. -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
