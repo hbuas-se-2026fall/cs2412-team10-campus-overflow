@@ -13,7 +13,7 @@
 | Checkstyle（只拦新增） | **已接入并通过**：存量 22 条已分类处置，实跑 0 违规 | `checkstyle-baseline.md` + `logs/checkstyle-gate.log` |
 | Checkstyle 会拦人 | **已验证**：新建 `import java.util.*` 被 `AvoidStarImport` 拦下 | `logs/checkstyle-negative.log` |
 | SonarQube 首扫 | **未完成**：本机无 Docker，服务无法启动，编排与配置已就绪 | `sonar-baseline.md` 阻塞说明 |
-| CI 七阶段 | **已跑通并归档**：run #79（id 46414695710）与 #80 三个 job 全绿，后端 step 10 输出 `All coverage checks have been met.` + `BUILD SUCCESS` | `ci-gate.md` 第 4 节（判红/转绿原文与 run 号）+ `logs/coverage-baseline-merged.log`；run 见 `https://github.com/hbuas-se-2026fall/cs2412-team10-campus-overflow/actions/runs/46414695710` |
+| CI 七阶段 | **已跑通并归档**：run #79（id 46414695710）、#80、#90（id 47005534408，日志归档后复跑）三个 job 全绿，后端 step 10 输出 `All coverage checks have been met.` + `BUILD SUCCESS` | `ci-gate.md` 第 4 节与 4.1 节（判红/转绿原文与 run 号）+ `logs/coverage-baseline-merged.log`；run 见 `https://github.com/hbuas-se-2026fall/cs2412-team10-campus-overflow/actions/runs/47005534408` |
 | 分支与合入 | **未合 main**：Lab7 全部改动在 `sprint/lab7-quality-gate`、`lab7/t067-t070-quality-gate` 两条分支，PR 待开 | 见下方第五节待补项 |
 | 课内冻结 main（T-082） | 未开始（12-15 课内执行） | — |
 | 评审 PDF（T-085 等） | 未开始（属评审任务，非 SM 产出） | `reviews/`（待评审责任人产出） |
