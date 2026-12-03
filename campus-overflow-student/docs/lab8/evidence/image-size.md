@@ -37,7 +37,21 @@
 |---|---|---|---|
 | jlink 裁剪后 JRE 运行时层 | — | ≤ 70 MB | _待回填_ |
 | 后端最终镜像（含 alpine 基础 + JRE + fat jar） | eclipse-temurin:21-jre-alpine ≈ 160 MB | ≤ 110 MB（约基线 65%） | _待回填_ |
-| 构建上下文传输体积 | ≥ 198 MB（含本地 node_modules） | < 2 MB | _待回填_ |
+| 构建上下文传输体积 | ≥ 198 MB（含本地 node_modules） | < 2 MB | **0.99 MB**（本地静态核算，见 §2.1；daemon 实测待 CI 回填） |
+
+### 2.1 构建上下文静态核算（2026-12-03，本机无 Docker 的替代验证）
+
+按 `.dockerignore` 规则对上下文根 `campus-overflow-student/` 全目录做排除模拟后统计：
+
+| 项 | 数值 |
+|---|---|
+| 保留（进入上下文） | **386 个文件，1,036,319 bytes ≈ 0.99 MB** |
+| 排除 | 32,813 个文件，≈ 605.78 MB（node_modules、target、docs、.git 等） |
+| 保留文件中最大项 | `frontend/package-lock.json`（134 KB）、`frontend/pnpm-lock.yaml`（115 KB）、`frontend/openapi.json`（54 KB） |
+
+结论：排除规则生效后上下文 **0.99 MB < 2 MB**，判据在静态口径下成立。
+该数值为本地文件系统核算，非 docker daemon `transferring context` 实测；
+CI 首次构建后仍须以 build 日志首行数值回填复核（两者应基本一致，差异来自 daemon 的 tar 打包开销）。
 
 ## 3. 测量与回填命令
 
@@ -62,6 +76,7 @@ docker run --rm <image> du -sh /opt/jre
 
 | 日期 | 镜像 tag / sha | 最终镜像大小 | jlink JRE 层 | 上下文体积 | 依赖层 CACHED | 记录人 |
 |---|---|---|---|---|---|---|
+| 2026-12-03 | 646ae63（本地静态核算） | — | — | 0.99 MB（静态） | — | 江思达 |
 | _待 CI 首次构建_ | — | — | — | — | — | — |
 
 ## 5. 局限与待确认
