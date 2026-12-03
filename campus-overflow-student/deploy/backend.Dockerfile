@@ -42,6 +42,7 @@ COPY backend/co-reputation/co-reputation-infrastructure/pom.xml ./co-reputation/
 COPY backend/co-reputation/co-reputation-interfaces/pom.xml ./co-reputation/co-reputation-interfaces/pom.xml
 COPY backend/co-reputation/pom.xml ./co-reputation/pom.xml
 COPY backend/co-shared-kernel/pom.xml ./co-shared-kernel/pom.xml
+COPY backend/co-coverage/pom.xml ./co-coverage/pom.xml
 COPY backend/pom.xml ./pom.xml
 
 # 预下载全部依赖到本地仓库（依赖缓存层）

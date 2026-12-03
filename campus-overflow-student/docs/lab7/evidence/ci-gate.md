@@ -1,0 +1,151 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 31e7cf1207b8d082b268a2ac107cd18b_91f33a5eecb111f1a20652540072b1e8
+    ReservedCode1: Y2oTk+d8EzcKL/KTOAI8QVg9BkeGXWYeprGtnhfqZcPDblIVOLhFiL9dgMM87t04hFrSMzt48b/HqCnEuOqLCTi9it2DpOtdlsG4++JaAMh9D2tWVBV+YClRCrPSuKF3ZsuZcC0UeGqK4JCn0ekX+dCWPMWqtz7E2zMIUMEKiY8YZuw7QRayVs1/UGg=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 31e7cf1207b8d082b268a2ac107cd18b_91f33a5eecb111f1a20652540072b1e8
+    ReservedCode2: Y2oTk+d8EzcKL/KTOAI8QVg9BkeGXWYeprGtnhfqZcPDblIVOLhFiL9dgMM87t04hFrSMzt48b/HqCnEuOqLCTi9it2DpOtdlsG4++JaAMh9D2tWVBV+YClRCrPSuKF3ZsuZcC0UeGqK4JCn0ekX+dCWPMWqtz7E2zMIUMEKiY8YZuw7QRayVs1/UGg=
+---
+
+# CI 门禁联调记录（T-068 / T-069 / T-070）
+
+记录 GitHub Actions 流水线在接入双层 JaCoCo 覆盖率门禁与 Checkstyle 后，由「基础设施缺陷导致的红」收敛为「门禁真实判红」的过程。
+
+- 仓库：`hbuas-se-2026fall/cs2412-team10-campus-overflow`
+- 工作流文件：仓库根目录 `.github/workflows/ci.yml`（GitHub 仅识别根目录 `.github/workflows/`）
+- 后端 job 默认工作目录：`defaults.run.working-directory: campus-overflow-student`
+- 观察区间：CI #73 ~ #79（2026-11-30）
+
+## 1. 失败链与根因
+
+| Run | 提交 | 失败步骤 | 根因 | 处理 |
+| --- | --- | --- | --- | --- |
+| #73 | `0a6dd85` | 后端 / 单元测试 | `maven-dependency-plugin:3.8.1:unpack-dependencies` 在 `co-coverage` 上执行时上游模块尚未 package，报 `Artifact has not been packaged yet`（MDEP-98） | 将 `co-coverage` 的 `unpack-dependencies` / `copy-bootstrap` 绑定阶段后移，使其在依赖模块打包之后执行 |
+| #74 | `2953776` | 后端 / 规范检查（Checkstyle） | `Unable to find suppressions file at location: .../campus-overflow-student/backend/config/checkstyle/suppressions.xml`：`${maven.multiModuleProjectDirectory}` 在 runner 上解析为 pom 所在目录 `backend` | 规则路径基准改为 `${user.dir}` |
+| #75 | `fa33fbd` | 后端 / 规范检查（Checkstyle） | 上一提交实际未改动 `backend/pom.xml`（替换未命中，内容与原文件字节一致），报错同 #74 | 重新生成 diff 并核对长度变化后提交，`lenOld=12994 → lenNew=13205` |
+| #76 | `8be9051` | 后端 / 集成测试与覆盖率门禁 | Checkstyle 已通过；判红来自覆盖率门禁本身 | 见第 3 节 |
+
+### 关键报错原文
+
+```text
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check (default-cli) on project campus-overflow:
+Failed during checkstyle execution: Unable to find suppressions file at location:
+/home/runner/work/cs2412-team10-campus-overflow/cs2412-team10-campus-overflow/campus-overflow-student/backend/config/checkstyle/suppressions.xml
+```
+
+### 为什么本地不报错
+
+本机 Maven 3.9.16 在 `-f backend/pom.xml` 且工作目录为 `campus-overflow-student` 时，把 `${maven.multiModuleProjectDirectory}` 解析为 `C:\co6c\campus-overflow-student`（`mvn help:evaluate` 实测），因此本地 `mvn checkstyle:check` 28 模块 0 违规、BUILD SUCCESS；runner 上同一属性解析为 `.../campus-overflow-student/backend`。该属性在仓库未提交 `.mvn` 目录时随 Maven 版本在「pom 所在目录」与「执行目录」之间漂移，属不稳定基准。
+
+## 2. 采用的修复
+
+`campus-overflow-student/backend/pom.xml`（父 pom 属性段）：
+
+```xml
+<!-- 基准目录用 ${user.dir}（执行 mvn 的目录，即 campus-overflow-student）：
+     ${maven.multiModuleProjectDirectory} 在仓库未提交 .mvn 目录时，随 Maven
+     版本在「pom 所在目录 backend」与「执行目录」之间漂移，CI 上会解析
+     成 backend/config/... 以致找不到规则文件。约定构建命令均在该目录执行。 -->
+<checkstyle.config.location>${user.dir}/config/checkstyle/checkstyle.xml</checkstyle.config.location>
+<checkstyle.suppressions.location>${user.dir}/config/checkstyle/suppressions.xml</checkstyle.suppressions.location>
+```
+
+约束：所有构建命令必须在 `campus-overflow-student` 目录执行（CI 已由 `defaults.run.working-directory` 保证）。
+
+本地验证：`mvn -B -ntp -f backend/pom.xml checkstyle:check` → 28 模块 `You have 0 Checkstyle violations.`，BUILD SUCCESS。
+
+## 3. CI #76：门禁真实判红
+
+Job `后端构建与验证`（id=141815619033，run id=46409280475，sha `8be9051`）步骤结论：
+
+| 步骤 | 结论 |
+| --- | --- |
+| 5 编译 | success |
+| 6 单元测试 | success（Failures 0 / Errors 0） |
+| 7 架构约束检查 | success |
+| 8 规范检查（Checkstyle） | **success**（本次修复生效） |
+| 9 覆盖率采集（单元） | success |
+| 10 集成测试与覆盖率门禁 | **failure**（门禁判红） |
+| 11 SonarQube 扫描 | skipped |
+
+判红原文：
+
+```text
+[WARNING] Rule violated for bundle co-coverage: lines covered ratio is 0.68, but expected minimum is 0.70
+[WARNING] Rule violated for class com.campusoverflow.qa.domain.Comment: lines covered ratio is 0.84, but expected minimum is 0.90
+[WARNING] Rule violated for class com.campusoverflow.qa.domain.Answer: lines covered ratio is 0.78, but expected minimum is 0.90
+[ERROR] Coverage checks have not been met.
+```
+
+这三条与本地实跑基线完全一致（BUNDLE 0.68 < 0.70、Comment 0.84 < 0.90、Answer 0.78 < 0.90），说明：
+
+1. 单元与集成共用同一份 `jacoco-all.exec`，合并口径在 runner 上正确生效；
+2. 聚合模块 `co-coverage` 的 BUNDLE 规则与逐类规则均被真实求值，门禁具备判红能力；
+3. 差异仅来自测试覆盖缺口，不再是配置缺陷。
+
+## 4. CI #79：补测试后门禁转绿（2026-11-30）
+
+补测思路：不改阈值、不关 check，只补真实分支覆盖。
+
+| 新增测试 | 用例数 | 覆盖目标 |
+| --- | --- | --- |
+| `backend/co-reputation/co-reputation-application/src/test/java/com/campusoverflow/reputation/application/BountyServiceTest.java` | 11 | `BountyService` open 权限/积分合法性、settleOnAccept 结算与自身采纳退款、expireDue 回收、latest 视图映射 |
+| `backend/co-qa/co-qa-domain/src/test/java/com/campusoverflow/qa/domain/AnswerCommentEditTest.java` | 7 | `Answer.edit/endorse/softDelete/取值器`、`Comment.reconstitute/取值器` |
+
+- 提交：`4d835dc`（sprint/lab7-quality-gate）、`b0bfb2b`（lab7/t067-t070-quality-gate）
+- run #79 结论：**success**（前端构建 success、后端构建与验证 success、容器镜像构建 success；SonarQube 仍为 skipped，未配置 token）
+- 门禁原文：
+
+```text
+[INFO] Running com.campusoverflow.qa.domain.AnswerCommentEditTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.campusoverflow.reputation.application.BountyServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
+[INFO] BUILD SUCCESS
+```
+
+覆盖率前后对比（行级，聚合模块 `co-coverage`）：
+
+| 指标 | #76 判红 | #79 转绿 | 阈值 |
+| --- | --- | --- | --- |
+| BUNDLE | 0.6863 | **0.7188** | ≥ 0.70 |
+| `qa.domain.Answer` | 0.788 | **1.000** | ≥ 0.90 |
+| `qa.domain.Comment` | 0.844 | **1.000** | ≥ 0.90 |
+| `reputation.application.BountyService` | 1.000 | 1.000 | — |
+
+踩坑记录：新增测试第一次误提交到仓库根 `backend/`（真实构建路径是 `campus-overflow-student/backend/`），CI 检出后不编译这两个文件，门禁数字与 #76 完全一致；改到真实源码树后 #79 一次通过。
+
+### 4.1 归档日志与索引推送后的复跑（run #90）
+
+把 `evidence/logs/` 下的 10 份原始日志与更新后的 `README.md` 推送回 `sprint/lab7-quality-gate` 后，CI 自动触发 run #90（id=47005534408，2026-12-03）。
+
+| 步骤 | 结论 |
+| --- | --- |
+| 5 编译 | success |
+| 6 单元测试 | success |
+| 7 架构约束检查 | success |
+| 8 规范检查（Checkstyle） | success |
+| 9 覆盖率采集（单元） | success |
+| 10 集成测试与覆盖率门禁 | **success**（`All coverage checks have been met.`） |
+| 11 SonarQube 扫描 | skipped（未配置 `SONAR_TOKEN`） |
+| 12/13 归档报告 | success |
+
+三个 job（前端构建 success、后端构建与验证 success、容器镜像构建 success）全绿。该 run 证明：**证据归档动作本身不影响门禁判定，分支在归档后仍为绿**，可作为"日志已推、门禁仍过"的直接凭据。
+
+## 5. 证据索引
+
+| 内容 | 位置 |
+| --- | --- |
+| run #73 后端 job 日志 | `temp/job-141794927809-logs.txt` |
+| run #74 后端 job 日志 | `temp/job-74-backend-logs.txt` |
+| run #75 后端 job 日志 | `temp/job-75-backend-logs.txt` |
+| run #76 后端 job 日志 | `temp/job-76-backend-logs.txt` |
+| run #78 后端 job 日志（错路径，未生效） | `temp/job-78-backend-logs.txt` |
+| run #79 后端 job 日志（转绿） | `temp/job79-logs.zip`（实为纯文本日志） |
+| run #79 覆盖率报告归档 | `temp/ci79/cov/` |
+| 本地覆盖率基线 | `evidence/coverage-baseline.md`、`evidence/jacoco/` |
+| 本地 Checkstyle 基线 | `evidence/checkstyle-baseline.md`、`evidence/logs/checkstyle-repo.log` |
+*（内容由AI生成，仅供参考）*
