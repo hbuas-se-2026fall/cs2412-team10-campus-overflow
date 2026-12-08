@@ -3,7 +3,7 @@
 - 记录时间：2026-12-08
 - 基线提交：`main@d2d0491`（PR #46 合并后）
 - 分支：`test/reputation-coverage-ke1226`
-- 提交：`d5d53ce test(reputation): cover domain aggregates and application services`
+- 提交：`6526d0c test(reputation): cover domain aggregates and application services`
 
 ## 1. 交付范围
 
