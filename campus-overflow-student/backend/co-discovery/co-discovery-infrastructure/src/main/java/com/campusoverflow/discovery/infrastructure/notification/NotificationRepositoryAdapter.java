@@ -5,12 +5,16 @@ import com.campusoverflow.discovery.domain.notification.NotificationRepository;
 import com.campusoverflow.discovery.domain.notification.NotificationType;
 import com.campusoverflow.shared.page.PageRequest;
 import com.campusoverflow.shared.page.PageResult;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class NotificationRepositoryAdapter implements NotificationRepository {
+
+    /** 与 NotificationProjector 生成的通知链接格式保持一致。 */
+    private static final String QUESTION_LINK = "/questions/";
 
     private final NotificationJpaRepository jpa;
 
@@ -30,6 +34,9 @@ public class NotificationRepositoryAdapter implements NotificationRepository {
                 n.createdAt())
                 : jpa.findById(n.id()).orElseThrow();
         e.setRead(n.read());
+        e.setInvalidated(n.invalidated());
+        e.setTitle(n.title());
+        e.setLink(n.link());
         NotificationJpaEntity saved = jpa.save(e);
         if (n.id() == null) {
             n.assignId(saved.getId());
@@ -60,8 +67,15 @@ public class NotificationRepositoryAdapter implements NotificationRepository {
         return jpa.markAllRead(recipientId);
     }
 
+    @Override
+    public List<Notification> findReferencingQuestion(long questionId) {
+        return jpa.findReferencingLink(QUESTION_LINK + questionId).stream()
+                .map(NotificationRepositoryAdapter::toDomain)
+                .toList();
+    }
+
     private static Notification toDomain(NotificationJpaEntity e) {
         return Notification.reconstitute(e.getId(), e.getRecipientId(), NotificationType.valueOf(e.getType()),
-                e.getTitle(), e.getLink(), e.getSourceEventId(), e.isRead(), e.getCreatedAt());
+                e.getTitle(), e.getLink(), e.getSourceEventId(), e.isRead(), e.isInvalidated(), e.getCreatedAt());
     }
 }

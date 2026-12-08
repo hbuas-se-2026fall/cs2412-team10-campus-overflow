@@ -1,0 +1,181 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.campusoverflow</groupId>
+        <artifactId>campus-overflow</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>co-coverage</artifactId>
+    <name>CampusOverflow :: Coverage Gate</name>
+    <description>
+        Lab 7 (T-068): single source of truth for the two level coverage gate.
+        It owns no production code. It copies every module class into its own
+        output directory and evaluates one merged exec file (unit plus integration
+        tests) against one threshold set, so the repository publishes exactly one
+        coverage number.
+    </description>
+
+    <dependencies>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-shared-kernel</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-identity-api</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-identity-application</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-identity-domain</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-identity-infrastructure</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-identity-interfaces</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-qa-api</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-qa-application</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-qa-domain</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-qa-infrastructure</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-qa-interfaces</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-reputation-api</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-reputation-application</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-reputation-domain</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-reputation-infrastructure</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-reputation-interfaces</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-discovery-api</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-discovery-application</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-discovery-domain</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-discovery-infrastructure</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.campusoverflow</groupId><artifactId>co-discovery-interfaces</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <id>unpack-module-classes</id>
+                        <!-- 必须晚于 test：unpack-dependencies 在 reactor 内要求上游模块已经打包产出 jar；
+                             绑定在 process-classes 时，CI 的「单元测试」步骤（mvn test）会在本模块报
+                             MDEP-98「Artifact has not been packaged yet」。本机因本地仓库留有
+                             0.1.0-SNAPSHOT jar 才不会复现。 -->
+                        <phase>prepare-package</phase>
+                        <goals><goal>unpack-dependencies</goal></goals>
+                        <configuration>
+                            <includeGroupIds>com.campusoverflow</includeGroupIds>
+                            <includes>com/campusoverflow/**</includes>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-bootstrap-classes</id>
+                        <!-- 与 unpack-module-classes 同步后移：仅 verify 阶段需要这些 classes
+                             汇总覆盖率，mvn test 不应触碰其他模块产物。 -->
+                        <phase>prepare-package</phase>
+                        <goals><goal>copy-resources</goal></goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/../co-bootstrap/target/classes</directory>
+                                    <filtering>false</filtering>
+                                    <includes><include>com/campusoverflow/**</include></includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>aggregate-report</id>
+                        <phase>verify</phase>
+                        <goals><goal>report</goal></goals>
+                        <configuration>
+                            <dataFile>${jacoco.merged.datafile}</dataFile>
+                            <excludes>${jacoco.excludes}</excludes>
+                            <outputDirectory>${project.build.directory}/site/jacoco</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>coverage-gate</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                        <configuration>
+                            <dataFile>${jacoco.merged.datafile}</dataFile>
+                            <excludes>${jacoco.excludes}</excludes>
+                            <skip>${jacoco.check.skip}</skip>
+                            <haltOnFailure>true</haltOnFailure>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.line.minimum}</minimum></limit>
+                                    </limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>com.campusoverflow.qa.domain.Question</includes>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.aggregate.minimum}</minimum></limit></limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>com.campusoverflow.qa.domain.Answer</includes>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.aggregate.minimum}</minimum></limit></limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>com.campusoverflow.qa.domain.Vote</includes>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.aggregate.minimum}</minimum></limit></limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>com.campusoverflow.qa.domain.Comment</includes>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.aggregate.minimum}</minimum></limit></limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>com.campusoverflow.reputation.domain.ReputationRulebook</includes>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.aggregate.minimum}</minimum></limit></limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>com.campusoverflow.reputation.domain.ReputationAccount</includes>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.ratchet.reputationAccount}</minimum></limit></limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>com.campusoverflow.identity.domain.User</includes>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.aggregate.minimum}</minimum></limit></limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>com.campusoverflow.reputation.domain.Bounty</includes>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.ratchet.bounty}</minimum></limit></limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>com.campusoverflow.identity.domain.Course</includes>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.ratchet.course}</minimum></limit></limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>com.campusoverflow.discovery.domain.notification.Notification</includes>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.aggregate.minimum}</minimum></limit></limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

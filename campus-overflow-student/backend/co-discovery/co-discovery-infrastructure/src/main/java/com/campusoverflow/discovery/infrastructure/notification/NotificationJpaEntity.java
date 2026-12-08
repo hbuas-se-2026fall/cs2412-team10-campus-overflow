@@ -34,6 +34,10 @@ public class NotificationJpaEntity {
     @Column(name = "is_read", nullable = false)
     private boolean read;
 
+    /** 关联内容被删除后置为 true：标题保留并加删除标记，link 置空。 */
+    @Column(name = "is_invalidated", nullable = false)
+    private boolean invalidated;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -47,6 +51,7 @@ public class NotificationJpaEntity {
         this.title = title;
         this.link = link;
         this.sourceEventId = sourceEventId;
+        this.invalidated = false;
         this.createdAt = createdAt;
     }
 
@@ -58,5 +63,9 @@ public class NotificationJpaEntity {
     public String getSourceEventId() { return sourceEventId; }
     public boolean isRead() { return read; }
     public void setRead(boolean read) { this.read = read; }
+    public boolean isInvalidated() { return invalidated; }
+    public void setInvalidated(boolean invalidated) { this.invalidated = invalidated; }
+    public void setTitle(String title) { this.title = title; }
+    public void setLink(String link) { this.link = link; }
     public Instant getCreatedAt() { return createdAt; }
 }

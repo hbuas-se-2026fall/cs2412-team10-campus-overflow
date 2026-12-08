@@ -12,6 +12,7 @@ import com.campusoverflow.qa.api.event.AnswerAcceptedEvent;
 import com.campusoverflow.qa.api.event.AnswerEndorsedEvent;
 import com.campusoverflow.qa.api.event.AnswerSubmittedEvent;
 import com.campusoverflow.qa.api.event.CommentPostedEvent;
+import com.campusoverflow.qa.api.event.ContentDeletedEvent;
 import com.campusoverflow.reputation.api.event.BadgeAwardedEvent;
 import com.campusoverflow.reputation.api.event.BountyAwardedEvent;
 import java.time.Instant;
@@ -24,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class NotificationProjector {
 
     private static final String QUESTION_LINK = "/questions/";
+    /** 事件中内容类型标识：问题（与 co-qa 侧 TargetType.QUESTION 名称一致，本模块只依赖 qa-api，故用字面量）。 */
+    private static final String TYPE_QUESTION = "QUESTION";
     private static final String USER_LINK = "/users/";
     private static final String UNKNOWN_USER = "某同学";
 
@@ -87,6 +90,23 @@ public class NotificationProjector {
         notify(e.userId(), NotificationType.BADGE_AWARDED,
                 "获得新徽章：" + e.badgeName(),
                 USER_LINK + e.userId(), e.eventId(), e.occurredAt());
+    }
+
+    /**
+     * 问题被删除后，把它名下的通知全部置失效态：清空 link 并给标题加删除标记。
+     * 回答被删除不影响问题链接（问题本身仍在），故只处理 QUESTION。
+     * invalidate() 与 exists 检查均为幂等，重复投递不会产生额外副作用。
+     */
+    @EventListener
+    @Transactional
+    public void on(ContentDeletedEvent e) {
+        if (!TYPE_QUESTION.equals(e.targetType())) {
+            return;
+        }
+        for (Notification n : notifications.findReferencingQuestion(e.questionId())) {
+            n.invalidate();
+            notifications.save(n);
+        }
     }
 
     /** 同一接收人对同一来源事件只生成一条通知，重复投递直接跳过。 */

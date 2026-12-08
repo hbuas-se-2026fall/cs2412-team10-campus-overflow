@@ -6,6 +6,10 @@
 #
 # 路径说明：课程脚手架位于 campus-overflow-student/ 子目录，而模板中的命令按
 # 「仓库根 = 脚手架根」编写，因此此处所有构建路径都加了 campus-overflow-student/ 前缀。
+#
+# Lab 7 变更（T-070，2026-11-30）：五阶段扩为七阶段——新增「规范检查（Checkstyle）」与
+# 「SonarQube 扫描」；覆盖率口径收敛为唯一数字：单元阶段只采集、集成阶段统一判定，
+# 两阶段追加写入同一 exec，由 co-coverage 的 check 一次判定（整体 70% + 核心 10 类逐类阈值）。
 name: CI
 
 on:
@@ -49,6 +53,10 @@ jobs:
     defaults:
       run:
         working-directory: campus-overflow-student
+    env:
+      # 单元与集成两阶段追加写入的同一份覆盖率数据，落在仓库根 target 下，
+      # 避免被任一模块的 clean 阶段清掉导致后一阶段读到不完整数据。
+      COVERAGE_EXEC: ${{ github.workspace }}/target/jacoco-all.exec
     steps:
       - uses: actions/checkout@v4
 
@@ -77,22 +85,55 @@ jobs:
       - name: 架构约束检查
         run: mvn -B -f backend/pom.xml test -pl co-bootstrap -am -Dtest=ArchitectureTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false
 
-      # 阶段 4：领域层覆盖率门禁（低于阈值直接失败）
-      - name: 覆盖率门禁
-        run: mvn -B -f backend/pom.xml verify -DskipITs -Djacoco.skip=false
+      # 阶段 4：规范检查（T-069）存量违规已由 config/checkstyle/suppressions.xml 登记为基线，
+      # 只拦新增；星号导入、行宽超 120、命名不符等在此拦下。
+      - name: 规范检查（Checkstyle）
+        run: mvn -B -f backend/pom.xml checkstyle:check
+      # 阶段 5：覆盖率采集（单元层）只采集不判定，判定统一放到阶段 6，
+      # 保证「只发布一个覆盖率数字」——单元与集成合并后的整体口径。
+      - name: 覆盖率采集（单元）
+        run: >-
+          mvn -B -f backend/pom.xml verify -DskipITs
+          -Djacoco.check.skip=true
+          -Djacoco.merged.datafile=${{ env.COVERAGE_EXEC }}
 
-      # 阶段 5：集成测试（真实 MySQL 8.4 + Redis 7，由本 job 的 services 提供）
+      # 阶段 6：集成测试与覆盖率门禁（T-068，真实 MySQL 8.4 + Redis 7，由本 job 的 services 提供）
       # CampusOverflowFlowIT 已在 Sprint 3 / T-063 解除 @Disabled 并改为直连真实服务，
       # 默认连接 127.0.0.1:3307（MySQL）与 127.0.0.1:6379（Redis），与上方端口映射一致；
       # 需要换目标时用 -Dco.it.* 覆盖，避免改动测试代码。
-      - name: 集成测试
+      # 集成阶段把数据追加进阶段 5 的同一 exec，再由 co-coverage 的 check 一次判定：
+      # 整体 BUNDLE 行覆盖 >= 0.70，核心 10 个聚合类逐类按阈值判定，未达标即 BUILD FAILURE。
+      - name: 集成测试与覆盖率门禁
         run: >-
           mvn -B -f backend/pom.xml verify -Dsurefire.skip=true
+          -Djacoco.merged.datafile=${{ env.COVERAGE_EXEC }}
           -Dco.it.jdbc-url=jdbc:mysql://127.0.0.1:3307/campus_overflow_it
           -Dco.it.db-user=root
           -Dco.it.db-password=
           -Dco.it.redis-host=127.0.0.1
           -Dco.it.redis-port=6379
+
+      # 阶段 7：SonarQube 静态扫描（T-067 / T-070）
+      # 未配置 SONAR_TOKEN 时自动跳过，Sonar 服务未就绪期间主干仍可全绿；
+      # 配置仓库 Secret「SONAR_TOKEN」与 Variable「SONAR_HOST_URL」后自动生效。
+      - name: SonarQube 扫描
+        if: env.SONAR_TOKEN != ''
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >-
+          mvn -B -f backend/pom.xml sonar:sonar
+          -Dsonar.host.url=${{ vars.SONAR_HOST_URL }}
+          -Dsonar.token=${{ secrets.SONAR_TOKEN }}
+          -Dsonar.coverage.jacoco.xmlReportPaths=co-coverage/target/site/jacoco/jacoco.xml
+
+      - name: 归档覆盖率与规范检查报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-report
+          path: |
+            campus-overflow-student/backend/co-coverage/target/site/jacoco/**
+            campus-overflow-student/**/target/checkstyle-result.xml
 
       - name: 归档测试报告
         if: always()

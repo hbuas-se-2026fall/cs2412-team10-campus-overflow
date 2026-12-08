@@ -25,6 +25,8 @@
         <module>co-reputation</module>
         <module>co-discovery</module>
         <module>co-bootstrap</module>
+        <!-- Lab 7 (T-068): owns no code, only the aggregated coverage gate -->
+        <module>co-coverage</module>
     </modules>
 
     <properties>
@@ -39,6 +41,37 @@
         <jacoco.version>0.8.12</jacoco.version>
         <!-- 领域层行覆盖率门禁（适应度函数 FF-4）。学生版初始为 0，Sprint 4 前应提升到 0.80 -->
         <domain.coverage.minimum>0.70</domain.coverage.minimum>
+
+        <!-- ===== Lab 7 · T-068：JaCoCo 双层门禁 =====
+             口径：unit + IT 合并为唯一覆盖率数字（不发布第二个数字）；
+             阈值随补测进度递增（ratchet），12-12 收口目标见 jacoco.line.target；
+             排除清单严格限定在方案 2.3 允许范围内，改动须经 PO 与 SM 双方同意。 -->
+        <jacoco.line.minimum>0.70</jacoco.line.minimum>
+        <jacoco.check.skip>false</jacoco.check.skip>
+        <jacoco.line.target>0.70</jacoco.line.target>
+        <jacoco.aggregate.minimum>0.90</jacoco.aggregate.minimum>
+        <!-- ratchet 组：尚未达 0.90 的核心类，按 main 实测值锁定，只允许升；
+             Dev 补测到位后由 SM 上调至 ${jacoco.aggregate.minimum}。 -->
+        <jacoco.ratchet.reputationAccount>0.87</jacoco.ratchet.reputationAccount>
+        <jacoco.ratchet.course>0.84</jacoco.ratchet.course>
+        <jacoco.ratchet.bounty>0.69</jacoco.ratchet.bounty>
+        <!-- 全项目唯一 exec：所有模块的单测与集成测试均追加写入该文件 -->
+        <jacoco.merged.datafile>${maven.multiModuleProjectDirectory}/target/jacoco-all.exec</jacoco.merged.datafile>
+        <!-- 排除清单（方案 2.3 允许范围，合计 61 行 / 3.5%）：
+             启动类 *Application.java、DemoDataSeeder.java、纯 Bean 装配 Config；
+             任何聚合 / 领域服务 / 应用服务 / 控制器 / 仓储实现一律不得排除。 -->
+        <jacoco.excludes>com/campusoverflow/CampusOverflowApplication*,com/campusoverflow/bootstrap/demo/*,com/campusoverflow/bootstrap/config/*</jacoco.excludes>
+
+        <!-- ===== Lab 7 · T-069：Checkstyle 规范 ===== -->
+        <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
+        <!-- 基准目录用 ${user.dir}（执行 mvn 的目录，即 campus-overflow-student）：
+             ${maven.multiModuleProjectDirectory} 在仓库未提交 .mvn 目录时，随 Maven
+             版本在「pom 所在目录 backend」与「执行目录」之间漂移，CI 上会解析
+             成 backend/config/... 以致找不到规则文件。约定构建命令均在该目录执行。 -->
+        <checkstyle.config.location>${user.dir}/config/checkstyle/checkstyle.xml</checkstyle.config.location>
+        <checkstyle.suppressions.location>${user.dir}/config/checkstyle/suppressions.xml</checkstyle.suppressions.location>
+        <!-- 默认拦截违规；仅在采集存量基线时临时覆盖为 false，不允许长期置 false -->
+        <checkstyle.failOnViolation>true</checkstyle.failOnViolation>
     </properties>
 
     <dependencyManagement>
@@ -204,11 +237,11 @@
                     <execution>
                         <id>prepare-agent</id>
                         <goals><goal>prepare-agent</goal></goals>
-                    </execution>
-                    <execution>
-                        <id>report</id>
-                        <phase>verify</phase>
-                        <goals><goal>report</goal></goals>
+                        <configuration>
+                            <!-- T-070：unit 与 IT 共用同一个 exec，天然实现口径合并 -->
+                            <destFile>${jacoco.merged.datafile}</destFile>
+                            <append>true</append>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -225,6 +258,28 @@
                             <goal>integration-test</goal>
                             <goal>verify</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>${checkstyle.plugin.version}</version>
+                <configuration>
+                    <configLocation>${checkstyle.config.location}</configLocation>
+                    <consoleOutput>true</consoleOutput>
+                    <failOnViolation>${checkstyle.failOnViolation}</failOnViolation>
+                    <violationSeverity>warning</violationSeverity>
+                    <includeTestSourceDirectory>false</includeTestSourceDirectory>
+                    <inputEncoding>UTF-8</inputEncoding>
+                    <outputEncoding>UTF-8</outputEncoding>
+                    <propertyExpansion>checkstyle.suppressions.file=${checkstyle.suppressions.location}</propertyExpansion>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>checkstyle-verify</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
                     </execution>
                 </executions>
             </plugin>
