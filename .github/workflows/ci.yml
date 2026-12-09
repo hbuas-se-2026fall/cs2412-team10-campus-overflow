@@ -300,16 +300,33 @@ jobs:
           # 这里再设 SPRING_DATASOURCE_* 只会造成"配了却不生效"的假象，故不设。
           SPRING_DATA_REDIS_HOST: 127.0.0.1
           SPRING_DATA_REDIS_PORT: "6379"
+        # 覆盖率门禁就在这一步里：co-coverage 模块把 jacoco:report + jacoco:check
+        # （haltOnFailure=true）绑在 verify 上，整体行覆盖 ≥70% 与 10 个核心类的
+        # 逐类 ratchet 任一不达标都会让本步骤失败。
+        # 不要再传 -Djacoco.destFile / -Djacoco.append：prepare-agent 的 destFile 在
+        # pom 里已写死为 ${jacoco.merged.datafile}（= backend/target/jacoco-all.exec），
+        # 传这两个属性既不生效，又会制造"已经配置过"的假象。
         run: >-
           mvn -B -f backend/pom.xml verify -DskipUnitTests=false
-          -Djacoco.append=true
-          -Djacoco.destFile=target/jacoco.exec
 
+      # 合并后的 exec 落在 backend/target/jacoco-all.exec：jacoco.merged.datafile 取的是
+      # ${maven.multiModuleProjectDirectory}/target/jacoco-all.exec，不是各模块 target 下
+      # 的 jacoco.exec；文件名是 jacoco-all 而非 jacoco，旧的 glob 因此一个文件都匹配不到。
       - name: 上传合并后的覆盖率数据
         uses: actions/upload-artifact@v4
         with:
           name: integration-jacoco
-          path: "campus-overflow-student/backend/**/target/jacoco.exec"
+          path: "campus-overflow-student/backend/target/jacoco-all.exec"
+          if-no-files-found: error
+
+      # 覆盖率明细由 co-coverage 的报告产出，阶段 4 直接复核这份数据，不再重跑 maven：
+      # 干净 runner 上没有各模块 classes 与 jar，重跑 jacoco:report/check 只会得到
+      # "找不到数据文件"或按模块口径误判的结论。
+      - name: 上传覆盖率明细（co-coverage 报告）
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5-coverage-csv
+          path: "campus-overflow-student/backend/co-coverage/target/site/jacoco/jacoco.csv"
           if-no-files-found: error
 
       - name: 归档集成测试报告
@@ -321,62 +338,76 @@ jobs:
           if-no-files-found: ignore
 
   # ===========================================================================
-  # 阶段 4/9 覆盖率门禁 —— 全流水线唯一判定点
-  # 阶段 5 的 mvn verify 在本 job 内已重跑单元 + 集成测试，且 jacoco.append=true，
-  # 产出的 exec 同时含两者；这里拿到该 exec 续跑 report + check，
-  # 得到的就是「单元 + 集成」合并后的真实行覆盖率。
-  # 覆盖率不在这里判定就会出现两处数字不一致（Lab 7 踩过），故只认这一处。
+  # 阶段 4/9 覆盖率门禁 —— 复核阶段 5 的判定结果，并把数字公开出来
+  # 判定发生在阶段 5：co-coverage 模块的 coverage-gate（jacoco:check，haltOnFailure）
+  # 绑在 verify 上，吃的是单元 + 集成合并后的同一份 exec。本阶段不再重跑 maven——
+  # 干净 runner 上没有各模块 classes 与 jar，重跑 jacoco:report/check 只会得到
+  # 「找不到数据文件」或按模块口径误判的第二个数字（Lab 7 就栽在两处口径不一致）。
+  # 因此这里只做两件事：按 CSV 复算整体行覆盖率并断言 ≥70%（独立思考的复核），
+  # 以及把逐类明细写进 Step Summary，让评审不必点进 artifact 才能看到数字。
   # ===========================================================================
   stage4-coverage:
     name: 阶段 4/9 覆盖率门禁
     runs-on: ubuntu-latest
     needs: [stage5-integration]
-    defaults:
-      run:
-        working-directory: campus-overflow-student
     steps:
-      - uses: actions/checkout@v4
-
-      - name: 配置 JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: temurin
-          cache: maven
-          cache-dependency-path: campus-overflow-student/backend/pom.xml
-
-      - name: 下载合并后的 jacoco.exec
+      - name: 下载覆盖率明细
         uses: actions/download-artifact@v4
         with:
-          name: integration-jacoco
-          path: campus-overflow-student
+          name: stage5-coverage-csv
+          path: coverage
 
-      - name: 覆盖率报告 + 阈值判定（整体 70%，核心 10 类逐类）
+      # jacoco.csv 列序（jacoco 0.8.x 固定）：
+      # GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,
+      # BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,
+      # METHOD_MISSED,METHOD_COVERED → 行覆盖取 $8/$9，分支取 $6/$7。
+      - name: 复算整体行覆盖率并判定 70%
         run: |
-          mvn -B -f backend/pom.xml jacoco:report \
-            -Djacoco.dataFile=target/jacoco.exec
-          mvn -B -f backend/pom.xml jacoco:check \
-            -Djacoco.dataFile=target/jacoco.exec
+          set -euo pipefail
+          csv=coverage/jacoco.csv
+          if [ ! -f "$csv" ]; then
+            echo "::error::未找到覆盖率明细 $csv"
+            ls -R coverage
+            exit 1
+          fi
+          read -r lm lc bm bc <<<"$(awk -F, 'NR>1 {lm+=$8; lc+=$9; bm+=$6; bc+=$7}
+            END {printf "%d %d %d %d", lm, lc, bm, bc}' "$csv")"
+          total=$((lm + lc))
+          if [ "$total" -le 0 ]; then
+            echo "::error::覆盖率数据为空（无有效行），检查阶段 5 是否真的跑完了测试"
+            exit 1
+          fi
+          pct=$(awk -v c="$lc" -v t="$total" 'BEGIN {printf "%.2f", 100*c/t}')
+          echo "整体行覆盖率 ${pct}%（覆盖 ${lc}/${total} 行，分支 ${bc}/$((bm + bc))）"
+          {
+            echo "### 覆盖率（单元 + 集成合并口径）"
+            echo ""
+            echo "| 范围 | 行覆盖 | 分支覆盖 |"
+            echo "| --- | --- | --- |"
+            awk -v p="$pct" -v c="$lc" -v t="$total" -v bc="$bc" -v bt="$((bm + bc))" \
+              'BEGIN {b = (bt > 0) ? sprintf("%.1f%%", 100*bc/bt) : "100.0%";
+                      printf "| 全部模块 | %s%% (%d/%d) | %s |\n", p, c, t, b}'
+            echo ""
+            echo "<details><summary>逐类明细（行覆盖 ≥1 行的类）</summary>"
+            echo ""
+            echo "| 包 | 类 | 行覆盖 |"
+            echo "| --- | --- | --- |"
+            awk -F, 'NR>1 && ($8+$9)>0 {printf "| %s | %s | %.1f%% (%d/%d) |\n", $2, $3, 100*$9/($8+$9), $9, $8+$9}' "$csv" \
+              | head -n 40
+            echo ""
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if ! awk -v p="$pct" 'BEGIN {exit !(p >= 70)}'; then
+            echo "::error::整体行覆盖率 ${pct}% 低于门禁 70%"
+            exit 1
+          fi
 
-      - name: 覆盖率摘要写入 Step Summary
-        if: always()
-        run: |
-          echo "### 覆盖率（单元 + 集成合并口径）" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| 范围 | 行覆盖 | 分支覆盖 |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
-          for f in backend/*/target/site/jacoco/jacoco.csv; do
-            [ -f "$f" ] || continue
-            awk -F, 'NR>1 {im+=$4; ic+=$5; bm+=$6; bc+=$7}
-              END {if (ic>0) printf("| 全部模块 | %.1f%% | %.1f%% |\n", 100*ic/(ic+im), (bc+bm>0?100*bc/(bc+bm):100))}' "$f" >> "$GITHUB_STEP_SUMMARY"
-          done
-
-      - name: 归档覆盖率 HTML
+      - name: 归档覆盖率明细
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage4-coverage-html
-          path: "campus-overflow-student/backend/*/target/site/jacoco"
+          name: stage4-coverage-csv
+          path: coverage/jacoco.csv
           if-no-files-found: ignore
 
   # ===========================================================================
