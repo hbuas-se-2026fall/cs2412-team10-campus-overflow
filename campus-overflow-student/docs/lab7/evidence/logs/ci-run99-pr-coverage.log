@@ -1,0 +1,70 @@
+# CI run #99 · pull_request 通道 · 后端门禁原始输出（节选）
+#
+# 仓库     : hbuas-se-2026fall/cs2412-team10-campus-overflow
+# 事件     : pull_request（PR #46：sprint/lab7-quality-gate → main）
+# run id   : 47010802870
+# head sha : 9fb86dd6b527d81a3d92b5f17502612f5a6a41d2
+# 合并提交 : fdb255160aad3178748fe4f3af9621424ccd9c13
+# 修复提交 : 9fb86dd6b527d81a3d92b5f17502612f5a6a41d2  fix(ci): Dockerfile 补拷 co-coverage/pom.xml
+# 时间     : 2026-12-03（UTC）
+# 结论     : success（前端构建 success、后端构建与验证 success；容器镜像构建 skipped，
+#            该 job 仅在 push 事件触发，pull_request 事件不执行，属预期）
+#
+# 说明：本文件是 Actions 日志的节选留痕，只保留门禁判定所必需的三段原始输出
+#      （步骤 8 规范检查、步骤 9 覆盖率采集、步骤 10 集成测试与覆盖率门禁），
+#      省略 Maven 依赖下载与逐测试类明细。完整日志可在 Actions 页面按 run id 重取。
+#
+# 覆盖率复算（独立口径，供复核）：从本 run 归档 artifact「backend-coverage-report」取出
+#   backend/co-coverage/target/site/jacoco/jacoco.csv，逐类求和、不做任何排除：
+#     整体行覆盖   : 2069/2690 = 0.7691
+#     整体分支覆盖 : 455/714 = 0.6373（阈值不约束分支覆盖，仅作参考）
+#     参与判定的类 : 201
+# ==============================================================================
+
+===== 步骤 8：规范检查（Checkstyle）— 原文摘录 =====
+## 28 个模块逐一执行 checkstyle:check，每个模块均输出下列同一行：
+[INFO] You have 0 Checkstyle violations.
+## 步骤尾部：
+[INFO] BUILD SUCCESS
+
+===== 步骤 10：集成测试与覆盖率门禁 — 原文摘录 =====
+## 执行命令（stage 6，真实 MySQL 8.4 + Redis 7 service 容器）：
+Run mvn -B -f backend/pom.xml verify -Dsurefire.skip=true -Djacoco.merged.datafile=/home/runner/work/cs2412-team10-campus-overflow/cs2412-team10-campus-overflow/target/jacoco-all.exec -Dco.it.jdbc-url=jdbc:mysql://127.0.0.1:3307/campus_overflow_it -Dco.it.db-user=root -Dco.it.db-password= -Dco.it.redis-host=127.0.0.1 -Dco.it.redis-port=6379
+mvn -B -f backend/pom.xml verify -Dsurefire.skip=true -Djacoco.merged.datafile=/home/runner/work/cs2412-team10-campus-overflow/cs2412-team10-campus-overflow/target/jacoco-all.exec -Dco.it.jdbc-url=jdbc:mysql://127.0.0.1:3307/campus_overflow_it -Dco.it.db-user=root -Dco.it.db-password= -Dco.it.redis-host=127.0.0.1 -Dco.it.redis-port=6379
+
+## 判定输出：
+[INFO] --- jacoco:0.8.12:report (aggregate-report) @ co-coverage ---
+[INFO] Loading execution data file /home/runner/work/cs2412-team10-campus-overflow/cs2412-team10-campus-overflow/target/jacoco-all.exec
+[INFO] Analyzed bundle 'CampusOverflow :: Coverage Gate' with 201 classes
+[INFO] 
+[INFO] --- jacoco:0.8.12:check (coverage-gate) @ co-coverage ---
+[INFO] Loading execution data file /home/runner/work/cs2412-team10-campus-overflow/cs2412-team10-campus-overflow/target/jacoco-all.exec
+[INFO] Analyzed bundle 'co-coverage' with 201 classes
+[INFO] All coverage checks have been met.
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default) @ co-coverage ---
+
+## 步骤尾部：
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  36.090 s
+[INFO] Finished at: 2026-12-03T01:23:38Z
+[INFO] ------------------------------------------------------------------------
+
+===== 后端 job 步骤结论（全部 13 个业务步骤）=====
+| 步骤 | 结论 |
+| --- | --- |
+| 1 Set up job | success |
+| 2 Initialize containers | success |
+| 3 Run actions/checkout@v4 | success |
+| 4 配置 JDK 21 | success |
+| 5 编译 | success |
+| 6 单元测试 | success |
+| 7 架构约束检查 | success |
+| 8 规范检查（Checkstyle） | success |
+| 9 覆盖率采集（单元） | success |
+| 10 集成测试与覆盖率门禁 | success |
+| 11 SonarQube 扫描 | skipped |
+| 12 归档覆盖率与规范检查报告 | success |
+| 13 归档测试报告 | success |
