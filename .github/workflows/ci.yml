@@ -189,3 +189,61 @@ jobs:
         run: docker build -f campus-overflow-student/deploy/backend.Dockerfile -t campus-overflow-backend:${{ github.sha }} campus-overflow-student
       - name: 构建前端镜像
         run: docker build -f campus-overflow-student/deploy/frontend.Dockerfile -t campus-overflow-web:${{ github.sha }} campus-overflow-student
+
+  # 容器冒烟：只 build 不 run 的流水线拦不住「镜像构建成功、容器启动即退出」这类缺陷。
+  # 本仓库真实踩到过两次：
+  #   1) jlink 模块集缺 java.desktop → NoClassDefFoundError: java/beans/PropertyEditorSupport；
+  #   2) 运行阶段没建 logs/ 目录 → logback 写 JSON 日志时 Permission denied。
+  # 两者 `docker build` 全部成功，只有真正 run 起来才暴露。故此处按 compose 起栈并等就绪探针。
+  # 注意：本 job 不设为必需检查（PR 事件下也会跑，但只作提示，不阻塞合并）。
+  smoke:
+    name: 容器冒烟
+    runs-on: ubuntu-latest
+    needs: [backend]
+    timeout-minutes: 25
+    env:
+      COMPOSE_FILE: campus-overflow-student/deploy/docker-compose.yml
+    steps:
+      - uses: actions/checkout@v4
+
+      # 先做纯静态校验：编排文件语法错误、变量插值写错都在这一步拦下，不必等构建
+      - name: 校验编排文件
+        run: docker compose -f "$COMPOSE_FILE" --profile observability config --quiet
+
+      # 只起数据层与应用层；web 与监控不参与冒烟，缩短反馈时间
+      - name: 起栈（mysql + redis + backend）
+        run: docker compose -f "$COMPOSE_FILE" up -d --build mysql redis backend
+
+      - name: 等待后端就绪并校验业务接口
+        run: |
+          set -uo pipefail
+          for i in $(seq 1 60); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' co-backend 2>/dev/null || echo starting)
+            echo "第 ${i} 次探测：${status}"
+            if [ "$status" = "healthy" ]; then
+              echo "后端已就绪"
+              break
+            fi
+            if [ "$i" = "60" ]; then
+              echo "::error::后端在 300 秒内未通过就绪探针"
+              exit 1
+            fi
+            sleep 5
+          done
+
+          # 就绪探针之外再打一次真实业务接口，避免「健康检查过、接口 500」的空壳
+          code=$(curl -s -o /tmp/questions.json -w '%{http_code}' 'http://localhost:8080/api/v1/questions?page=1')
+          echo "GET /api/v1/questions -> HTTP $code"
+          cat /tmp/questions.json
+          [ "$code" = "200" ] || { echo "::error::业务接口返回 $code，期望 200"; exit 1; }
+
+      # 失败时把容器日志与状态全量打出来，否则只能看到一个红灯
+      - name: 失败时输出诊断信息
+        if: failure()
+        run: |
+          docker compose -f "$COMPOSE_FILE" ps -a || true
+          docker compose -f "$COMPOSE_FILE" logs --no-color --tail=200 || true
+
+      - name: 清理
+        if: always()
+        run: docker compose -f "$COMPOSE_FILE" down -v || true
