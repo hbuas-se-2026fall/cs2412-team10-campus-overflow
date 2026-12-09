@@ -84,13 +84,15 @@ mvn -B -ntp -f backend/pom.xml sonar:sonar -Dsonar.host.url=http://localhost:900
 
 阻塞事实（2026-12-09 实测）：本机 `docker` 命令不存在、"wsl -l -v" 无发行版、`psql` 不存在；SonarQube 9.9+ 已不再支持内置数据库与 MySQL，因此无法在本机按 compose 直接起服务。
 
+**路径 A 已实测排除（2026-12-09）**：PostgreSQL 17.5 便携包（321.8 MB）与 SonarQube 25.12（897.5 MB）均已下载并校验通过，但 `initdb` 在三个不同数据目录（`%TEMP%`、`D:`、`%LOCALAPPDATA%`）、三种启动通道（Python 子进程 / PowerShell / WMI）下复现同一错误 `could not remove old lock file "postmaster.pid": Permission denied`，数据目录无法完成初始化，PostgreSQL 起不来即无可用后端。判定为本机运行环境对 PostgreSQL 进程锁文件的安全拦截，非配置或介质问题，实测留痕见 [sonar-local-attempt.md](sonar-local-attempt.md)。
+
 三条可执行补齐路径，任选一条，产出两份证据后本节即销项：
 
 | 路径 | 操作 | 前置条件 | 本机影响 |
 | --- | --- | --- | --- |
-| A 便携部署 | PostgreSQL 与 SonarQube 解压到临时目录，`sonar.jdbc.url` 指向本地 PG，`StartSonar.bat` 起服务后执行阶段 7 命令，浏览器截 Dashboard | 约 700MB 下载；5432 / 9000 端口空闲 | 不写注册表、不装系统服务，整目录可删 |
-| B Docker Desktop | 装 Docker Desktop，`docker compose -f deploy/sonar/docker-compose.sonar.yml up -d` | 需管理员权限、WSL2、重启 | 系统级安装 |
-| C 换机器 | 学院服务器或队友已装 Docker 的机器按同一 compose 起服务，扫完回传两份证据到本目录 | 需可用 Docker 环境 | 无 |
+| A 便携部署（本机已排除，见下文） | PostgreSQL 与 SonarQube 解压到临时目录，`sonar.jdbc.url` 指向本地 PG，`StartSonar.bat` 起服务后执行阶段 7 命令，浏览器截 Dashboard | 约 700MB 下载；5432 / 9000 端口空闲 | 不写注册表、不装系统服务，整目录可删 |
+| B Docker Desktop | 装 Docker Desktop，执行 `scripts/lab7/sonar-bootstrap.ps1 -RepoPath <仓库根>` 一键起服务并首扫 | 需管理员权限、WSL2、重启 | 系统级安装 |
+| C 换机器 | 学院服务器或队友已装 Docker 的机器执行同一 `scripts/lab7/sonar-bootstrap.ps1`，扫完回传两份证据到本目录 | 需可用 Docker 环境 | 无 |
 
 ### 5.2 PR #46 评审材料（T-085）
 
