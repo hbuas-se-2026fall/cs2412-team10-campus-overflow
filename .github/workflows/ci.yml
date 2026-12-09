@@ -1,15 +1,50 @@
-# CampusOverflow 持续集成流水线（对应 arc42 第 10 章适应度函数与第 7 章部署视图）
+# =============================================================================
+# CampusOverflow 持续集成流水线 —— Lab 8 九阶段版（T-084 ~ T-086）
 #
 # 位置说明：本文件必须位于仓库根的 .github/workflows/ 下，GitHub 才会调度。
-# 原先它被放在 campus-overflow-student/.github/workflows/ci.yml（随课程模板整包导入），
-# 该路径不在 GitHub 的识别范围内，导致流水线自建仓以来从未触发过一次。
-#
 # 路径说明：课程脚手架位于 campus-overflow-student/ 子目录，而模板中的命令按
 # 「仓库根 = 脚手架根」编写，因此此处所有构建路径都加了 campus-overflow-student/ 前缀。
 #
-# Lab 7 变更（T-070，2026-11-30）：五阶段扩为七阶段——新增「规范检查（Checkstyle）」与
-# 「SonarQube 扫描」；覆盖率口径收敛为唯一数字：单元阶段只采集、集成阶段统一判定，
-# 两阶段追加写入同一 exec，由 co-coverage 的 check 一次判定（整体 70% + 核心 10 类逐类阈值）。
+# —— Lab 7（T-067 ~ T-070，2026-11-30）——
+#   五阶段扩为七阶段：新增「规范检查（Checkstyle）」与「SonarQube 扫描」
+#   （Sonar 已于 Lab 8 迁出本文件，见下）；
+#   覆盖率口径收敛为唯一数字：单元阶段只采集、集成阶段统一判定，两阶段追加写入
+#   同一 exec，由 co-coverage 的 check 一次判定（整体 70% + 核心 10 类逐类阈值）。
+#
+# —— Lab 8（T-084 ~ T-086，SM / Flagg32，2026-12-09）—— 七阶段扩为九阶段：
+#
+#   【Sonar 已迁出】Lab 7 的 SonarQube 扫描不在下面九个阶段里，改由独立文件
+#   .github/workflows/sonar.yml 承担（每日 02:00 与打 v* 标签时跑，只出数据不卡合并）。
+#   原因：Sonar 依赖外部服务器、单次 6–9 分钟、存量 smell 短期清不完，放进必过路径
+#   会让流水线长期发红而失去门禁意义。覆盖率的三个 ratchet 阈值全部保留在阶段 4，
+#   一处未降。详见 docs/lab8/evidence/sonar-setup.md。
+#
+#   阶段 1/9 编译        模块依赖成环 / 语法错 / 依赖解析不到
+#   阶段 2/9 单元测试    业务逻辑错
+#   阶段 3/9 静态质量    分层越界（ArchUnit FF-1 ~ FF-6）、规范违规、前端 lint/format/typecheck/build
+#   阶段 4/9 覆盖率门禁  ← 覆盖率唯一判定点（单元 + 集成合并口径）
+#   阶段 5/9 集成测试    真实 MySQL / Redis 链路断（只采不判）
+#   阶段 6/9 镜像构建    backend/web 两个镜像；只构建不推送（PR 上验证可构建性）
+#   阶段 7/9 镜像推送    GHCR，tag = sha + latest
+#   阶段 8/9 部署        SSH + compose pull/up，concurrency 串行
+#   阶段 9/9 冒烟        三条断言（health / 首页 / 空体登录 400），失败自动回滚
+#
+# 九阶段不是简单堆叠，每一段的失败语义不同、责任人不同：
+#   阶段 1–5 失败 → 代码不合格（提交者负责）
+#   阶段 6–7 失败 → 构建环境不合格（镜像 owner 负责）
+#   阶段 8–9 失败 → 运行环境不合格（SM 负责）
+# 这正是把 deploy 与 smoke 拆成两个 job 的原因：合并成一个 job 后，日志里分不清
+# 是「ssh 连不上」还是「服务起不来」。
+#
+# 阶段 8/9 依赖仓库 Secrets（SSH_HOST / SSH_USER / SSH_KEY）与服务端目录。
+# 未配置时两阶段按降级方案跳过并在日志里写明原因，其余七阶段照常判定——
+# 在没有测试服务器的窗口期，主干仍然有可用的门禁，而不是一条长期发红的流水线。
+#
+# 部署与冒烟脚本在 campus-overflow-student/deploy/scripts/ 下：
+#   deploy.sh    六步时序（pull → up → wait → smoke → ok / fail），失败停在原地保留现场
+#   smoke.sh     三条断言，任一条失败即触发自动回滚
+#   rollback.sh  回滚到指定 tag 并复跑冒烟
+# =============================================================================
 name: CI
 
 on:
@@ -17,46 +52,40 @@ on:
     branches: [main, develop, "sprint/**"]
   pull_request:
     branches: [main, develop]
-  # 允许在 Actions 页面手动触发，便于验证流水线本身是否可用
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: "本次手动触发是否执行阶段 8/9（部署与冒烟）。默认 false，只跑到推送为止"
+        type: boolean
+        default: false
+      simulate_smoke_failure:
+        description: "演练开关：让阶段 9 的 health 断言打向不存在的路径，复现「红灯 → 自动回滚」"
+        type: boolean
+        default: false
+
+# 推送镜像需要 packages:write；其余阶段只读代码
+permissions:
+  contents: read
+  packages: write
+
+env:
+  SCAFFOLD: campus-overflow-student
+  REGISTRY: ghcr.io
+  # GHCR 镜像名必须全小写，github.repository 本身即小写
+  IMAGE_BACKEND: ghcr.io/${{ github.repository }}/backend
+  IMAGE_WEB: ghcr.io/${{ github.repository }}/web
+  IMAGE_TAG: ${{ github.sha }}
 
 jobs:
-  backend:
-    name: 后端构建与验证
+  # ===========================================================================
+  # 阶段 1/9 编译
+  # ===========================================================================
+  stage1-compile:
+    name: 阶段 1/9 编译
     runs-on: ubuntu-latest
-    # 集成测试所需真实依赖：由 job 级 service 容器提供 MySQL 与 Redis，
-    # 端口映射与 CampusOverflowFlowIT 的默认连接参数保持一致（3307 / 6379）。
-    # 之所以不再依赖 Testcontainers：用例已改为直连真实服务（T-063），
-    # 避免测试进程内再拉起容器导致与 service 容器重复且启动更慢。
-    services:
-      mysql:
-        image: mysql:8.4
-        env:
-          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-          MYSQL_DATABASE: campus_overflow_it
-        ports:
-          - 3307:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=12
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd="redis-cli ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=12
     defaults:
       run:
         working-directory: campus-overflow-student
-    env:
-      # 单元与集成两阶段追加写入的同一份覆盖率数据，落在仓库根 target 下，
-      # 避免被任一模块的 clean 阶段清掉导致后一阶段读到不完整数据。
-      COVERAGE_EXEC: ${{ github.workspace }}/target/jacoco-all.exec
     steps:
       - uses: actions/checkout@v4
 
@@ -68,124 +97,654 @@ jobs:
           cache: maven
           cache-dependency-path: campus-overflow-student/backend/pom.xml
 
-      # 阶段 1：编译（模块依赖不成环由 Maven 保证）
-      - name: 编译
+      - name: mvn -B clean compile
         run: mvn -B -f backend/pom.xml clean compile
 
-      # 阶段 2：单元测试（领域层 + 应用层，毫秒级，无外部依赖）
-      - name: 单元测试
-        run: mvn -B -f backend/pom.xml test
-
-      # 阶段 3：架构适应度函数（ArchUnit：FF-1~FF-6）
-      # 必须带 -am：co-bootstrap 依赖 co-* 各上下文模块，只用 -pl 限定单模块时，
-      # 这些 0.1.0-SNAPSHOT 构件只能从本地仓库解析。开发者本机因为跑过 install
-      # 恰好能过，CI 全新环境则直接失败（Could not find artifact）。
-      # 同时必须带 -Dsurefire.failIfNoSpecifiedTests=false：-am 连带构建的上游模块
-      # 里没有 ArchitectureTest，surefire 3.x 默认会因「无匹配测试」失败。
-      - name: 架构约束检查
-        run: mvn -B -f backend/pom.xml test -pl co-bootstrap -am -Dtest=ArchitectureTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false
-
-      # 阶段 4：规范检查（T-069）存量违规已由 config/checkstyle/suppressions.xml 登记为基线，
-      # 只拦新增；星号导入、行宽超 120、命名不符等在此拦下。
-      - name: 规范检查（Checkstyle）
-        run: mvn -B -f backend/pom.xml checkstyle:check
-      # 阶段 5：覆盖率采集（单元层）只采集不判定，判定统一放到阶段 6，
-      # 保证「只发布一个覆盖率数字」——单元与集成合并后的整体口径。
-      - name: 覆盖率采集（单元）
-        run: >-
-          mvn -B -f backend/pom.xml verify -DskipITs
-          -Djacoco.check.skip=true
-          -Djacoco.merged.datafile=${{ env.COVERAGE_EXEC }}
-
-      # 阶段 6：集成测试与覆盖率门禁（T-068，真实 MySQL 8.4 + Redis 7，由本 job 的 services 提供）
-      # CampusOverflowFlowIT 已在 Sprint 3 / T-063 解除 @Disabled 并改为直连真实服务，
-      # 默认连接 127.0.0.1:3307（MySQL）与 127.0.0.1:6379（Redis），与上方端口映射一致；
-      # 需要换目标时用 -Dco.it.* 覆盖，避免改动测试代码。
-      # 集成阶段把数据追加进阶段 5 的同一 exec，再由 co-coverage 的 check 一次判定：
-      # 整体 BUNDLE 行覆盖 >= 0.70，核心 10 个聚合类逐类按阈值判定，未达标即 BUILD FAILURE。
-      - name: 集成测试与覆盖率门禁
-        run: >-
-          mvn -B -f backend/pom.xml verify -Dsurefire.skip=true
-          -Djacoco.merged.datafile=${{ env.COVERAGE_EXEC }}
-          -Dco.it.jdbc-url=jdbc:mysql://127.0.0.1:3307/campus_overflow_it
-          -Dco.it.db-user=root
-          -Dco.it.db-password=
-          -Dco.it.redis-host=127.0.0.1
-          -Dco.it.redis-port=6379
-
-      # 阶段 7：SonarQube 静态扫描（T-067 / T-070）
-      # 未配置 SONAR_TOKEN 时自动跳过，Sonar 服务未就绪期间主干仍可全绿；
-      # 配置仓库 Secret「SONAR_TOKEN」与 Variable「SONAR_HOST_URL」后自动生效。
-      - name: SonarQube 扫描
-        if: env.SONAR_TOKEN != ''
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: >-
-          mvn -B -f backend/pom.xml sonar:sonar
-          -Dsonar.host.url=${{ vars.SONAR_HOST_URL }}
-          -Dsonar.token=${{ secrets.SONAR_TOKEN }}
-          -Dsonar.coverage.jacoco.xmlReportPaths=co-coverage/target/site/jacoco/jacoco.xml
-
-      - name: 归档覆盖率与规范检查报告
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-coverage-report
-          path: |
-            campus-overflow-student/backend/co-coverage/target/site/jacoco/**
-            campus-overflow-student/**/target/checkstyle-result.xml
-
-      - name: 归档测试报告
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-test-reports
-          path: "campus-overflow-student/**/target/*-reports/*.xml"
-
-  frontend:
-    name: 前端构建
+  # ===========================================================================
+  # 阶段 2/9 单元测试（领域层 + 应用层，毫秒级，无外部依赖）
+  # ===========================================================================
+  stage2-unit:
+    name: 阶段 2/9 单元测试
     runs-on: ubuntu-latest
+    needs: [stage1-compile]
+    defaults:
+      run:
+        working-directory: campus-overflow-student
     steps:
       - uses: actions/checkout@v4
-      # 前端统一使用 pnpm：以 pnpm-lock.yaml 为准做可复现安装，
-      # 安装完成后由 package.json 的 prepare 触发 husky，CI 只跑静态检查，不依赖本地钩子。
-      - uses: pnpm/action-setup@v4
+
+      - name: 配置 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: campus-overflow-student/backend/pom.xml
+
+      - name: mvn -B test
+        run: mvn -B -f backend/pom.xml test
+
+      - name: 归档测试报告（失败也留现场）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage2-unit-reports
+          path: "campus-overflow-student/**/target/*-reports/*.xml"
+          if-no-files-found: ignore
+
+  # ===========================================================================
+  # 阶段 3/9 架构约束 + 规范检查
+  # 必须带 -am：co-bootstrap 依赖 co-* 各上下文模块，只用 -pl 限定单模块时，
+  # 这些 0.1.0-SNAPSHOT 构件只能从本地仓库解析，CI 全新环境会 Could not find artifact。
+  # 必须带 -Dsurefire.failIfNoSpecifiedTests=false：-am 连带构建的上游模块里没有
+  # ArchitectureTest，surefire 3.x 默认会因「无匹配测试」失败。
+  # ===========================================================================
+  stage3-arch:
+    name: 阶段 3/9 静态质量（架构适应度 + 规范 + 前端）
+    runs-on: ubuntu-latest
+    needs: [stage1-compile]
+    defaults:
+      run:
+        working-directory: campus-overflow-student
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 配置 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: campus-overflow-student/backend/pom.xml
+
+      - name: 架构适应度函数（FF-1 ~ FF-6）
+        run: >-
+          mvn -B -f backend/pom.xml test -pl co-bootstrap -am
+          -Dtest=ArchitectureTest
+          -Dsurefire.failIfNoSpecifiedTests=false
+          -DfailIfNoTests=false
+
+      - name: 规范检查（Checkstyle，T-069 基线只拦新增）
+        run: mvn -B -f backend/pom.xml checkstyle:check
+
+      - name: 归档规范检查报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage3-checkstyle
+          path: "campus-overflow-student/**/target/checkstyle-result.xml"
+          if-no-files-found: ignore
+
+      # 前端质量门：main 上原本是独立的 frontend job，这里并入第 3 阶段，
+      # 阶段数保持九段不变，同时不丢「lint / format / typecheck / build」四道检查。
+      - name: 配置 pnpm 9
+        uses: pnpm/action-setup@v4
         with:
           version: 9
-      - uses: actions/setup-node@v4
+
+      - name: 配置 Node 20
+        uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: pnpm
           cache-dependency-path: campus-overflow-student/frontend/pnpm-lock.yaml
-      - name: 安装依赖
+
+      - name: 前端依赖安装（锁定版本，与镜像构建口径一致）
         working-directory: campus-overflow-student/frontend
-        env:
-          HUSKY: 0
         run: pnpm install --frozen-lockfile
-      # 门禁 1：代码规范（含 @typescript-eslint/no-explicit-any，any 逃逸在此拦下）
-      - name: 代码规范检查（ESLint）
+
+      - name: 前端静态检查（lint + 格式 + 类型）
         working-directory: campus-overflow-student/frontend
-        run: pnpm lint
-      # 门禁 2：格式一致性（Prettier，EditorConfig 约束缩进与换行）
-      - name: 格式检查（Prettier）
-        working-directory: campus-overflow-student/frontend
-        run: pnpm format:check
-      # 门禁 3：类型检查（tsc --noEmit，strict + noUncheckedIndexedAccess）
-      - name: 类型检查
-        working-directory: campus-overflow-student/frontend
-        run: pnpm typecheck
-      - name: 构建
+        run: |
+          pnpm lint
+          pnpm format:check
+          pnpm typecheck
+
+      - name: 前端构建验证
         working-directory: campus-overflow-student/frontend
         run: pnpm build
-
-  images:
-    name: 容器镜像构建
+  # ===========================================================================
+  # 阶段 5/9 集成测试（真实 MySQL 8 + Redis 7 service 容器，只采不判）
+  # 执行顺序 5 → 4 的原因：覆盖率要合并「单元 + 集成」两次 exec，集成必须先跑完。
+  # 但可读性上仍按业务顺序编号，job 名固定写「阶段 N/9」。
+  # ===========================================================================
+  stage5-integration:
+    name: 阶段 5/9 集成测试
     runs-on: ubuntu-latest
-    needs: [backend, frontend]
-    if: github.event_name == 'push'
+    needs: [stage2-unit]
+    defaults:
+      run:
+        working-directory: campus-overflow-student
+
+    services:
+      mysql:
+        image: mysql:8.4   # 与测试机 docker-compose.prod.yml 同版本，避免「CI 绿、生产炸」
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: campus_overflow
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - uses: actions/checkout@v4
-      - name: 构建后端镜像
-        run: docker build -f campus-overflow-student/deploy/backend.Dockerfile -t campus-overflow-backend:${{ github.sha }} campus-overflow-student
-      - name: 构建前端镜像
-        run: docker build -f campus-overflow-student/deploy/frontend.Dockerfile -t campus-overflow-web:${{ github.sha }} campus-overflow-student
+
+      - name: 配置 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: campus-overflow-student/backend/pom.xml
+
+      # service 容器已由 GitHub 依据 --health-cmd 做健康检查，此处只等端口可连，
+      # 避免因 MySQL 首次初始化（建库、建用户）耗时较长而误判为链路不通
+      - name: 等待 MySQL / Redis 端口可连
+        run: |
+          wait_port() {
+            local host=$1 port=$2 name=$3
+            for i in $(seq 1 30); do
+              if (echo > "/dev/tcp/${host}/${port}") >/dev/null 2>&1; then
+                echo "${name} ${host}:${port} 可连通（等待 ${i} 次）"
+                return 0
+              fi
+              sleep 2
+            done
+            echo "::error::${name} ${host}:${port} 在 60s 内不可连通"
+            return 1
+          }
+          wait_port 127.0.0.1 3306 MySQL
+          wait_port 127.0.0.1 6379 Redis
+          docker ps
+
+      - name: mvn -B verify（含 Failsafe 集成测试）
+        env:
+          SPRING_PROFILES_ACTIVE: test
+          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/campus_overflow?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+          SPRING_DATASOURCE_USERNAME: root
+          SPRING_DATASOURCE_PASSWORD: root
+          SPRING_DATA_REDIS_HOST: 127.0.0.1
+          SPRING_DATA_REDIS_PORT: "6379"
+        run: >-
+          mvn -B -f backend/pom.xml verify -DskipUnitTests=false
+          -Djacoco.append=true
+          -Djacoco.destFile=target/jacoco.exec
+
+      - name: 上传合并后的覆盖率数据
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-jacoco
+          path: "campus-overflow-student/backend/**/target/jacoco.exec"
+          if-no-files-found: error
+
+      - name: 归档集成测试报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5-integration-reports
+          path: "campus-overflow-student/**/target/failsafe-reports/*.xml"
+          if-no-files-found: ignore
+
+  # ===========================================================================
+  # 阶段 4/9 覆盖率门禁 —— 全流水线唯一判定点
+  # 单元阶段已用 jacoco.append 写出 exec，集成阶段以同一 destFile 追加，
+  # 这里续跑 report + check，得到的就是「单元 + 集成」合并后的真实行覆盖率。
+  # 覆盖率不在这里判定就会出现两处数字不一致（Lab 7 踩过），故只认这一处。
+  # ===========================================================================
+  stage4-coverage:
+    name: 阶段 4/9 覆盖率门禁
+    runs-on: ubuntu-latest
+    needs: [stage5-integration]
+    defaults:
+      run:
+        working-directory: campus-overflow-student
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 配置 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: campus-overflow-student/backend/pom.xml
+
+      - name: 下载合并后的 jacoco.exec
+        uses: actions/download-artifact@v4
+        with:
+          name: integration-jacoco
+          path: campus-overflow-student
+
+      - name: 覆盖率报告 + 阈值判定（整体 70%，核心 10 类逐类）
+        run: |
+          mvn -B -f backend/pom.xml jacoco:report \
+            -Djacoco.dataFile=target/jacoco.exec
+          mvn -B -f backend/pom.xml jacoco:check \
+            -Djacoco.dataFile=target/jacoco.exec
+
+      - name: 覆盖率摘要写入 Step Summary
+        if: always()
+        run: |
+          echo "### 覆盖率（单元 + 集成合并口径）" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 范围 | 行覆盖 | 分支覆盖 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          for f in backend/*/target/site/jacoco/jacoco.csv; do
+            [ -f "$f" ] || continue
+            awk -F, 'NR>1 {im+=$4; ic+=$5; bm+=$6; bc+=$7}
+              END {if (ic>0) printf("| 全部模块 | %.1f%% | %.1f%% |\n", 100*ic/(ic+im), (bc+bm>0?100*bc/(bc+bm):100))}' "$f" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: 归档覆盖率 HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4-coverage-html
+          path: "campus-overflow-student/backend/*/target/site/jacoco"
+          if-no-files-found: ignore
+
+  # ===========================================================================
+  # 阶段 6/9 镜像构建（只构建，不推送）
+  # 拆成「构建」与「推送」两段的价值在于：PR 也做构建验证，但绝不动 registry。
+  # 构建失败时镜像根本不存在，此时讨论推送无意义；两段分开，日志读起来也更清楚。
+  # 前端质量门禁（pnpm 安装 + 类型检查 + 构建）在 frontend.Dockerfile 的 builder
+  # 阶段完成，因此「镜像能构建出来」本身即前端的通过条件，不再单独起 job。
+  # ===========================================================================
+  stage6-image:
+    name: 阶段 6/9 镜像构建（不推送）
+    runs-on: ubuntu-latest
+    needs: [stage3-arch, stage4-coverage]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 配置 Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 构建 backend 镜像（仅加载到本地，验证可构建）
+        uses: docker/build-push-action@v6
+        with:
+          context: campus-overflow-student
+          file: campus-overflow-student/deploy/backend.Dockerfile
+          target: runtime
+          push: false
+          load: true
+          tags: |
+            ${{ env.IMAGE_BACKEND }}:${{ env.IMAGE_TAG }}
+            ${{ env.IMAGE_BACKEND }}:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: 构建 web 镜像（前端质量门禁在 builder 阶段执行）
+        uses: docker/build-push-action@v6
+        with:
+          context: campus-overflow-student
+          file: campus-overflow-student/deploy/frontend.Dockerfile
+          push: false
+          load: true
+          tags: |
+            ${{ env.IMAGE_WEB }}:${{ env.IMAGE_TAG }}
+            ${{ env.IMAGE_WEB }}:latest
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: 镜像体积记录（供 docs/lab8/evidence/image-size.md 复算）
+        run: |
+          {
+            echo "### 镜像体积（sha ${GITHUB_SHA:0:7}）"
+            echo ""
+            echo '| 镜像 | 体积 |'
+            echo '| --- | --- |'
+            docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}' \
+              | grep -E "${IMAGE_BACKEND}:${IMAGE_TAG}|${IMAGE_WEB}:${IMAGE_TAG}" \
+              | awk -F'\t' '{printf "| %s | %s |\n", $1, $2}'
+          } >> "$GITHUB_STEP_SUMMARY"
+          docker images
+
+      - name: 导出镜像清单（体积数值留证）
+        run: |
+          docker images --format '{{.Repository}}:{{.Tag}} {{.Size}} {{.ID}}' \
+            | grep -E "${IMAGE_TAG}" > image-size.txt || true
+          cat image-size.txt
+
+      - name: 归档镜像体积清单
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage6-image-size
+          path: image-size.txt
+          if-no-files-found: ignore
+
+  # ===========================================================================
+  # 阶段 7/9 镜像推送（GHCR，tag = sha + latest）
+  # 只负责推送，不做构建判定：能到这里说明阶段 6 已经构建成功，重跑一遍构建
+  # 只会把 CI 时间翻倍，因此这里直接 build 并 push（利用阶段 6 的 gha 缓存，
+  # 命中后几乎瞬时完成），而不复用 stage6 的本地镜像——job 之间不共享文件系统。
+  # latest 只在 main 分支推送时更新，PR 只推 sha，避免预发镜像顶掉线上 tag。
+  # ===========================================================================
+  stage7-push:
+    name: 阶段 7/9 镜像推送
+    runs-on: ubuntu-latest
+    needs: [stage6-image]
+    # PR 不推送 registry：PR 只验证能不能构建
+    if: github.event_name != 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 配置 Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 登录 GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 生成镜像元数据（backend）
+        id: meta-backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_BACKEND }}
+          tags: |
+            type=sha,format=long,prefix=
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: 推送 backend 镜像
+        uses: docker/build-push-action@v6
+        with:
+          context: campus-overflow-student
+          file: campus-overflow-student/deploy/backend.Dockerfile
+          target: runtime
+          push: true
+          tags: ${{ steps.meta-backend.outputs.tags }}
+          labels: ${{ steps.meta-backend.outputs.labels }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: 生成镜像元数据（web）
+        id: meta-web
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_WEB }}
+          tags: |
+            type=sha,format=long,prefix=
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: 推送 web 镜像
+        uses: docker/build-push-action@v6
+        with:
+          context: campus-overflow-student
+          file: campus-overflow-student/deploy/frontend.Dockerfile
+          push: true
+          tags: ${{ steps.meta-web.outputs.tags }}
+          labels: ${{ steps.meta-web.outputs.labels }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: 推送结果写入 Step Summary
+        run: |
+          echo "### 已推送镜像（tag = sha 与 latest）" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ steps.meta-backend.outputs.tags }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ steps.meta-web.outputs.tags }}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  # ===========================================================================
+  # 阶段 8/9 部署
+  #
+  # concurrency：同一时间只允许一次部署在跑，且新任务取消旧任务会让「部署」变成
+  # 半成品状态（compose 已 down 但新容器未起），所以这里用 cancel-in-progress: false
+  # 排队而不是取消。串行化的目的是防止两次部署并发执行 —— T-085 的硬性要求。
+  #
+  # 未配置 SSH_HOST / SSH_USER / SSH_KEY 时自动降级为「已跳过」，不把主干打红：
+  # 阶段 8 需要真实测试服务器，而在服务器就位之前，其余七阶段的门禁价值不变。
+  # ===========================================================================
+  stage8-deploy:
+    name: 阶段 8/9 部署
+    runs-on: ubuntu-latest
+    needs: [stage7-push]
+    if: |
+      github.ref == 'refs/heads/main' && (
+        github.event_name == 'push' ||
+        (github.event_name == 'workflow_dispatch' && inputs.deploy)
+      )
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    outputs:
+      deployed_tag: ${{ steps.tag.outputs.tag }}
+      skipped: ${{ steps.precheck.outputs.skipped }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 部署前置检查（Secrets 是否就位）
+        id: precheck
+        run: |
+          missing=""
+          [ -z "${{ secrets.SSH_HOST }}" ] && missing="$missing SSH_HOST"
+          [ -z "${{ secrets.SSH_USER }}" ] && missing="$missing SSH_USER"
+          [ -z "${{ secrets.SSH_KEY }}" ] && missing="$missing SSH_KEY"
+          if [ -n "$missing" ]; then
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "### 阶段 8/9 部署：已跳过"
+              echo ""
+              echo "缺少仓库 Secrets：\`${missing# }\`。"
+              echo ""
+              echo "配置方式：Settings → Secrets and variables → Actions，"
+              echo "需 SSH_HOST / SSH_USER / SSH_KEY / DB_PASSWORD / CO_FIELD_KEY。"
+              echo "配置完成后重跑本 workflow，阶段 8/9 将自动执行。"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::部署已跳过，缺少 Secrets:${missing}"
+          else
+            echo "skipped=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 记录本次部署 tag
+        id: tag
+        run: echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: 注入 ssh 私钥
+        if: steps.precheck.outputs.skipped == 'false'
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      # 六步时序全部在 deploy.sh 里：pull → up → wait → smoke → ok / fail
+      # 任何一步失败必须停在原地保留现场（容器不删、日志不清），便于事后诊断
+      - name: 执行部署脚本（docker compose pull / up）
+        if: steps.precheck.outputs.skipped == 'false'
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          # 目标目录必须先存在：scp -r 到不存在的目录会把内容摊成文件名，后续 mv 全落空
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "mkdir -p /opt/campus-overflow/.deploy-staging /opt/campus-overflow/deploy/logs"
+          scp -i ~/.ssh/deploy_key -r \
+            campus-overflow-student/deploy/scripts \
+            campus-overflow-student/deploy/docker-compose.prod.yml \
+            campus-overflow-student/deploy/nginx.conf \
+            campus-overflow-student/deploy/.env.example \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/campus-overflow/.deploy-staging/"
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "cd /opt/campus-overflow && \
+             mv .deploy-staging/scripts .deploy-staging/docker-compose.prod.yml .deploy-staging/nginx.conf .deploy-staging/.env.example deploy/ 2>/dev/null || true; \
+             bash deploy/scripts/deploy.sh '${{ github.sha }}'"
+
+      - name: 部署日志回传
+        if: always() && steps.precheck.outputs.skipped == 'false'
+        run: |
+          mkdir -p artifacts
+          scp -i ~/.ssh/deploy_key \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/campus-overflow/deploy/logs/*.log" \
+            artifacts/ 2>/dev/null || echo "无日志可回传"
+          # 部署证据（deploy-<sha>.txt）落在测试机 docs/lab8/evidence/，一并回传成 artifact，便于直接粘贴进仓库同名目录
+          scp -i ~/.ssh/deploy_key \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/campus-overflow/docs/lab8/evidence/deploy-*.txt" \
+            artifacts/ 2>/dev/null || echo "无部署证据可回传"
+
+      - name: 归档部署日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage8-deploy-log
+          path: artifacts/
+          if-no-files-found: ignore
+
+  # ===========================================================================
+  # 阶段 9/9 冒烟
+  #
+  # 三条断言（少一条就漏一类故障）：
+  #   /actuator/health      == UP   后端进程与依赖是否活着
+  #   /                     == 200  前端 nginx 与静态资源是否发得出去
+  #   POST /api/v1/auth/login 空体 == 400   参数校验链路是否生效
+  #     —— 返回 502 说明后端没起；返回 500 说明参数校验异常没被处理成 400
+  #
+  # 任一条失败 → 调用 rollback.sh 回退到上一个成功 tag，复跑冒烟；
+  # 回滚后仍失败 → 人工介入，不再自动重试（避免掩盖问题）。
+  # ===========================================================================
+  stage9-smoke:
+    name: 阶段 9/9 冒烟
+    runs-on: ubuntu-latest
+    needs: [stage8-deploy]
+    if: needs.stage8-deploy.outputs.skipped != 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 注入 ssh 私钥
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: 三条断言（在测试机本机执行，绕过公网变量）
+        id: smoke
+        run: |
+          set -o pipefail
+          # 演练开关：把 health 路径改错，用于复现「红灯 → 自动回滚」并留证
+          # 不用 && / || 三元写法：inputs 在 push 事件下为空，判断放在 shell 里更直白
+          HEALTH_PATH="/actuator/health"
+          if [ "${{ inputs.simulate_smoke_failure }}" = "true" ]; then
+            HEALTH_PATH="/actuator/health-not-exist"
+            echo "::warning::演练模式：health 断言指向不存在路径，预期本阶段失败并触发回滚"
+          fi
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "cd /opt/campus-overflow && \
+             SMOKE_HEALTH_PATH='${HEALTH_PATH}' \
+             bash deploy/scripts/smoke.sh" 2>&1 | tee smoke-output.txt
+          rc=${PIPESTATUS[0]}
+          echo "smoke_rc=$rc" >> "$GITHUB_OUTPUT"
+          exit $rc
+
+      - name: 冒烟失败 → 自动回滚到上一 tag
+        if: failure() && steps.smoke.outcome == 'failure'
+        run: |
+          echo "### 冒烟失败，开始自动回滚" >> "$GITHUB_STEP_SUMMARY"
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "cd /opt/campus-overflow && bash deploy/scripts/rollback.sh" 2>&1 \
+            | tee rollback-output.txt
+
+      - name: 回滚结果写入 Summary
+        if: always()
+        run: |
+          {
+            echo ""
+            echo "#### 冒烟输出"
+            echo '```'
+            cat smoke-output.txt 2>/dev/null || echo "（无输出）"
+            echo '```'
+            if [ -f rollback-output.txt ]; then
+              echo ""
+              echo "#### 回滚输出"
+              echo '```'
+              cat rollback-output.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 归档冒烟与回滚日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage9-smoke-log
+          path: |
+            smoke-output.txt
+            rollback-output.txt
+          if-no-files-found: ignore
+
+  # ===========================================================================
+  # 汇总门禁：九阶段全绿才算通过
+  # 分阶段 job 天然并行，GitHub 的 required checks 只能逐个勾选；加一个汇总 job，
+  # 分支保护里只勾它一个即可，避免以后加阶段还要改分支保护配置。
+  # ===========================================================================
+  ci-gate:
+    name: 九阶段门禁
+    runs-on: ubuntu-latest
+    needs: [stage1-compile, stage2-unit, stage3-arch, stage4-coverage, stage5-integration, stage6-image, stage7-push, stage8-deploy, stage9-smoke]
+    if: always()
+    steps:
+      - name: 判定
+        run: |
+          echo "### 九阶段门禁结果" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 阶段 | 结果 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 1/9 编译 | ${{ needs.stage1-compile.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 2/9 单元测试 | ${{ needs.stage2-unit.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 3/9 架构约束 | ${{ needs.stage3-arch.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 4/9 覆盖率门禁 | ${{ needs.stage4-coverage.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 5/9 集成测试 | ${{ needs.stage5-integration.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 6/9 镜像构建 | ${{ needs.stage6-image.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 7/9 镜像推送 | ${{ needs.stage7-push.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 8/9 部署 | ${{ needs.stage8-deploy.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 9/9 冒烟 | ${{ needs.stage9-smoke.result }} |" >> "$GITHUB_STEP_SUMMARY"
+
+          fail=0
+          for r in \
+            "${{ needs.stage1-compile.result }}" \
+            "${{ needs.stage2-unit.result }}" \
+            "${{ needs.stage3-arch.result }}" \
+            "${{ needs.stage4-coverage.result }}" \
+            "${{ needs.stage5-integration.result }}" \
+            "${{ needs.stage6-image.result }}"; do
+            case "$r" in
+              success|skipped) ;;
+              *) fail=1 ;;
+            esac
+          done
+          # 推送阶段：PR 上本就 skipped，不算失败
+          if [ "${{ needs.stage7-push.result }}" != "success" ] && \
+             [ "${{ needs.stage7-push.result }}" != "skipped" ]; then
+            fail=1
+          fi
+          # 部署 / 冒烟：非 main 分支或 Secrets 未配齐时本就 skipped，不判红；
+          # 一旦真正执行过，就必须是 success —— 部署红或冒烟红都算门禁未通过
+          for r8 in "${{ needs.stage8-deploy.result }}" "${{ needs.stage9-smoke.result }}"; do
+            case "$r8" in
+              success|skipped) ;;
+              *) fail=1 ;;
+            esac
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::门禁未通过，存在失败阶段"
+            exit 1
+          fi
