@@ -220,14 +220,18 @@ jobs:
       mysql:
         image: mysql:8.4   # 与测试机 docker-compose.prod.yml 同版本，避免「CI 绿、生产炸」
         env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: campus_overflow
-        ports: ["3306:3306"]
+          # CampusOverflowFlowIT 在 @DynamicPropertySource 里把数据源固定为
+          # jdbc:mysql://127.0.0.1:3307/campus_overflow_it、用户 root、空密码
+          # （见该类注释中的 -Dco.it.jdbc-url 默认值），服务端口、库名、口令
+          # 必须与之逐项对齐，否则会以 08S01「Communications link failure」报错。
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: campus_overflow_it
+        ports: ["3307:3306"]
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=10
+          --health-retries=12
       redis:
         image: redis:7-alpine
         ports: ["6379:6379"]
@@ -248,15 +252,16 @@ jobs:
           cache: maven
           cache-dependency-path: campus-overflow-student/backend/pom.xml
 
-      # service 容器已由 GitHub 依据 --health-cmd 做健康检查，此处只等端口可连，
-      # 避免因 MySQL 首次初始化（建库、建用户）耗时较长而误判为链路不通
-      - name: 等待 MySQL / Redis 端口可连
+      # 只等端口通不够：宿主机端口在 MySQL 初始化完成前就被 docker-proxy 占住，
+      # 此时连上去会拿到 08S01「服务器未收到数据包」，集成测试随即全红。
+      # 故 MySQL 用容器内 mysqladmin ping 判定"真的能接受连接"，Redis 才用端口探测。
+      - name: 等待 MySQL / Redis 真正就绪
         run: |
           wait_port() {
             local host=$1 port=$2 name=$3
             for i in $(seq 1 30); do
               if (echo > "/dev/tcp/${host}/${port}") >/dev/null 2>&1; then
-                echo "${name} ${host}:${port} 可连通（等待 ${i} 次）"
+                echo "${name} ${host}:${port} 端口可连（等待 ${i} 次）"
                 return 0
               fi
               sleep 2
@@ -264,16 +269,35 @@ jobs:
             echo "::error::${name} ${host}:${port} 在 60s 内不可连通"
             return 1
           }
-          wait_port 127.0.0.1 3306 MySQL
+          wait_mysql() {
+            local cid
+            cid=$(docker ps -q --filter ancestor=mysql:8.4 | head -n 1)
+            if [ -z "$cid" ]; then
+              echo "::error::未找到 mysql:8.4 服务容器"
+              docker ps -a
+              return 1
+            fi
+            for i in $(seq 1 40); do
+              if docker exec "$cid" mysqladmin ping -uroot --silent >/dev/null 2>&1; then
+                echo "MySQL 可接受连接（第 ${i} 次探测，约 $((i * 3))s）"
+                return 0
+              fi
+              sleep 3
+            done
+            echo "::error::MySQL 在 120s 内未就绪，打印容器日志："
+            docker logs "$cid" 2>&1 | tail -n 30
+            return 1
+          }
+          wait_port 127.0.0.1 3307 MySQL
           wait_port 127.0.0.1 6379 Redis
+          wait_mysql
           docker ps
 
       - name: mvn -B verify（含 Failsafe 集成测试）
         env:
           SPRING_PROFILES_ACTIVE: test
-          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/campus_overflow?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
-          SPRING_DATASOURCE_USERNAME: root
-          SPRING_DATASOURCE_PASSWORD: root
+          # FlowIT 用 @DynamicPropertySource 覆盖 spring.datasource.*，优先级高于环境变量，
+          # 这里再设 SPRING_DATASOURCE_* 只会造成"配了却不生效"的假象，故不设。
           SPRING_DATA_REDIS_HOST: 127.0.0.1
           SPRING_DATA_REDIS_PORT: "6379"
         run: >-
@@ -298,8 +322,9 @@ jobs:
 
   # ===========================================================================
   # 阶段 4/9 覆盖率门禁 —— 全流水线唯一判定点
-  # 单元阶段已用 jacoco.append 写出 exec，集成阶段以同一 destFile 追加，
-  # 这里续跑 report + check，得到的就是「单元 + 集成」合并后的真实行覆盖率。
+  # 阶段 5 的 mvn verify 在本 job 内已重跑单元 + 集成测试，且 jacoco.append=true，
+  # 产出的 exec 同时含两者；这里拿到该 exec 续跑 report + check，
+  # 得到的就是「单元 + 集成」合并后的真实行覆盖率。
   # 覆盖率不在这里判定就会出现两处数字不一致（Lab 7 踩过），故只认这一处。
   # ===========================================================================
   stage4-coverage:
