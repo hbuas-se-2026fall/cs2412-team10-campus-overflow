@@ -12,7 +12,7 @@
 | 1 | 冷启动成功 | 通过（以 CI 容器环境为准） | `docker compose config` 通过；`up -d --build mysql redis backend` 后 `co-backend` 探针在 300 秒内转 `healthy`，`GET /api/v1/questions?page=1` 返回 200 | run [#129](https://github.com/hbuas-se-2026fall/cs2412-team10-campus-overflow/actions/runs/48218685312) 的「容器冒烟」job；本机无 Docker，未做本地冷启动 |
 | 2 | 主链路 28/28、角色链路 19/19 冒烟 | 未执行（清单在仓库中不存在） | CI 冒烟覆盖面为「编排校验 + 起栈 + 就绪探针 + 1 条业务接口」，不等于 28/19 逐条口径；`28/19` 只出现在审计文档中，已检索全部 Lab5 相关分支仍无逐条矩阵 | 见第三节说明 |
 | 3 | `mvn verify` 绿（覆盖率 ≥70%、核心类 ≥90%、Checkstyle 0 新增、契约测试通过） | 通过 | 单测 328 例 0 失败；集成 3 例通过 + 1 例跳过（`QaRepositorySearchIT` 自带 `@Disabled`）；合并 exec 后行覆盖 **81.7%**（2198/2690）、分支 71.6%、指令 80.4%，jacoco 输出 `All coverage checks have been met`；24 个模块 `0 Checkstyle violations` | `docs/sprint1/evidence/verify-phase1-unit.log`、`verify-phase2-it.log` |
-| 4 | CI 四 job 在 PR 事件下全绿 | 部分通过（口径本身有缺陷，已修一处真红） | PR 事件下 `images` job 被 `if: github.event_name == 'push'` 恒定跳过，四 job 同时绿在 PR 上不可能成立；PR 可达的三 job 中 backend/frontend/smoke 全绿（run #128、#130）；main 的 push 事件下 `images` 曾连续三次红（#126/#127/#129），根因为前端镜像拉 `pnpm@latest`，已提 PR #89 钉到 9.15.9 | run #128 / #130 / #89 |
+| 4 | CI 四 job 在 PR 事件下全绿 | 口径不成立，实际三 job 已全绿（含一次冒烟偶发红） | `images` job 带 `if: github.event_name == 'push'`，PR 上恒定 skipped，四 job 同时绿不可能成立；PR 可达的 backend/frontend/smoke 三 job 在 run [#131](https://github.com/hbuas-se-2026fall/cs2412-team10-campus-overflow/actions/runs/48220430576) 全绿；run #130 的 smoke 因 `DemoDataSeeder` 造数死锁偶发红（1/3 复现，见第四节）；main 的 push run `images` 连续三次红（#126/#127/#129），已提 PR #89 | run #131 / #130 / #89 |
 | 5 | README 的 Lab1–Lab8 索引逐条可点、无死链 | 通过 | 仓库根 `README.md` 内 18 个相对链接目标（无外链、无锚点）全部命中真实文件，死链 0（脚本逐条 `Test-Path`） | 见第二节 5.1 脚本 |
 
 ## 二、逐条复算命令与实测输出
@@ -86,7 +86,8 @@ $bad = @(); foreach ($l in $links) { if (-not (Test-Path -LiteralPath $l)) { $ba
 | --- | --- | --- |
 | main 的「容器镜像构建」连续三次红（#126/#127/#129） | `deploy/frontend.Dockerfile` 第 5 行 `corepack prepare pnpm@latest --activate` 拉到 pnpm 12.x，`pnpm install --frozen-lockfile` 报 `ERR_PNPM_IGNORED_BUILDS` 后退出 | PR #89 钉到 `pnpm@9.15.9`（与 `lockfileVersion: '9.0'`、CI 前端 job、本地一致），一行改动 |
 | PR 事件下永远只有三 job | `images` job 带 `if: github.event_name == 'push'` | 属流水线设计取舍（镜像只在 push 构建），但「四 job 在 PR 下全绿」这条验收口径本身不成立，建议改为「PR 三 job 全绿 + main push 四 job 全绿」 |
-| PR #87 分支的 run #125 没有 smoke job | 该分支基线早于 PR #83，工作流文件里还没有 smoke job | 非缺陷；基于最新 main 的 run #130 已含 smoke 并可绿 |
+| PR #87 分支的 run #125 没有 smoke job | 该分支基线早于 PR #83，工作流文件里还没有 smoke job | 非缺陷；基于最新 main 的 run #131 已含 smoke 且三 job 全绿 |
+| 冒烟 job 偶发红（run #130，同一份代码在 #129/#131 是绿的） | `co-backend` 启动阶段 `DemoDataSeeder` 连续 POST 造数时，`INSERT INTO outbox_event` 报 `Deadlock found when trying to get lock`，`Application run failed` → 探针永远不 healthy | 属 #88 引入的 demo 造数链路的并发缺陷（非本次镜像改动引起，镜像改动只动前端 Dockerfile）：建议 `DemoDataSeeder` 对单条造数加一次重试，或把 outbox 写入改为 `INSERT ... ON DUPLICATE KEY`/串行化；已在本单留证，未越权改他人模块 |
 
 ## 五、口径说明
 
