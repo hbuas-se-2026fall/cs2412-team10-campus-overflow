@@ -72,6 +72,12 @@ docker buildx build -f deploy/backend.Dockerfile .   # 第二次，观察 CACHED
 docker run --rm <image> du -sh /opt/jre
 ```
 
+> **CI 已自动化**：`.github/workflows/ci.yml` 的 `images` job 在 `docker build` 之后新增
+> 「测量并输出镜像体积（证据回填用）」步骤，会打印两个镜像的 `docker image ls` 尺寸、
+> `docker image inspect` 精确字节数（附 MiB 换算）以及后端镜像 `/opt/jre` 的体积，
+> 并写入该次 Run 的 Job Summary。main 分支每次 push 触发后，直接取该步骤输出填入下表即可，
+> 无需本地安装 Docker。
+
 ## 4. 回填记录
 
 | 日期 | 镜像 tag / sha | 最终镜像大小 | jlink JRE 层 | 上下文体积 | 依赖层 CACHED | 记录人 |
