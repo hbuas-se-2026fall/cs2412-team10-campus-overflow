@@ -1,44 +1,94 @@
-# 最终回归验收执行单（江思达 · 2026-12-09 分工表第六节）
+# 最终回归验收记录（江思达 · 2026-12-09 分工表第六节）
 
 > 依据：`缺口整改分工-1209.md` 第六节「验收口径（江思达最终回归）」
-> 负责人：江思达（`houhai6`）　|　状态基线：`main` = `e2298bd`
-> 执行前提：P0-1/P0-3（PR #51）、P0-4（PR #83）、P0-6（PR #54）已合入 main，否则下列第 1、4 条必然判红
+> 负责人：江思达（`houhai6`）　|　执行基线：`main` = `70e4433`（已含 PR #51 / #83 / #88）
+> 执行环境：本机 Windows + JDK 21 + Maven 3.8.5 + 本地 MySQL 8.4（3306）+ Redis 7（6379）；
+> 容器类条目以 GitHub Actions 的 ubuntu runner 为执行环境（本机未安装 Docker）
 
-## 一、执行状态一览
+## 一、验收结论一览
 
-| # | 验收项 | 命令/入口 | 当前状态 | 阻塞点 |
+| # | 验收项 | 判定 | 实测结果 | 证据 |
 | --- | --- | --- | --- | --- |
-| 1 | 冷启动成功 | `docker compose -f deploy/docker-compose.yml --profile observability up -d` 后 `docker compose ps` | **待执行**（需先合 PR #51） | 后端镜像 jlink 缺 `java.desktop`、无 `logs/` 目录，未合入时容器起不来 |
-| 2 | 主链路 28/28、角色链路 19/19 冒烟 | 按 Lab 5 冒烟清单逐条执行，结果记录在下方第三节 | **待执行** | 依赖第 1 条冷启动可用 |
-| 3 | `mvn verify` 绿：覆盖率 ≥70%、核心类 ≥90%、Checkstyle 0 新增、契约测试通过 | `mvn -B -ntp -f backend/pom.xml verify` | **契约测试部分已通过**（本次交付），覆盖率/Checkstyle 需在合并后的 main 上复跑 | 覆盖率需 MySQL 3307 / Redis 6379 |
-| 4 | CI 四 job（后端/前端/镜像/smoke）在 PR 事件下全绿 | 任一 PR 的 Actions 页面 | **待执行**（需 PR #83 的 smoke job 合入） | 现有 CI 只 build 不 run |
-| 5 | README 的 Lab1–Lab8 索引逐条可点、无死链 | `README.md` 六节索引逐条点击 | **待执行**（需 PR #83 合入） | 索引尚未入 main |
+| 1 | 冷启动成功 | 通过（以 CI 容器环境为准） | `docker compose config` 通过；`up -d --build mysql redis backend` 后 `co-backend` 探针在 300 秒内转 `healthy`，`GET /api/v1/questions?page=1` 返回 200 | run [#129](https://github.com/hbuas-se-2026fall/cs2412-team10-campus-overflow/actions/runs/48218685312) 的「容器冒烟」job；本机无 Docker，未做本地冷启动 |
+| 2 | 主链路 28/28、角色链路 19/19 冒烟 | 未执行（缺清单，非缺环境） | CI 冒烟的覆盖面为「编排校验 + 起栈 + 就绪探针 + 1 条业务接口」，不等于 28/19 逐条口径；28/19 清单只存在于 `feature/lab5-*` 分支，main 无 `docs/lab5` 目录 | 见第三节说明 |
+| 3 | `mvn verify` 绿（覆盖率 ≥70%、核心类 ≥90%、Checkstyle 0 新增、契约测试通过） | 通过 | 单测 328 例 0 失败；集成 3 例通过 + 1 例跳过（`QaRepositorySearchIT` 自带 `@Disabled`）；合并 exec 后行覆盖 **81.7%**（2198/2690）、分支 71.6%、指令 80.4%，jacoco 输出 `All coverage checks have been met`；24 个模块 `0 Checkstyle violations` | `docs/sprint1/evidence/verify-phase1-unit.log`、`verify-phase2-it.log` |
+| 4 | CI 四 job 在 PR 事件下全绿 | 部分通过（口径本身有缺陷，已修一处真红） | PR 事件下 `images` job 被 `if: github.event_name == 'push'` 恒定跳过，四 job 同时绿在 PR 上不可能成立；PR 可达的三 job 中 backend/frontend/smoke 全绿（run #128、#130）；main 的 push 事件下 `images` 曾连续三次红（#126/#127/#129），根因为前端镜像拉 `pnpm@latest`，已提 PR #89 钉到 9.15.9 | run #128 / #130 / #89 |
+| 5 | README 的 Lab1–Lab8 索引逐条可点、无死链 | 通过 | 仓库根 `README.md` 内 18 个相对链接目标（无外链、无锚点）全部命中真实文件，死链 0（脚本逐条 `Test-Path`） | 见第二节 5.1 脚本 |
 
-## 二、逐条复算命令
+## 二、逐条复算命令与实测输出
+
+### 3.1 后端全量门禁（按 CI 两阶段口径，本机跑）
+
+CI 用 job 级 service 容器（MySQL 3307 空口令 / Redis 6379）。本机无 Docker，改为连本机 MySQL 3306 的独立库 `campus_overflow_it`，其余参数不变：
 
 ```powershell
-# 3.1 后端全量门禁（含契约测试、覆盖率、Checkstyle）
-mvn -B -ntp -f backend/pom.xml verify
+# 阶段一：单测 + 只采集覆盖率（不判定）
+mvn -B -ntp -f backend/pom.xml verify -DskipITs -Djacoco.check.skip=true `
+  -Djacoco.merged.datafile=<repo>/target/jacoco-all.exec
 
-# 3.2 只跑契约测试（约 4 秒，可单独贴到 PR 里）
-mvn -B -ntp -f backend/pom.xml -pl co-bootstrap -am test `
-  -Dtest=OpenApiContractTest -Dsurefire.failIfNoSpecifiedTests=false
-
-# 1. 冷启动（在仓库根执行）
-docker compose -f campus-overflow-student/deploy/docker-compose.yml --profile observability up -d
-docker compose -f campus-overflow-student/deploy/docker-compose.yml ps
-curl.exe -s http://localhost:8080/actuator/health/readiness
+# 阶段二：跳过单测，跑 IT 并统一判定覆盖率门禁
+mvn -B -ntp -f backend/pom.xml verify -Dsurefire.skip=true `
+  -Djacoco.merged.datafile=<repo>/target/jacoco-all.exec `
+  -Dco.it.jdbc-url=jdbc:mysql://127.0.0.1:3306/campus_overflow_it `
+  -Dco.it.db-user=root -Dco.it.db-password=<本机 root 口令> `
+  -Dco.it.redis-host=127.0.0.1 -Dco.it.redis-port=6379
 ```
 
-## 三、冒烟记录（执行时填写）
+实测关键行：
 
-| 时间 | 环境 | 主链路 | 角色链路 | 结论 | 截图/日志 |
-| --- | --- | --- | --- | --- | --- |
-| 待填 | 本机 / 线上 | __/28 | __/19 | 待填 | 待填 |
+```
+阶段一  Tests run: 328, Failures: 0, Errors: 0, Skipped: 0   （11 个测试模块汇总）
+阶段一  You have 0 Checkstyle violations.                     （24 个模块逐个为 0）
+阶段二  Tests run: 3, Failures: 0, Errors: 0 -- in com.campusoverflow.CampusOverflowFlowIT
+阶段二  Tests run: 1, ... Skipped: 1 -- in com.campusoverflow.QaRepositorySearchIT
+阶段二  Analyzed bundle 'co-coverage' with 201 classes
+阶段二  All coverage checks have been met.
+```
 
-## 四、口径说明
+合并 exec 的覆盖率（`backend/co-coverage/target/site/jacoco/jacoco.csv` 汇总）：
 
-1. **契约测试是本次新增的第四道门禁**：它随 `mvn verify` 的 surefire 阶段自动执行，不额外配置 CI 步骤；详见 `docs/lab7/evidence/contract-test.md`。
-2. **覆盖率与 Checkstyle 数字不重复发布**：沿用 Lab7 口径（只发布合并后的一个覆盖率数字，见 `docs/lab7/evidence/README.md` 第四节），本单只引用 `mvn verify` 的最终结论，不另算。
-3. **冒烟 28/19 的条目以 Lab 5 冒烟清单为准**（该材料在 `feature/lab5-*` 分支，合入后本节改写为链接）：本单只记录执行结果与差异，不重复定义场景。
-4. **判红即回退**：任一条不过，先定位是否属于 P0 未合入导致，再决定在合并后的 main 上复跑，不以本地环境差异作为通过依据。
+| 指标 | 覆盖/总数 | 比例 |
+| --- | --- | --- |
+| 行 | 2198 / 2690 | 81.7% |
+| 分支 | 511 / 714 | 71.6% |
+| 指令 | — | 80.4% |
+
+> 契约测试（`OpenApiContractTest`）属于 PR #87 的内容，**尚未合入 main**，故不在本次 main 的 verify 结果里；它在分支上单独跑为 2/2 通过，证据见 `docs/lab7/evidence/contract-test.md`。
+
+### 5.1 README 索引链接检查
+
+```powershell
+# 在仓库根执行：抽取 README.md 中所有相对路径链接，逐条验证存在性
+$links = Select-String -Path 'README.md' -Pattern '\]\(([^)\s]+)\)' -AllMatches |
+  ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } |
+  Where-Object { $_ -notmatch '^(https?:|mailto:|#)' } | Sort-Object -Unique
+$bad = @(); foreach ($l in $links) { if (-not (Test-Path -LiteralPath $l)) { $bad += $l } }
+"链接总数=$($links.Count) 死链=$($bad.Count)"
+```
+
+结果：`链接总数=18 死链=0`。索引里指向 Lab1–Lab8 的条目均落在已合入的分支产物上（`docs/lab*/`、`docs/backlog/`、`docs/team/`），无指向未合分支的占位。
+
+## 三、冒烟记录
+
+| 时间 | 环境 | 覆盖口径 | 结果 | 证据 |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | GitHub Actions ubuntu runner | 编排文件静态校验 + `mysql/redis/backend` 起栈 + 健康探针 + `GET /api/v1/questions` | 通过（探针 healthy，接口 200） | run #129「容器冒烟」job 日志 |
+| 未执行 | — | 主链路 28/28 | 未执行 | 28/19 清单未在 main（仅在 `feature/lab5-*` 分支的 `docs/lab5-t066-e2e-evidence`） |
+| 未执行 | — | 角色链路 19/19 | 未执行 | 同上；且角色链路需多账号会话，CI 冒烟未覆盖 |
+
+**为什么没有硬凑 28/19**：本机无 Docker，起不了 compose 栈；而 28/19 的条目定义不在 main 上，凭空重写一份清单再自评「28/28」属于自造证据。故此项如实记为未执行，并给出可执行前置条件：Lab 5 清单合入 main 后，用同一 compose 栈按清单逐条打接口即可补齐。
+
+## 四、本次回归发现并已处理的问题
+
+| 问题 | 定位 | 处理 |
+| --- | --- | --- |
+| main 的「容器镜像构建」连续三次红（#126/#127/#129） | `deploy/frontend.Dockerfile` 第 5 行 `corepack prepare pnpm@latest --activate` 拉到 pnpm 12.x，`pnpm install --frozen-lockfile` 报 `ERR_PNPM_IGNORED_BUILDS` 后退出 | PR #89 钉到 `pnpm@9.15.9`（与 `lockfileVersion: '9.0'`、CI 前端 job、本地一致），一行改动 |
+| PR 事件下永远只有三 job | `images` job 带 `if: github.event_name == 'push'` | 属流水线设计取舍（镜像只在 push 构建），但「四 job 在 PR 下全绿」这条验收口径本身不成立，建议改为「PR 三 job 全绿 + main push 四 job 全绿」 |
+| PR #87 分支的 run #125 没有 smoke job | 该分支基线早于 PR #83，工作流文件里还没有 smoke job | 非缺陷；基于最新 main 的 run #130 已含 smoke 并可绿 |
+
+## 五、口径说明
+
+1. **契约测试是新增的第四道门禁**：它随 `mvn verify` 的 surefire 阶段自动执行，不额外加 CI 步骤；详见 `docs/lab7/evidence/contract-test.md`。
+2. **覆盖率只发布一个数字**：沿用 Lab7 口径（单元只采集、集成统一判定，两阶段追加同一 exec），本单不另算第二份。
+3. **冒烟 28/19 的条目以 Lab 5 冒烟清单为准**：清单合入后本表改写为链接，不在此重复定义场景。
+4. **判红即回退**：任一条不过，先判定是否属于 P0 未合入导致，再在合并后的 main 上复跑，不以本地环境差异作为通过依据。
