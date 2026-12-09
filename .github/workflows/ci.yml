@@ -189,3 +189,27 @@ jobs:
         run: docker build -f campus-overflow-student/deploy/backend.Dockerfile -t campus-overflow-backend:${{ github.sha }} campus-overflow-student
       - name: 构建前端镜像
         run: docker build -f campus-overflow-student/deploy/frontend.Dockerfile -t campus-overflow-web:${{ github.sha }} campus-overflow-student
+      # 下列步骤只做「测量并打印」，供 docs/lab8/evidence/image-size.md 回填实测值（T-093/T-094）。
+      # 不设阈值门禁：runner 基础镜像版本漂移会导致体积波动，避免因此误红流水线。
+      - name: 测量并输出镜像体积（证据回填用）
+        run: |
+          set -e
+          echo "== 镜像清单 =="
+          docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep campus-overflow || true
+          echo "== 精确体积（字节 / MiB）=="
+          for img in campus-overflow-backend campus-overflow-web; do
+            size=$(docker image inspect "$img:${{ github.sha }}" --format '{{.Size}}')
+            mib=$(awk -v b="$size" 'BEGIN{printf "%.1f", b/1024/1024}')
+            echo "$img:${{ github.sha }} = ${size} bytes = ${mib} MiB"
+          done
+          echo "== 后端 jlink 裁剪 JRE 层 =="
+          docker run --rm --entrypoint du "campus-overflow-backend:${{ github.sha }}" -sh /opt/jre || true
+      - name: 写入 Job Summary
+        run: |
+          {
+            echo "### 容器镜像体积（${{ github.sha }}）"
+            echo ""
+            echo "| 镜像 | 体积 |"
+            echo "|---|---|"
+            docker image ls --format '| `{{.Repository}}:{{.Tag}}` | {{.Size}} |' | grep campus-overflow || true
+          } >> "$GITHUB_STEP_SUMMARY"
