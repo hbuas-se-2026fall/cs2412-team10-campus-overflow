@@ -182,7 +182,18 @@ Job `后端构建与验证`（id=141815619033，run id=46409280475，sha `8be905
 **PR 信息**
 
 - PR #46：`sprint/lab7-quality-gate` → `main`，`https://github.com/hbuas-se-2026fall/cs2412-team10-campus-overflow/pull/46`
-- 状态：已开、draft=false、未合入；CI 检查为 success
+- 合并：2026-12-03T01:28:19Z 已合入 main，merge commit `d2d0491415d8`（13 commits / 337 files / +13514 −12）；CI 检查 run #99 为 success
+
+### 4.3 合入后的主干回归与证据回补（run #100 / #109）
+
+| run | 事件 | head | 结论 | 说明 |
+| --- | --- | --- | --- | --- |
+| #100（id 47011818327） | push（main） | `d2d049141`（PR #46 合并提交） | **success** | 三 job 全绿，合入后主干门禁与镜像构建同时成立 |
+| #109（id 48192335919） | pull_request（PR #50） | `b06032997` | **success** | 后端 12 步 success、前端 9 步 success、容器镜像构建 skipped（仅 push 触发） |
+
+PR #50（`docs(lab7): 回补 PR 通道 run #99 门禁证据与 ci-gate 实测记录`）于 2026-12-09T00:07:24Z 合入 main，merge commit `e2298bdb297d`，把 run #99 的 pull_request 通道原文（`logs/ci-run99-pr-coverage.log`）与本节实测记录写入主干。
+
+> 主干 push 通道 run #107 / #108 / #111 的判红点不在 Lab7 七阶段门禁，而在「容器镜像构建」job 的「构建前端镜像」步骤：`ERR_PNPM_IGNORED_BUILDS`（Ignored build scripts: esbuild@0.21.5）。根因是 Lab8 前端 pnpm 化后 `deploy/frontend.Dockerfile` 用 `pnpm@latest`（10+）默认不执行依赖构建脚本，与 ci.yml 前端 job 固定的 pnpm 9 不一致。修复 PR #52（`fix/lab8-frontend-pnpm-build`）把镜像内 pnpm 固定为 9，并在 `frontend/package.json` 声明 `pnpm.onlyBuiltDependencies = ["esbuild"]`。
 
 ## 5. 证据索引
 
