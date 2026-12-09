@@ -1,5 +1,17 @@
 global:
   scrape_interval: 15s
+  evaluation_interval: 15s        # 规则求值节奏，规则组内的 interval 会覆盖它
+
+# T-099：三条告警规则的加载入口（ApiP95High / ServerErrorRateHigh / OutboxDeadLetter）
+# 不配这里，alerts.yml 只是一份没人读的静态文件。
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+# 规则从 pending 转 firing 后交给 Alertmanager 去重、分组、投递
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
 
 scrape_configs:
   - job_name: campus-overflow

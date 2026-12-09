@@ -1,0 +1,16 @@
+apiVersion: 1
+
+# T-098 · Grafana 看板 provisioning
+# 挂载到容器 /etc/grafana/provisioning/dashboards/，看板 JSON 从 /var/lib/grafana/dashboards 读取。
+# 判据：重建 grafana 容器后看板自动出现，不需要在 UI 里手工 Import。
+providers:
+  - name: campus-overflow
+    orgId: 1
+    folder: CampusOverflow
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false
