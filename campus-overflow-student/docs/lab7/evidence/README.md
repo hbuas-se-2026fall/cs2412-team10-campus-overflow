@@ -1,6 +1,6 @@
 # CampusOverflow · Lab 7 测试与质量门禁 · 证据索引
 
-> SM：左焱之（Flagg32）｜更新：2026-12-03｜对应任务：T-067 ~ T-070（门禁基础设施）、T-082 ~ T-083（课内执行与证据归档）
+> SM：左焱之（Flagg32）｜更新：2026-12-09｜对应任务：T-067 ~ T-070（门禁基础设施）、T-082 ~ T-083（课内执行与证据归档）
 > 判据口径：每一项都能"点开文件"或"复制一条命令重跑"，不接受"已完成/基本通过"。
 
 ## 一、五分钟看懂结论
@@ -12,14 +12,14 @@
 | 覆盖率门禁会拦人 | **已验证**：移走 1 个测试类后 `BUILD FAILURE` | `logs/coverage-negative-merged.log` |
 | Checkstyle（只拦新增） | **已接入并通过**：存量 22 条已分类处置，实跑 0 违规 | `checkstyle-baseline.md` + `logs/checkstyle-gate.log` |
 | Checkstyle 会拦人 | **已验证**：新建 `import java.util.*` 被 `AvoidStarImport` 拦下 | `logs/checkstyle-negative.log` |
-| SonarQube 首扫 | **未完成**：本机无 Docker，服务无法启动，编排与配置已就绪 | `sonar-baseline.md` 阻塞说明 |
-| CI 七阶段 | **已跑通并归档**：push 通道 run #79（id 46414695710）、#90（id 47005534408，日志归档后复跑）、#98（id 47009690662，Dockerfile 修复后）全绿；PR 通道 run #99（id 47010802870）后端 12 步 success / 1 步 skipped，step 10 输出 `All coverage checks have been met.` + `BUILD SUCCESS` | `ci-gate.md` 第 4 / 4.1 / 4.2 节 + `logs/ci-run99-pr-coverage.log` |
+| SonarQube 首扫 | **未完成（阻塞项）**：本机无 Docker / PostgreSQL，服务无法拉起；编排 `deploy/sonar/docker-compose.sonar.yml`、`sonar-project.properties`、ci.yml 阶段 7 均已就绪，只缺首扫两项证据 | `sonar-baseline.md` + 本文件 5.1 节三条补齐路径 |
+| CI 七阶段 | **已跑通并归档**：push 通道 run #79（id 46414695710）、#90（id 47005534408，日志归档后复跑）、#98（id 47009690662，Dockerfile 修复后）全绿；PR 通道 run #99（id 47010802870）后端 12 步 success / 1 步 skipped，step 10 输出 `All coverage checks have been met.` + `BUILD SUCCESS`；证据回补 PR #50 的 run #109（id 48192335919）后端 12 步 + 前端 9 步全 success | `ci-gate.md` 第 4 / 4.1 / 4.2 节 + `logs/ci-run99-pr-coverage.log` |
 | 合并 main | **已完成**：main 最新 40 个提交并入 `sprint/lab7-quality-gate`（merge commit `fdb2551`），`ci.yml` 三方合并后七阶段完整保留 | `ci-gate.md` 4.2 节 |
 | PR 实测 | **已完成**：PR #46（`sprint/lab7-quality-gate` → `main`），pull_request 通道 run #99 全绿，覆盖率 76.91%（2069/2690，201 类） | `ci-gate.md` 4.2 节 + `logs/ci-run99-pr-coverage.log` |
 | 合并后回归 | **已完成**：run #96 因 `deploy/backend.Dockerfile` 漏拷 `co-coverage/pom.xml` 判红，修复 commit `9fb86dd` 后 run #98 三 job 全绿 | `ci-gate.md` 4.2 节 |
-| 分支与合入 | **PR #46 已开、未合入**：Lab7 改动仍在 `sprint/lab7-quality-gate`，等评审后合 main | 见下方第五节待补项 |
-| 课内冻结 main（T-082） | 未开始（12-15 课内执行） | — |
-| 评审 PDF（T-085 等） | 未开始（属评审任务，非 SM 产出） | `reviews/`（待评审责任人产出） |
+| 分支与合入 | **已完成**：PR #46 于 2026-12-03T01:28:19Z 合入 main（merge commit `d2d0491415d8`，13 commits / 337 files / +13514 −12），合入后 main push run #100 三 job 全绿；证据回补 PR #50 于 2026-12-09T00:07:24Z 合入（merge commit `e2298bdb297d`） | `ci-gate.md` 4.2 / 4.3 节 |
+| 课内冻结 main（T-082） | **未开始**：按课表 12-15 课内执行（冻结 main → 演示门禁拦截 → 现场修复 → 解冻），需课内现场留痕 | — |
+| 评审 PDF（T-085 等） | **待队友产出**：登记表与命名规范已建（`reviews/README.md`），柯博 / 江思达 / 何欣怡各交 1 份 `PR-46-<GitHub 用户名>.pdf` | `docs/lab7/evidence/reviews/README.md` |
 
 ## 二、目录清单
 
@@ -29,7 +29,8 @@ docs/lab7/evidence/
 ├─ coverage-baseline.md       ← T-068 覆盖率双层门禁：配置位置、实测值、负向验证、复算命令
 ├─ checkstyle-baseline.md     ← T-069 规范门禁：规则集、存量 22 条处置、负向探针
 ├─ sonar-baseline.md          ← T-067 Sonar 首扫：已交付项、启动步骤、阻塞说明
-├─ ci-gate.md                 ← CI 七阶段改造说明 + 两次实跑取证与 run 链接
+├─ ci-gate.md                 ← CI 七阶段改造说明 + 各次实跑取证与 run 链接
+├─ reviews/                   ← PR #46 评审材料：登记表、命名规范、验收口径（PDF 由评审人提交）
 ├─ jacoco/                    ← JaCoCo 聚合 HTML（整体 + 201 个类逐类），可直接双击 index.html
 └─ logs/                      ← 原始日志（Maven 控制台原样归档，共 11 份）
    ├─ coverage-baseline-unit.log      单元阶段采集（阶段一，跳过门禁只出数据）
@@ -76,8 +77,27 @@ mvn -B -ntp -f backend/pom.xml sonar:sonar -Dsonar.host.url=http://localhost:900
 6. **不得以降阈值或关闭 check 转绿**：三个 ratchet 类阈值只能升不能降，阈值变动须 PO 与 SM 双方书面同意。
 
 ## 五、待补项
-- sonar-dashboard.png / sonar-scan.log（本机无 Docker，首扫无法执行；待具备 Docker 的机器补做）
-- reviews/PR-46-<姓名>.pdf（PR #46 评审材料）
-- T-082 课内四步证据（main 冻结）
 
-> 已消除项：ci-run.png（两次 run 截图）不再需要；「合入 main 的 PR」与「分支落后 main 的合并验证」已由 PR #46 + run #99 覆盖。
+### 5.1 SonarQube 首扫（T-067，唯一功能性缺口）
+
+缺两件证据：`sonar-dashboard.png`（Dashboard 四项：Coverage / Bugs / Vulnerabilities / Quality Gate）与 `sonar-scan.log`（`mvn sonar:sonar` 控制台原文）。
+
+阻塞事实（2026-12-09 实测）：本机 `docker` 命令不存在、"wsl -l -v" 无发行版、`psql` 不存在；SonarQube 9.9+ 已不再支持内置数据库与 MySQL，因此无法在本机按 compose 直接起服务。
+
+三条可执行补齐路径，任选一条，产出两份证据后本节即销项：
+
+| 路径 | 操作 | 前置条件 | 本机影响 |
+| --- | --- | --- | --- |
+| A 便携部署 | PostgreSQL 与 SonarQube 解压到临时目录，`sonar.jdbc.url` 指向本地 PG，`StartSonar.bat` 起服务后执行阶段 7 命令，浏览器截 Dashboard | 约 700MB 下载；5432 / 9000 端口空闲 | 不写注册表、不装系统服务，整目录可删 |
+| B Docker Desktop | 装 Docker Desktop，`docker compose -f deploy/sonar/docker-compose.sonar.yml up -d` | 需管理员权限、WSL2、重启 | 系统级安装 |
+| C 换机器 | 学院服务器或队友已装 Docker 的机器按同一 compose 起服务，扫完回传两份证据到本目录 | 需可用 Docker 环境 | 无 |
+
+### 5.2 PR #46 评审材料（T-085）
+
+`docs/lab7/evidence/reviews/` 与登记表 `reviews/README.md` 已建立。待柯博、江思达、何欣怡各提交 1 份 `PR-46-<GitHub 用户名>.pdf`：按 `docs/team/review-checklist.md` 六维度逐项核对，至少 5 条实质意见（给出 文件 + 位置 + 问题 + 建议），结论写明 LGTM 或要求修改。PDF 属评审人产出，SM 不代填。
+
+### 5.3 课内四步证据（T-082）
+
+按课表定于 12-15 课内执行：冻结 main → 演示门禁拦截（构造一次违规提交）→ 现场修复 → 解冻。需课内现场截图与命令留痕，课前无法补做。
+
+> 已消除项：ci-run.png（两次 run 截图）不再需要；「合入 main 的 PR」与「分支落后 main 的合并验证」已由 PR #46（2026-12-03 合入，run #100 绿）+ run #99 / #109 覆盖。
