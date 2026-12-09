@@ -2,7 +2,7 @@
 FROM node:20-alpine AS builder
 
 # 开启 corepack 并使用 pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 
 WORKDIR /app
 
