@@ -1,15 +1,13 @@
 # ===== 构建阶段 =====
 FROM node:20-alpine AS builder
 
-# 固定 pnpm 9.15.9：与阶段 3 前端质量门的 pnpm 9 口径一致。
-# 不用 pnpm@latest：pnpm 10+ 默认不执行依赖的构建脚本，esbuild 的 postinstall 不会跑，
-# 镜像构建直接以 ERR_PNPM_IGNORED_BUILDS 失败（run #107/#108/#111/#133 都红在这一步）。
-RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+# 开启 corepack 并使用 pnpm
+RUN corepack enable && corepack prepare pnpm@9 --activate
+# 固定为 pnpm 9：与 .github/workflows/ci.yml 前端 job 的 pnpm/action-setup version 一致。
+# 不用 pnpm@latest：pnpm 10+ 默认忽略依赖构建脚本，CI 中会以 ERR_PNPM_IGNORED_BUILDS 判错，
+# 导致 esbuild 的 postinstall 未执行、镜像构建失败（run #107/#108/#111）。
 
 WORKDIR /app
-
-# 镜像内没有 .git，husky 的 prepare 钩子无意义，显式关掉避免安装期报错
-ENV HUSKY=0
 
 # 先拷贝依赖文件利用缓存 (注意这里加上了 pnpm-lock.yaml)
 COPY frontend/package.json frontend/pnpm-lock.yaml ./
