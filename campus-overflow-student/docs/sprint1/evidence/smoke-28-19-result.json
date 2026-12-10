@@ -1,0 +1,492 @@
+[
+  {
+    "Id": "M01",
+    "Name": "获取 CSRF Token",
+    "Method": "GET",
+    "Path": "/v1/auth/csrf",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"token\":\"NttDs5kH7Ouk1Rlsxiw1OgdESSE0y24VOHZhcid23Zu-1bOFVOMhgKo_1NyJ7CkI_wEBDzB8ZEAGr1w4D0NUFxYU76iNs4Sz\",\"headerName\""
+  },
+  {
+    "Id": "M02",
+    "Name": "新用户注册",
+    "Method": "POST",
+    "Path": "/v1/auth/register",
+    "Expect": 201,
+    "Actual": 201,
+    "Ok": true,
+    "Body": "{\"id\":7}"
+  },
+  {
+    "Id": "M03",
+    "Name": "新用户登录",
+    "Method": "POST",
+    "Path": "/v1/auth/login",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"id\":7,\"username\":\"smk091226\",\"displayName\":\"冒烟新同学\",\"email\":\"smk091226@campus.edu.cn\",\"role\":\"STUDENT\",\"verified\":false"
+  },
+  {
+    "Id": "M04",
+    "Name": "查询当前登录用户",
+    "Method": "GET",
+    "Path": "/v1/auth/me",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"id\":7,\"username\":\"smk091226\",\"displayName\":\"冒烟新同学\",\"email\":\"smk091226@campus.edu.cn\",\"role\":\"STUDENT\",\"verified\":false"
+  },
+  {
+    "Id": "M05",
+    "Name": "问题列表分页",
+    "Method": "GET",
+    "Path": "/v1/questions?page=1&size=10",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"items\":[{\"id\":3,\"title\":\"MySQL 的 ngram 全文索引是如何支持中文检索的？\",\"excerpt\":\"默认的全文索引按空格分词，对中文几乎无效。课程项目里用到了 \\\"WITH PARSER ngram\\\""
+  },
+  {
+    "Id": "M06",
+    "Name": "发帖",
+    "Method": "POST",
+    "Path": "/v1/questions",
+    "Expect": 201,
+    "Actual": 201,
+    "Ok": true,
+    "Body": "{\"id\":4}"
+  },
+  {
+    "Id": "M07",
+    "Name": "问题详情",
+    "Method": "GET",
+    "Path": "/v1/questions/4",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"id\":4,\"title\":\"冒烟验证帖 091226：Spring 事务传播为什么要用 REQUIRES_NEW\",\"body\":\"用于最终回归冒烟的真实发帖，验证写入、检索、通知全链路。\",\"bodyHtml\":\"<p>用于最终回归"
+  },
+  {
+    "Id": "M08",
+    "Name": "按课程过滤问题列表",
+    "Method": "GET",
+    "Path": "/v1/questions?courseId=1&page=1&size=5",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"items\":[{\"id\":4,\"title\":\"冒烟验证帖 091226：Spring 事务传播为什么要用 REQUIRES_NEW\",\"excerpt\":\"用于最终回归冒烟的真实发帖，验证写入、检索、通知全链路。\",\"tags\":["
+  },
+  {
+    "Id": "M09",
+    "Name": "提交回答",
+    "Method": "POST",
+    "Path": "/v1/questions/4/answers",
+    "Expect": 201,
+    "Actual": 201,
+    "Ok": true,
+    "Body": "{\"id\":3}"
+  },
+  {
+    "Id": "M10",
+    "Name": "编辑自己的回答",
+    "Method": "PUT",
+    "Path": "/v1/answers/3",
+    "Expect": 204,
+    "Actual": 204,
+    "Ok": true,
+    "Body": ""
+  },
+  {
+    "Id": "M11",
+    "Name": "给回答投票",
+    "Method": "PUT",
+    "Path": "/v1/votes",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"myVote\":1,\"scoreDelta\":1}"
+  },
+  {
+    "Id": "M12",
+    "Name": "给回答写评论",
+    "Method": "POST",
+    "Path": "/v1/comments",
+    "Expect": 201,
+    "Actual": 201,
+    "Ok": true,
+    "Body": "{\"id\":2}"
+  },
+  {
+    "Id": "M13",
+    "Name": "全文检索",
+    "Method": "GET",
+    "Path": "/v1/search/questions?q=%E7%BA%A2%E9%BB%91%E6%A0%91",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"items\":[{\"id\":1,\"title\":\"红黑树插入新节点后为什么必须旋转？\",\"excerpt\":\"课上讲到红黑树插入后要做变色和旋转，我理解变色是为了维持“红节点不能相邻”， 但是为什么某些情况下仅靠变色不够、一定要旋转？有"
+  },
+  {
+    "Id": "M14",
+    "Name": "相关问题推荐",
+    "Method": "GET",
+    "Path": "/v1/questions/1/related",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "[]"
+  },
+  {
+    "Id": "M15",
+    "Name": "热门标签",
+    "Method": "GET",
+    "Path": "/v1/tags/popular",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "[{\"name\":\"java\",\"questionCount\":2},{\"name\":\"事务\",\"questionCount\":2},{\"name\":\"mysql\",\"questionCount\":1},{\"name\":\"spring-bo"
+  },
+  {
+    "Id": "M16",
+    "Name": "积分排行榜",
+    "Method": "GET",
+    "Path": "/v1/leaderboard",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "[{\"rank\":1,\"userId\":5,\"displayName\":\"小红\",\"verified\":true,\"score\":70},{\"rank\":2,\"userId\":4,\"displayName\":\"小明\",\"verified\":"
+  },
+  {
+    "Id": "M17",
+    "Name": "用户声望",
+    "Method": "GET",
+    "Path": "/v1/users/4/reputation",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"userId\":4,\"displayName\":\"小明\",\"reputation\":10,\"availablePoints\":0,\"frozenPoints\":0,\"badges\":[]}"
+  },
+  {
+    "Id": "M18",
+    "Name": "用户声望流水",
+    "Method": "GET",
+    "Path": "/v1/users/4/reputation/ledger",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"items\":[{\"id\":3,\"reason\":\"QUESTION_VOTE\",\"reasonLabel\":\"问题被投票\",\"delta\":10,\"refType\":\"question\",\"refId\":1,\"createdAt\":\""
+  },
+  {
+    "Id": "M19",
+    "Name": "通知列表",
+    "Method": "GET",
+    "Path": "/v1/notifications",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"items\":[{\"id\":9,\"type\":\"BADGE_AWARDED\",\"title\":\"获得新徽章：初露锋芒\",\"link\":\"/users/5\",\"read\":false,\"invalidated\":false,\"create"
+  },
+  {
+    "Id": "M20",
+    "Name": "未读通知计数",
+    "Method": "GET",
+    "Path": "/v1/notifications/unread-count",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"count\":6}"
+  },
+  {
+    "Id": "M21",
+    "Name": "采纳回答",
+    "Method": "PUT",
+    "Path": "/v1/questions/4/accepted-answer",
+    "Expect": 204,
+    "Actual": 204,
+    "Ok": true,
+    "Body": ""
+  },
+  {
+    "Id": "M22",
+    "Name": "采纳后通知再查询",
+    "Method": "GET",
+    "Path": "/v1/notifications",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"items\":[{\"id\":9,\"type\":\"BADGE_AWARDED\",\"title\":\"获得新徽章：初露锋芒\",\"link\":\"/users/5\",\"read\":false,\"invalidated\":false,\"create"
+  },
+  {
+    "Id": "M23",
+    "Name": "单条通知标记已读",
+    "Method": "POST",
+    "Path": "/v1/notifications/9/read",
+    "Expect": 204,
+    "Actual": 204,
+    "Ok": true,
+    "Body": ""
+  },
+  {
+    "Id": "M24",
+    "Name": "全部标记已读",
+    "Method": "POST",
+    "Path": "/v1/notifications/read-all",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"updated\":5}"
+  },
+  {
+    "Id": "M25",
+    "Name": "课程列表",
+    "Method": "GET",
+    "Path": "/v1/courses",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "[{\"id\":1,\"code\":\"CS2001\",\"name\":\"数据结构\",\"term\":\"2026-秋\",\"teacherId\":2,\"teacherName\":\"王老师\",\"myRole\":\"STUDENT\"}]"
+  },
+  {
+    "Id": "M26",
+    "Name": "我参与的课程",
+    "Method": "GET",
+    "Path": "/v1/courses/mine",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "[{\"id\":1,\"code\":\"CS2001\",\"name\":\"数据结构\",\"term\":\"2026-秋\",\"teacherId\":2,\"teacherName\":\"王老师\",\"myRole\":\"STUDENT\"}]"
+  },
+  {
+    "Id": "M27",
+    "Name": "加入课程",
+    "Method": "POST",
+    "Path": "/v1/courses/1/join",
+    "Expect": 204,
+    "Actual": 204,
+    "Ok": true,
+    "Body": ""
+  },
+  {
+    "Id": "M28",
+    "Name": "登出",
+    "Method": "POST",
+    "Path": "/v1/auth/logout",
+    "Expect": 204,
+    "Actual": 204,
+    "Ok": true,
+    "Body": ""
+  },
+  {
+    "Id": "R01",
+    "Name": "匿名可读问题列表",
+    "Method": "GET",
+    "Path": "/v1/questions?page=1&size=5",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"items\":[{\"id\":4,\"title\":\"冒烟验证帖 091226：Spring 事务传播为什么要用 REQUIRES_NEW\",\"excerpt\":\"用于最终回归冒烟的真实发帖，验证写入、检索、通知全链路。\",\"tags\":["
+  },
+  {
+    "Id": "R02",
+    "Name": "匿名可读热门标签",
+    "Method": "GET",
+    "Path": "/v1/tags/popular",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "[{\"name\":\"java\",\"questionCount\":2},{\"name\":\"事务\",\"questionCount\":2},{\"name\":\"mysql\",\"questionCount\":1},{\"name\":\"spring-bo"
+  },
+  {
+    "Id": "R03",
+    "Name": "匿名可读排行榜",
+    "Method": "GET",
+    "Path": "/v1/leaderboard",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "[{\"rank\":1,\"userId\":5,\"displayName\":\"小红\",\"verified\":true,\"score\":70},{\"rank\":2,\"userId\":4,\"displayName\":\"小明\",\"verified\":"
+  },
+  {
+    "Id": "R04",
+    "Name": "匿名可读用户声望",
+    "Method": "GET",
+    "Path": "/v1/users/4/reputation",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"userId\":4,\"displayName\":\"小明\",\"reputation\":10,\"availablePoints\":null,\"frozenPoints\":null,\"badges\":[]}"
+  },
+  {
+    "Id": "R05",
+    "Name": "匿名可读课程列表",
+    "Method": "GET",
+    "Path": "/v1/courses",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "[{\"id\":1,\"code\":\"CS2001\",\"name\":\"数据结构\",\"term\":\"2026-秋\",\"teacherId\":2,\"teacherName\":\"王老师\",\"myRole\":null}]"
+  },
+  {
+    "Id": "R06",
+    "Name": "匿名可读课程成员",
+    "Method": "GET",
+    "Path": "/v1/courses/1/members",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "[{\"userId\":2,\"displayName\":\"王老师\",\"role\":\"TEACHER\"},{\"userId\":3,\"displayName\":\"李助教\",\"role\":\"TA\"},{\"userId\":4,\"displayName"
+  },
+  {
+    "Id": "R07",
+    "Name": "匿名发帖被拒",
+    "Method": "POST",
+    "Path": "/v1/questions",
+    "Expect": 401,
+    "Actual": 401,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834851109711711610411111410512210110034443411"
+  },
+  {
+    "Id": "R08",
+    "Name": "匿名投票被拒",
+    "Method": "PUT",
+    "Path": "/v1/votes",
+    "Expect": 401,
+    "Actual": 401,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834851109711711610411111410512210110034443411"
+  },
+  {
+    "Id": "R09",
+    "Name": "匿名评论被拒",
+    "Method": "POST",
+    "Path": "/v1/comments",
+    "Expect": 401,
+    "Actual": 401,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834851109711711610411111410512210110034443411"
+  },
+  {
+    "Id": "R10",
+    "Name": "匿名读通知被拒",
+    "Method": "GET",
+    "Path": "/v1/notifications",
+    "Expect": 401,
+    "Actual": 401,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834851109711711610411111410512210110034443411"
+  },
+  {
+    "Id": "R11",
+    "Name": "学生读管理台被拒",
+    "Method": "GET",
+    "Path": "/v1/admin/users",
+    "Expect": 403,
+    "Actual": 403,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834701111149810510010010111034443411511697116"
+  },
+  {
+    "Id": "R12",
+    "Name": "学生建员工被拒",
+    "Method": "POST",
+    "Path": "/v1/admin/users",
+    "Expect": 403,
+    "Actual": 403,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834701111149810510010010111034443411511697116"
+  },
+  {
+    "Id": "R13",
+    "Name": "教师读管理台被拒",
+    "Method": "GET",
+    "Path": "/v1/admin/users",
+    "Expect": 403,
+    "Actual": 403,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834701111149810510010010111034443411511697116"
+  },
+  {
+    "Id": "R14",
+    "Name": "助教读管理台被拒",
+    "Method": "GET",
+    "Path": "/v1/admin/users",
+    "Expect": 403,
+    "Actual": 403,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834701111149810510010010111034443411511697116"
+  },
+  {
+    "Id": "R15",
+    "Name": "学生改课程成员角色被拒",
+    "Method": "PUT",
+    "Path": "/v1/courses/1/members/5",
+    "Expect": 403,
+    "Actual": 403,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834701111149810510010010111034443411511697116"
+  },
+  {
+    "Id": "R16",
+    "Name": "管理员读管理台",
+    "Method": "GET",
+    "Path": "/v1/admin/users",
+    "Expect": 200,
+    "Actual": 200,
+    "Ok": true,
+    "Body": "{\"items\":[{\"id\":7,\"maskedUsername\":\"smk0****26\",\"displayName\":\"冒烟新同学\",\"role\":\"STUDENT\",\"verified\":false,\"college\":\"计算机工程"
+  },
+  {
+    "Id": "R17",
+    "Name": "管理员建员工",
+    "Method": "POST",
+    "Path": "/v1/admin/users",
+    "Expect": 201,
+    "Actual": 201,
+    "Ok": true,
+    "Body": "{\"id\":8}"
+  },
+  {
+    "Id": "R18",
+    "Name": "管理员改角色",
+    "Method": "PUT",
+    "Path": "/v1/admin/users/8/role",
+    "Expect": 204,
+    "Actual": 204,
+    "Ok": true,
+    "Body": ""
+  },
+  {
+    "Id": "R19",
+    "Name": "缺 CSRF 头的写请求被拒",
+    "Method": "POST",
+    "Path": "/v1/questions",
+    "Expect": 403,
+    "Actual": 403,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834701111149810510010010111034443411511697116"
+  },
+  {
+    "Id": "N01",
+    "Name": "重复学号注册冲突",
+    "Method": "POST",
+    "Path": "/v1/auth/register",
+    "Expect": 409,
+    "Actual": 409,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834671111101021081059911634443411511697116117"
+  },
+  {
+    "Id": "N02",
+    "Name": "错误密码登录失败",
+    "Method": "POST",
+    "Path": "/v1/auth/login",
+    "Expect": 401,
+    "Actual": 401,
+    "Ok": true,
+    "Body": "123341161211121013458349798111117116589810897110107344434116105116108101345834851109711711610411111410512210110034443411"
+  }
+]

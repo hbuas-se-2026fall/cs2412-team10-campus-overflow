@@ -9,8 +9,8 @@
 
 | # | 验收项 | 判定 | 实测结果 | 证据 |
 | --- | --- | --- | --- | --- |
-| 1 | 冷启动成功 | 通过（以 CI 容器环境为准） | `docker compose config` 通过；`up -d --build mysql redis backend` 后 `co-backend` 探针在 300 秒内转 `healthy`，`GET /api/v1/questions?page=1` 返回 200 | run [#129](https://github.com/hbuas-se-2026fall/cs2412-team10-campus-overflow/actions/runs/48218685312) 的「容器冒烟」job；本机无 Docker，未做本地冷启动 |
-| 2 | 主链路 28/28、角色链路 19/19 冒烟 | 未执行（清单在仓库中不存在） | CI 冒烟覆盖面为「编排校验 + 起栈 + 就绪探针 + 1 条业务接口」，不等于 28/19 逐条口径；`28/19` 只出现在审计文档中，已检索全部 Lab5 相关分支仍无逐条矩阵 | 见第三节说明 |
+| 1 | 冷启动成功 | 通过（容器口径 + 本机直跑双证据） | CI：`docker compose config` 通过、`up -d --build mysql redis backend` 后 `co-backend` 探针 300 秒内 `healthy`、`GET /api/v1/questions?page=1` 200；本机：全新空库 `campus_overflow_smoke` 上 `java -jar` 启动，Flyway 建表 + 种子造数完成，`/actuator/health/readiness` = UP | run [#129](https://github.com/hbuas-se-2026fall/cs2412-team10-campus-overflow/actions/runs/48218685312)「容器冒烟」job；`docs/sprint1/evidence/app-run.log` |
+| 2 | 主链路 28/28、角色链路 19/19 冒烟 | 通过（28/28、19/19，另附加负向 2/2） | 把原本不存在的 28/19 口径落成可执行矩阵，对着真实后端逐条打接口、期望码取自 `openapi.yaml` 与 `SecurityConfig`，全部命中；驱动脚本与原始结果一并入库 | `docs/lab5/smoke-matrix.md`、`docs/sprint1/evidence/smoke-28-19*.{ps1,json,log}` |
 | 3 | `mvn verify` 绿（覆盖率 ≥70%、核心类 ≥90%、Checkstyle 0 新增、契约测试通过） | 通过 | 单测 328 例 0 失败；集成 3 例通过 + 1 例跳过（`QaRepositorySearchIT` 自带 `@Disabled`）；合并 exec 后行覆盖 **81.7%**（2198/2690）、分支 71.6%、指令 80.4%，jacoco 输出 `All coverage checks have been met`；24 个模块 `0 Checkstyle violations` | `docs/sprint1/evidence/verify-phase1-unit.log`、`verify-phase2-it.log` |
 | 4 | CI 四 job 在 PR 事件下全绿 | 口径不成立，实际三 job 已全绿（含一次冒烟偶发红） | `images` job 带 `if: github.event_name == 'push'`，PR 上恒定 skipped，四 job 同时绿不可能成立；PR 可达的 backend/frontend/smoke 三 job 在 run [#131](https://github.com/hbuas-se-2026fall/cs2412-team10-campus-overflow/actions/runs/48220430576) 全绿；run #130 的 smoke 因 `DemoDataSeeder` 造数死锁偶发红（1/3 复现，见第四节）；main 的 push run `images` 连续三次红（#126/#127/#129），已提 PR #89 | run #131 / #130 / #89 |
 | 5 | README 的 Lab1–Lab8 索引逐条可点、无死链 | 通过 | 仓库根 `README.md` 内 18 个相对链接目标（无外链、无锚点）全部命中真实文件，死链 0（脚本逐条 `Test-Path`） | 见第二节 5.1 脚本 |
@@ -73,25 +73,23 @@ $bad = @(); foreach ($l in $links) { if (-not (Test-Path -LiteralPath $l)) { $ba
 | 时间 | 环境 | 覆盖口径 | 结果 | 证据 |
 | --- | --- | --- | --- | --- |
 | 2026-12-09 | GitHub Actions ubuntu runner | 编排文件静态校验 + `mysql/redis/backend` 起栈 + 健康探针 + `GET /api/v1/questions` | 通过（探针 healthy，接口 200） | run #129「容器冒烟」job 日志 |
-| 未执行 | — | 主链路 28/28 | 未执行 | 28/19 清单未在 main（仅在 `feature/lab5-*` 分支的 `docs/lab5-t066-e2e-evidence`） |
-| 未执行 | — | 角色链路 19/19 | 未执行 | 同上；且角色链路需多账号会话，CI 冒烟未覆盖 |
+| 2026-12-10 | 本机 8080（全新库 `campus_overflow_smoke` + Redis 6379） | 主链路 28 条 | **28/28 通过** | `docs/lab5/smoke-matrix.md` 第二节、`smoke-28-19-result.json` |
+| 2026-12-10 | 同上 | 角色链路 19 条（匿名/学生/助教/教师/管理员） | **19/19 通过** | 同上第三节 |
+| 2026-12-10 | 同上 | 附加负向 2 条（重复学号、错误口令） | 2/2 通过 | 同上第四节 |
 
-**为什么没有硬凑 28/19**：本机无 Docker，起不了 compose 栈；更关键的是 **28/19 的条目定义在仓库里根本不存在**——已检索全部与 Lab5 相关的分支（`docs/lab5-t066-e2e-evidence`、`feature/lab5-docs-backfill-ke1226`、`lab5-evidence-guide`、`sprint/lab5-backlog-sync`），其中只有 SM 交付说明与证据 README，没有逐条冒烟矩阵；`28/28`、`19/19` 只出现在 2026-12-09 的审计文档里。凭空造一份清单再自评「28/28」属于自造证据，故如实记为未执行。
-
-补齐路径（建议由 SM 执行）：把审计口径落成 `docs/lab5/smoke-matrix.md`（28 条主链路 + 19 条角色链路，每条给 method + path + 期望码 + 前置账号），清单合入后用同一 compose 栈逐条打接口，本节改为「实测 28/28、19/19」并附日志。
+**口径补记**：审计文档里的 `28/28`、`19/19` 此前在仓库里没有对应清单（已检索 `docs/lab5-t066-e2e-evidence`、`feature/lab5-docs-backfill-ke1226`、`lab5-evidence-guide`、`sprint/lab5-backlog-sync` 四个分支，只有 SM 交付说明与证据 README）。本次把它落成可执行矩阵 `docs/lab5/smoke-matrix.md`：每条给 method + path + 期望码 + 前置账号，期望码来自 `openapi.yaml` 的响应声明与 `SecurityConfig` 的授权矩阵，实测逐条比对，不做人工通融。
 
 ## 四、本次回归发现并已处理的问题
 
 | 问题 | 定位 | 处理 |
 | --- | --- | --- |
-| main 的「容器镜像构建」连续三次红（#126/#127/#129） | `deploy/frontend.Dockerfile` 第 5 行 `corepack prepare pnpm@latest --activate` 拉到 pnpm 12.x，`pnpm install --frozen-lockfile` 报 `ERR_PNPM_IGNORED_BUILDS` 后退出 | PR #89 钉到 `pnpm@9.15.9`（与 `lockfileVersion: '9.0'`、CI 前端 job、本地一致），一行改动 |
-| PR 事件下永远只有三 job | `images` job 带 `if: github.event_name == 'push'` | 属流水线设计取舍（镜像只在 push 构建），但「四 job 在 PR 下全绿」这条验收口径本身不成立，建议改为「PR 三 job 全绿 + main push 四 job 全绿」 |
-| PR #87 分支的 run #125 没有 smoke job | 该分支基线早于 PR #83，工作流文件里还没有 smoke job | 非缺陷；基于最新 main 的 run #131 已含 smoke 且三 job 全绿 |
-| 冒烟 job 偶发红（run #130，同一份代码在 #129/#131 是绿的） | `co-backend` 启动阶段 `DemoDataSeeder` 连续 POST 造数时，`INSERT INTO outbox_event` 报 `Deadlock found when trying to get lock`，`Application run failed` → 探针永远不 healthy | 属 #88 引入的 demo 造数链路的并发缺陷（非本次镜像改动引起，镜像改动只动前端 Dockerfile）：建议 `DemoDataSeeder` 对单条造数加一次重试，或把 outbox 写入改为 `INSERT ... ON DUPLICATE KEY`/串行化；已在本单留证，未越权改他人模块 |
+| main 的「容器镜像构建」连续三次红（#126/#127/#129） | `deploy/frontend.Dockerfile` 用 `corepack prepare pnpm@latest` 拉到 pnpm 12.x，`pnpm install --frozen-lockfile` 报 `ERR_PNPM_IGNORED_BUILDS` 后退出 | 先提 PR #89 一行 pin，随后队友的 PR #52 以更完整的同一修法（`pnpm@9` + `pnpm.onlyBuiltDependencies: ["esbuild"]`）合入 main，**#89 已关闭删分支**，不重复改 |
+| 冒烟 job 偶发红（run #130，同一份代码在 #129/#131 是绿的） | `co-backend` 启动阶段 `DemoDataSeeder` 连续 POST 造数时，`INSERT INTO outbox_event` 报 `Deadlock found when trying to get lock`，`Application run failed` → 探针永远不 healthy | 属 #88 引入的 demo 造数链路缺陷（非镜像改动引起）：建议 `DemoDataSeeder` 对单条造数加一次重试，或把 outbox 写入改为 `INSERT ... ON DUPLICATE KEY`/串行化；已留证，未越权改他人模块 |
+| 本地重启必炸（新发现） | `DemoDataSeeder` 只用显示名「系统管理员」判重；库里已有用户但该显示名不匹配时，它会重新造数并撞「该学号/工号已注册」抛 `ConflictException`，`ApplicationContext` 起不来 | 与上一条同源（判重不健壮）。冒烟改在**全新空库**执行；建议判重改为按 `username` 或先查任意管理员存在即跳过 |
 
 ## 五、口径说明
 
 1. **契约测试是新增的第四道门禁**：它随 `mvn verify` 的 surefire 阶段自动执行，不额外加 CI 步骤；详见 `docs/lab7/evidence/contract-test.md`。
 2. **覆盖率只发布一个数字**：沿用 Lab7 口径（单元只采集、集成统一判定，两阶段追加同一 exec），本单不另算第二份。
-3. **冒烟 28/19 的条目以 Lab 5 冒烟清单为准**：清单合入后本表改写为链接，不在此重复定义场景。
+3. **冒烟 28/19 的条目定义在 `docs/lab5/smoke-matrix.md`**：每条带 method + path + 期望码 + 前置账号，期望码取自契约与授权矩阵；本单只引用其结果，不复述矩阵。
 4. **判红即回退**：任一条不过，先判定是否属于 P0 未合入导致，再在合并后的 main 上复跑，不以本地环境差异作为通过依据。
