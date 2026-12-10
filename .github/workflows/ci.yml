@@ -504,8 +504,12 @@ jobs:
       #        —— 经 nginx 反代，同时验证 proxy_pass 链路与 demo 种子数据已写入
       #   ④ POST /api/v1/auth/login 空体（带 CSRF token）== 400 参数校验链路是否生效
       #        返回 502 说明后端没起；返回 500 说明参数校验异常没被处理成 400
+      #        （本项目 CSRF 是双提交 Cookie，不带 token 的 POST 在 CsrfFilter
+      #         就被拒成 403，永远到不了 @Valid，故必须先取 token）
+      #   ⑤ POST /api/v1/auth/login 空体（故意不带 CSRF）== 403 反向验证防护生效
+      #        返回 400 说明 CsrfFilter 被关掉，任何跨站页面都能直接打写接口
       # ---------------------------------------------------------------------
-      - name: 容器冒烟（起完整栈，四条断言）
+      - name: 容器冒烟（起完整栈，五条断言）
         timeout-minutes: 12
         run: |
           set -uo pipefail
@@ -677,6 +681,13 @@ jobs:
             fi
           fi
 
+          # ⑤ 反向验证 CSRF 防护：同样的空体 POST，故意不带 token，必须被拦成 403。
+          # ④ 证明「带了 token 能到参数校验层」，⑤ 证明「不带 token 根本进不来」，
+          # 两条一起才能说明安全链完整。若 ⑤ 返回 400，说明 CsrfFilter 被关掉了，
+          # 任何跨站页面都能直接打写接口，属 P0 级安全缺陷。
+          check "⑤ 空体登录(无 CSRF，应被拦)" POST \
+            "http://127.0.0.1:${WEB_PORT}/api/v1/auth/login" 403
+
           if [ "$fail" != 0 ]; then
             echo "--- 容器状态 ---"; docker ps -a --format '{{.Names}}\t{{.Status}}'
             echo "--- web 日志（末 40 行）---";  docker logs "$WEB" 2>&1 | tail -40
@@ -692,7 +703,8 @@ jobs:
             echo '| ① /actuator/health/readiness | UP |'
             echo '| ② GET / | 200 |'
             echo '| ③ GET /api/v1/questions | 200 且含 items |'
-            echo '| ④ POST /api/v1/auth/login（空体） | 400 |'
+            echo '| ④ POST /api/v1/auth/login（空体，带 CSRF） | 400 |'
+            echo '| ⑤ POST /api/v1/auth/login（空体，无 CSRF） | 403（防护生效） |'
             echo ""
             echo "镜像：\`${IMAGE_BACKEND}:${IMAGE_TAG:0:7}\`、\`${IMAGE_WEB}:${IMAGE_TAG:0:7}\`"
           } >> "$GITHUB_STEP_SUMMARY"
