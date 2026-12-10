@@ -1,0 +1,8 @@
+待填：真实 curl -I 输出（含响应码与服务器标识）
+
+产生方式：
+  curl -I https://<线上地址>/ > https-headers.txt 2>&1
+  curl -I https://<线上地址>/api/v1/questions?page=1 >> https-headers.txt 2>&1
+
+要求：文件里能看到 HTTP 状态行与 Server 头，不得手写伪造。
+（内容由AI生成，仅供参考）

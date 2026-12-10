@@ -72,7 +72,10 @@ services:
     container_name: co-web
     depends_on:
       backend: { condition: service_started }
-    ports: ["80:80"]
+    # 容器内 nginx 监听 8080（非 root 镜像无法绑定 80），故宿主 80 → 容器 8080。
+    # 原先写成 80:80，容器里没有进程听 80，浏览器访问首页会直接连接失败；
+    # docker-compose.prod.yml 用的是 80:8080，此处与之对齐。
+    ports: ["80:8080"]
 
   prometheus:
     image: prom/prometheus:v2.54.1
