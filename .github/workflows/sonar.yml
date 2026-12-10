@@ -1,0 +1,175 @@
+# =============================================================================
+# CampusOverflow SonarQube 静态扫描 —— 独立于九阶段门禁
+#
+# 为什么单独一个文件：
+#   Lab 8 的九阶段口径是 compile → unit → arch → coverage → it → image → push
+#   → deploy → smoke，九个阶段全都是「每次提交必须有明确判定」的硬门禁。
+#   Sonar 的定位不同：它依赖一台可达的 Sonar 服务器，扫描耗时长（本项目约 6–9 分钟），
+#   且历史问题（存量 code smell）短期内清不干净。把它塞进每次 PR 的必过路径，
+#   只会得到一条长期发红的流水线，团队很快就会学会忽略红灯——门禁失去意义。
+#   所以 Sonar 改为「定期体检 + 打标签留档」，结果进 Dashboard，不进合并判定。
+#
+# 触发时机：
+#   - 每日 02:00（北京时间）自动扫一次主干，周一早上看趋势即可
+#   - 打 v* 标签时扫一次，作为版本质量快照
+#   - 手动 workflow_dispatch，需要立即看结果时用
+#
+# 与 Lab 7 的关系：
+#   Lab 7 的 Sonar 判定标准（覆盖率唯一数字、三个 ratchet 阈值只能升不能降）
+#   全部保留在阶段 4「覆盖率门禁」里，没有因为迁出而放松。Sonar 只负责
+#   code smell / 复杂度 / 重复率的可观测，不再负责卡合并。
+# =============================================================================
+name: SonarQube 扫描（非门禁）
+
+on:
+  schedule:
+    # UTC 18:00 = 北京时间次日 02:00，避开白天提交高峰
+    - cron: '0 18 * * *'
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '要扫描的分支或提交（留空则扫当前默认分支）'
+        required: false
+        default: ''
+
+# 同一时间只允许一个扫描在跑；新触发的取消旧的，避免排队堵住 runner
+concurrency:
+  group: sonar-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sonar:
+    name: Sonar 扫描
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    env:
+      # 脚手架在子目录，Sonar Maven 插件按模块自动收集 target/classes
+      SCAFFOLD: campus-overflow-student
+      # 三个变量给了默认值：没配 SONAR_HOST_URL 时按 SonarCloud 走，
+      # 配了内网自建服务器就覆盖成 http://<host>:9000
+      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'https://sonarcloud.io' }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # SonarCloud 必填 organization；自建服务器会忽略该参数
+      SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION || 'hbuas-se-2026fall' }}
+      SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY || 'hbuas-se-2026fall_cs2412-team10-campus-overflow' }}
+
+    steps:
+      - name: 检出（全历史，Sonar 需要 blame 计算新增代码）
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.ref }}
+          fetch-depth: 0
+
+      - name: 检查扫描凭据
+        id: precheck
+        run: |
+          if [ -z "${SONAR_TOKEN}" ]; then
+            {
+              echo "### Sonar 扫描已跳过"
+              echo ""
+              echo "仓库未配置 Secrets \`SONAR_TOKEN\`，本次不执行扫描。"
+              echo ""
+              echo "这不是失败，也不是流水线问题："
+              echo "- 九阶段门禁（含覆盖率判定）不受影响，照常执行"
+              echo "- 需要扫描时，按 \`docs/lab8/evidence/sonar-setup.md\` 配好凭据后手动触发一次"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "扫描目标：${SONAR_HOST_URL} / ${SONAR_PROJECT_KEY}"
+
+      - name: 安装 JDK 21
+        if: steps.precheck.outputs.skip == 'false'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: 跑测试采集覆盖率（不判定，只为 Sonar 提供数据）
+        if: steps.precheck.outputs.skip == 'false'
+        working-directory: ${{ env.SCAFFOLD }}
+        run: |
+          # 与阶段 4 同一口径：单元 + 集成追加写入同一个 exec，
+          # 差别只在于这里跳过 check，不重复做门禁判定
+          EXEC="$GITHUB_WORKSPACE/$(echo "$SCAFFOLD")/target/jacoco-all.exec"
+          mkdir -p "$(dirname "$EXEC")"
+          mvn -B -ntp -f backend/pom.xml clean verify \
+            -DskipITs \
+            -Djacoco.check.skip=true \
+            -Djacoco.merged.datafile="$EXEC"
+          mvn -B -ntp -f backend/pom.xml verify \
+            -Dsurefire.skip=true \
+            -Djacoco.check.skip=true \
+            -Djacoco.merged.datafile="$EXEC"
+
+      - name: 定位覆盖率 XML
+        if: steps.precheck.outputs.skip == 'false'
+        id: reports
+        working-directory: ${{ env.SCAFFOLD }}
+        run: |
+          FOUND=$(find . -name 'jacoco.xml' \
+            -not -path '*/node_modules/*' \
+            -not -path '*/target/classes/*' | sort | tr '\n' ',' | sed 's/,$//')
+          if [ -z "$FOUND" ]; then
+            echo "::warning::未找到 jacoco.xml，本次扫描不含覆盖率数据"
+          else
+            echo "覆盖率报告：$FOUND"
+          fi
+          echo "paths=$FOUND" >> "$GITHUB_OUTPUT"
+
+      - name: 执行 Sonar 扫描
+        if: steps.precheck.outputs.skip == 'false'
+        working-directory: ${{ env.SCAFFOLD }}
+        run: |
+          ARGS="-Dsonar.host.url=${SONAR_HOST_URL}"
+          ARGS="$ARGS -Dsonar.token=${SONAR_TOKEN}"
+          ARGS="$ARGS -Dsonar.projectKey=${SONAR_PROJECT_KEY}"
+          ARGS="$ARGS -Dsonar.projectName=CampusOverflow"
+          ARGS="$ARGS -Dsonar.organization=${SONAR_ORGANIZATION}"
+          ARGS="$ARGS -Dsonar.sourceEncoding=UTF-8"
+          # 排除清单与 Lab 7 一致：只排启动类、演示数据装配、纯 Bean 装配配置，
+          # 不拿排除换覆盖率数字
+          ARGS="$ARGS -Dsonar.coverage.exclusions=**/CampusOverflowApplication.java,**/config/**/*Config.java,**/demo/**"
+          ARGS="$ARGS -Dsonar.exclusions=**/target/**,**/node_modules/**,**/dist/**,frontend/**"
+
+          if [ -n "${{ steps.reports.outputs.paths }}" ]; then
+            ARGS="$ARGS -Dsonar.coverage.jacoco.xmlReportPaths=${{ steps.reports.outputs.paths }}"
+          fi
+
+          mvn -B -ntp -f backend/pom.xml sonar:sonar $ARGS \
+            -Dsonar.qualitygate.wait=false
+
+      - name: 归档覆盖率报告
+        if: steps.precheck.outputs.skip == 'false' && steps.reports.outputs.paths != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonar-coverage-xml-${{ github.run_number }}
+          path: |
+            campus-overflow-student/**/jacoco.xml
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: 结果摘要
+        if: steps.precheck.outputs.skip == 'false'
+        run: |
+          {
+            echo "### Sonar 扫描完成"
+            echo ""
+            echo "- 服务器：\`${SONAR_HOST_URL}\`"
+            echo "- 项目：\`${SONAR_PROJECT_KEY}\`"
+            echo "- 提交：\`${GITHUB_SHA:0:7}\`"
+            echo ""
+            echo "本次为体检，不阻塞任何合并；趋势看 Dashboard："
+            echo "\`${SONAR_HOST_URL}/dashboard?id=${SONAR_PROJECT_KEY}\`"
+            echo ""
+            echo "质量判定仍以九阶段流水线为准，覆盖率唯一数字由阶段 4 给出。"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import { api } from '../api';
+import { api, ApiError } from '../api';
 import { useAuth } from '../auth';
+import { ANSWER_BODY_MAX, messageOfError, validateAnswerBody } from '../lib/askRules';
 import { queryKeys } from '../queryKeys';
 
 type VoteTarget = 'QUESTION' | 'ANSWER';
@@ -14,6 +15,7 @@ export function QuestionDetailPage() {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
+  const [answerTouched, setAnswerTouched] = useState(false);
 
   const detailQuery = useQuery({
     queryKey: queryKeys.questions.detail(questionId),
@@ -32,7 +34,8 @@ export function QuestionDetailPage() {
     await queryClient.invalidateQueries({ queryKey: queryKeys.questions.lists() });
   };
 
-  const onMutationError = (e: Error) => setError(e.message);
+  const onMutationError = (e: Error) =>
+    setError(e instanceof ApiError ? messageOfError(e.code, e.message) : e.message);
 
   const voteMutation = useMutation({
     mutationFn: (vars: { targetType: VoteTarget; targetId: number; value: -1 | 0 | 1 }) =>
@@ -69,13 +72,28 @@ export function QuestionDetailPage() {
   });
 
   if (!detailQuery.data) {
-    const message = detailQuery.error?.message || error;
+    const failure = detailQuery.error;
+    // T-019：问题被删除后详情返回 404 / QUESTION_NOT_FOUND，页面不再提供回答入口
+    if (
+      failure instanceof ApiError &&
+      (failure.status === 404 || failure.code === 'QUESTION_NOT_FOUND')
+    ) {
+      return (
+        <div className="form-page">
+          <h1>问题不存在或已被删除</h1>
+          <p className="muted">该问题可能已被作者删除或被管理员下架，不能再回答、评论或投票。</p>
+          <Link to="/questions">返回问题列表</Link>
+        </div>
+      );
+    }
+    const message = failure?.message || error;
     return <p className="muted">{message || '加载中…'}</p>;
   }
 
   const q = detailQuery.data;
   const related = relatedQuery.data ?? [];
   const canManage = q.permissions.canManage;
+  const answerError = validateAnswerBody(draft);
 
   return (
     <div className="layout">
@@ -219,11 +237,26 @@ export function QuestionDetailPage() {
             <textarea
               rows={8}
               value={draft}
+              maxLength={ANSWER_BODY_MAX}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="支持 Markdown，代码请使用 ``` 包裹"
+              aria-invalid={answerTouched && Boolean(answerError)}
             />
-            <button className="primary" onClick={() => answerMutation.mutate(draft)}>
-              提交回答
+            <span className="muted">
+              {draft.trim().length}/{ANSWER_BODY_MAX}
+            </span>
+            {answerTouched && answerError && <p className="error">{answerError}</p>}
+            <button
+              className="primary"
+              disabled={answerMutation.isPending || (answerTouched && Boolean(answerError))}
+              onClick={() => {
+                setAnswerTouched(true);
+                setError('');
+                if (answerError) return;
+                answerMutation.mutate(draft);
+              }}
+            >
+              {answerMutation.isPending ? '提交中…' : '提交回答'}
             </button>
           </section>
         ) : (

@@ -24,7 +24,16 @@ RUN pnpm build
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 
 # 拷贝 Nginx 配置
-COPY deploy/nginx.conf /etc/nginx/nginx.conf
+#
+# 注意：deploy/nginx.conf 的内容只是单个 server{} 块（站点配置），不是完整的
+# 主配置。必须落到 conf.d/ 由主配置的 include 引入，不能覆盖 /etc/nginx/nginx.conf
+# —— 主配置缺了 events{} 与 http{} 外层，nginx 启动即报
+#   [emerg] "server" directive is not allowed here in /etc/nginx/nginx.conf:1
+# 并退出，容器 Exited。此前 CI 的镜像 job 只 build 不 run，所以这个缺陷一直没暴露
+# （阶段 6 的容器冒烟接上后立刻抓到：GET / 返回 000）。
+# 镜像自带 conf.d/default.conf 会抢 8080 端口的 location /，先删掉再放自己的。
+RUN rm -f /etc/nginx/conf.d/default.conf
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 
 # 拷贝构建产物
 COPY --from=builder /app/dist /usr/share/nginx/html
