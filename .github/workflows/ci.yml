@@ -598,16 +598,40 @@ jobs:
             "${IMAGE_WEB}:${IMAGE_TAG}" >/dev/null \
             || { echo "::error::web 容器无法启动"; exit 1; }
 
+          # nginx 起不来时最典型的表现就是 GET / 返回 000（连不上），若不在此处
+          # 判容器状态，日志里只剩一个 000，看不出是「还没监听」还是「进程已退出」。
+          # 这里先给 10 秒窗口，之后容器仍未运行就直接定性为启动失败并打日志。
+          web_up=false
+          for i in $(seq 1 10); do
+            if [ "$(docker inspect -f '{{.State.Running}}' "$WEB" 2>/dev/null)" = "true" ]; then
+              web_up=true; break
+            fi
+            sleep 1
+          done
+          if [ "$web_up" != true ]; then
+            echo "::error::web 容器启动后退出（非监听超时）"
+            docker ps -a --format '{{.Names}}\t{{.Status}}'
+            echo "--- web 日志 ---"
+            docker logs "$WEB" 2>&1 | tail -60
+            exit 1
+          fi
+
           echo "== 断言②③④：经 nginx 反代访问 =="
+          : > /tmp/resp.txt   # curl 连接失败时不会创建文件，先占位避免 head 报错掩盖真因
           fail=0
           check() { # $1=断言名 $2=方法 $3=URL $4=期望码 $5=响应体需含的串(可空)
             local name="$1" method="$2" url="$3" want="$4" needle="${5:-}"
             local code
+            : > /tmp/resp.txt
             if [ "$method" = "GET" ]; then
               code=$(curl -s -o /tmp/resp.txt -w '%{http_code}' --max-time 30 "$url" 2>/dev/null || true)
             else
               code=$(curl -s -o /tmp/resp.txt -w '%{http_code}' --max-time 30 \
                 -X "$method" -H 'Content-Type: application/json' -d '{}' "$url" 2>/dev/null || true)
+            fi
+            if [ "$code" = "000" ]; then
+              echo "::error::${name} 失败：连接未建立（HTTP 000），容器可能已退出或端口未监听"
+              fail=1; return
             fi
             if [ "$code" != "$want" ]; then
               echo "::error::${name} 失败：期望 HTTP ${want}，实际 ${code}"
@@ -633,6 +657,7 @@ jobs:
           check "④ 空体登录参数校验"   POST "http://127.0.0.1:${WEB_PORT}/api/v1/auth/login" 400
 
           if [ "$fail" != 0 ]; then
+            echo "--- 容器状态 ---"; docker ps -a --format '{{.Names}}\t{{.Status}}'
             echo "--- web 日志（末 40 行）---";  docker logs "$WEB" 2>&1 | tail -40
             echo "--- backend 日志（末 60 行）---"; docker logs "$BE" 2>&1 | tail -60
             exit 1
