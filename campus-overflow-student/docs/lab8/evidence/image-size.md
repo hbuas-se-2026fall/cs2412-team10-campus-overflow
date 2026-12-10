@@ -61,7 +61,7 @@
 | 组成层 | 体积 | 说明 |
 |---|---|---|
 | `app.jar`（fat jar） | 79.6 MB（79,557,209 B） | 业务字节码 + `BOOT-INF/lib` 全部三方依赖（Spring、Hibernate 等） |
-| `/opt/jre`（jlink 裁剪） | 63.5 MB | 21 个模块 + 18 项兜底模块，已 `--strip-debug`、`--compress=2` |
+| `/opt/jre`（jlink 裁剪） | 63.5 MB | **22 个模块**（18 项兜底 + jdeps 推出的 `java.base`/`java.logging`/`java.datatransfer`/`java.prefs`），已 `--strip-debug`、`--compress=2` |
 | `alpine:3.20` 根文件系统 | 8.47 MB | 基础层 |
 | `wget`（healthcheck 用） | 3.17 MB | 保留 shell 与 wget 的代价，换掉 distroless 所得 |
 | 工作目录与日志目录 | < 0.02 MB | — |
@@ -131,7 +131,7 @@ docker build --progress=plain -f $CTX/deploy/backend.Dockerfile -t co-measure:ma
 | 2026-12-10 | main @ e6e5052 → `co-measure:main` | **154.8 MB**（层求和）/ 148 MiB（`du -x /`） | **63.5 MB**（61 MiB） | **0.88 MB**（daemon） | 34/34，33 s | 江思达 |
 
 对比口径同一（层求和）：优化前 `campus-overflow-backend:latest`（2026-12-08 10:20 构建，未 jlink）
-**378.8 MB** → 优化后 **154.8 MB**，**下降 59.1%**；`/opt/jre` 层 63.5 MB 为该降幅的主要贡献项，
+**378.8 MB** → 优化后 **154.8 MB**，**下降 59.1%**；`/opt/jre` 层 63.5 MB（22 个模块）为该降幅的主要贡献项，
 同时省去了完整 JDK/JRE 基础镜像中的调试符号与手册。
 
 ## 5. 局限与待确认
