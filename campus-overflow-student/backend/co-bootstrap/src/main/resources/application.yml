@@ -77,6 +77,11 @@ management:
   metrics:
     tags:
       application: campus-overflow
+    distribution:
+      # T-098：不开这个开关，http_server_requests_seconds 只有 count/sum，
+      # _bucket 序列不存在，histogram_quantile 恒返回空值、p95 根本算不出来。
+      percentiles-histogram:
+        http.server.requests: true
 
 logging:
   level:
