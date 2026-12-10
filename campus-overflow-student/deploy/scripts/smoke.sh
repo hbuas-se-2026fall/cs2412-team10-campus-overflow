@@ -67,11 +67,23 @@ check_index() {
 # 断言 3：空体登录
 check_login_validation() {
   log "断言 3/3：POST ${BASE_URL}/api/v1/auth/login 空体 期望 400"
-  local code
-  code="$(curl -sS -m 10 -o /dev/null -w '%{http_code}' \
+  local code jar xsrf
+  jar="$(mktemp)"
+  # 项目开了 CSRF 双提交（XSRF-TOKEN Cookie → X-XSRF-TOKEN 头）：
+  # 不带 token 的 POST 一律被安全链拦成 403，测不到参数校验，故先取 token 再发空体。
+  curl -sS -m 10 -c "${jar}" -o /dev/null "${BASE_URL}/api/v1/questions" 2>/dev/null
+  xsrf="$(awk '$6=="XSRF-TOKEN"{print $7}' "${jar}" 2>/dev/null | tail -n1 || true)"
+  if [ -z "${xsrf}" ]; then
+    log "  失败：未能取到 XSRF-TOKEN Cookie，无法验证参数校验链"
+    rm -f "${jar}"
+    return 1
+  fi
+  code="$(curl -sS -m 10 -b "${jar}" -o /dev/null -w '%{http_code}' \
     -X POST "${BASE_URL}/api/v1/auth/login" \
     -H 'Content-Type: application/json' \
+    -H "X-XSRF-TOKEN: ${xsrf}" \
     -d '{}' 2>/dev/null)"
+  rm -f "${jar}"
   log "  实际：HTTP ${code}"
   case "${code}" in
     400)
@@ -88,6 +100,10 @@ check_login_validation() {
       ;;
     200)
       log "  失败：空用户名密码竟然登录成功，属安全缺陷"
+      return 1
+      ;;
+    403)
+      log "  失败：403 —— CSRF token 未生效，未测到参数校验链"
       return 1
       ;;
     *)
