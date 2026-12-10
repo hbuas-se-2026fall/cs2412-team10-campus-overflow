@@ -2,7 +2,10 @@
 FROM node:20-alpine AS builder
 
 # 开启 corepack 并使用 pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare pnpm@9 --activate
+# 固定为 pnpm 9：与 .github/workflows/ci.yml 前端 job 的 pnpm/action-setup version 一致。
+# 不用 pnpm@latest：pnpm 10+ 默认忽略依赖构建脚本，CI 中会以 ERR_PNPM_IGNORED_BUILDS 判错，
+# 导致 esbuild 的 postinstall 未执行、镜像构建失败（run #107/#108/#111）。
 
 WORKDIR /app
 
