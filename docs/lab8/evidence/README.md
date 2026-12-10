@@ -25,25 +25,6 @@ AIGC:
 
 ---
 
-## 当前证据状态（2026-12-10 复核）
-
-> 复核口径按本文件各项「判定」逐条对照，不看计划、只看已落盘内容。
-
-| 证据 | 文件 | 当前状态 | 缺口 / 阻塞 |
-| --- | --- | --- | --- |
-| 1 九阶段运行记录 | `ci-run.png` + `ci-runs.md` | **部分具备**：`ci-runs.md` 已回填 3 次真实运行（run 48443158968 / 48445587097 / 48446017463），九阶段 1–7 全绿；`ci-run.png` 缺失 | 阶段 8/9 为 skipped（Secrets 未配），按判定「阶段 8/9 实际执行」不成立 |
-| 2 红灯与自动回滚 | `ci-failed-rollback.png` + `smoke-fail-rollback.log` | **未产出** | 需测试机 + Secrets；`simulate_smoke_failure` 演练尚未真实跑过 |
-| 3 部署成功记录 | `deploy-<sha>.txt` | **未产出** | `deploy.sh` 仅在阶段 8 实际执行时生成，阶段 8 当前短路 |
-| 4 镜像体积对比 | `campus-overflow-student/docs/lab8/evidence/image-size.md` | **已回填实测**：backend 117 MB（content）/ 271 MB（disk）、web 21.2 MB / 74.5 MB，tag `e6e5052852` | 117 MB 超 110 MB 目标 7 MB；jlink JRE 层体积未采集 |
-| 5 线上地址 + https 头 | `online-url.md` + `https-headers.txt` | **待填**（当前为模板） | 无测试服务器，无对外地址 |
-| 6 运维手册引用 | `runbook-ref.md` → `../../ops/runbook.md` | **待填**：手册文件在仓库中不存在（`docs/ops/runbook.md` 路径为空） | 需补写手册或由 P1-8 交付方补齐 |
-
-结论：六项证据中仅第 4 项达到判定标准；第 1 项缺截图且 8/9 未执行；第 2/3/5/6 项尚未产出。
-共性根因是**缺少测试服务器**（仓库 Actions secrets 与 variables 均为空，`vars.APP_URL` 为空），
-不是流水线代码缺陷——阶段 1–7 已在 main 上连续 3 次全绿，阶段 6 的容器冒烟 4 条断言全部通过。
-
----
-
 ## 证据 1：九阶段流水线运行成功记录 `ci-run.png`
 
 | 项 | 内容 |
@@ -88,7 +69,7 @@ AIGC:
 
 | 项 | 内容 |
 | --- | --- |
-| 文件 | [`campus-overflow-student/docs/lab8/evidence/image-size.md`](../../../campus-overflow-student/docs/lab8/evidence/image-size.md)（本目录下无同名文件，此处修正原链接） |
+| 文件 | [`image-size.md`](image-size.md) |
 | 证明什么 | 镜像体积经过优化并有前后对比，不是把 JDK 全量塞进运行镜像 |
 | 复现 | `docker images \| grep campus-overflow`；CI 阶段 6 也会把体积写进 Step Summary |
 | 判定 | 表内 backend 与 web 两行都有优化前后的数值与百分比；backend 运行阶段基于 jlink 裁剪而非完整 JDK |

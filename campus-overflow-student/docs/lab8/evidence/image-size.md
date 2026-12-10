@@ -35,15 +35,9 @@
 
 | 层 / 镜像 | 基线（估算，未实测） | 目标 | 实测（CI 回填） |
 |---|---|---|---|
-| jlink 裁剪后 JRE 运行时层 | — | ≤ 70 MB | _未采集_（阶段 6 未执行 `du -sh /opt/jre`，待补采集步） |
-| 后端最终镜像（含 alpine 基础 + JRE + fat jar） | eclipse-temurin:21-jre-alpine ≈ 160 MB | ≤ 110 MB（约基线 65%） | **117 MB（CONTENT SIZE）/ 271 MB（DISK USAGE）**，tag `e6e5052852` |
-| 前端 web 镜像 | — | — | **21.2 MB（CONTENT SIZE）/ 74.5 MB（DISK USAGE）**，tag `e6e5052852` |
-| 构建上下文传输体积 | ≥ 198 MB（含本地 node_modules） | < 2 MB | **993 B（backend）/ 359.85 kB（web）**，docker buildx 实测 |
-
-> 体积口径：runner 版 docker 的 `IMAGE / ID / DISK USAGE / CONTENT SIZE` 四列中，
-> `DISK USAGE` 为解压后占用、`CONTENT SIZE` 为压缩后层总和，与「≤110 MB」目标按
-> CONTENT SIZE 对齐比较。**结论：117 MB 超目标 7 MB（约 6.4%），T-094 体积指标未完全达成**，
-> 但相对 `eclipse-temurin:21-jre-alpine` 约 160 MB 的基线已压缩约 27%。
+| jlink 裁剪后 JRE 运行时层 | — | ≤ 70 MB | _待回填_ |
+| 后端最终镜像（含 alpine 基础 + JRE + fat jar） | eclipse-temurin:21-jre-alpine ≈ 160 MB | ≤ 110 MB（约基线 65%） | _待回填_ |
+| 构建上下文传输体积 | ≥ 198 MB（含本地 node_modules） | < 2 MB | **0.99 MB**（本地静态核算，见 §2.1；daemon 实测待 CI 回填） |
 
 ### 2.1 构建上下文静态核算（2026-12-03，本机无 Docker 的替代验证）
 
@@ -83,10 +77,7 @@ docker run --rm <image> du -sh /opt/jre
 | 日期 | 镜像 tag / sha | 最终镜像大小 | jlink JRE 层 | 上下文体积 | 依赖层 CACHED | 记录人 |
 |---|---|---|---|---|---|---|
 | 2026-12-03 | 646ae63（本地静态核算） | — | — | 0.99 MB（静态） | — | 江思达 |
-| 2026-12-10 | `e6e5052852`（CI run 48446017463，阶段 6，job 148811220393） | 117 MB（content）/ 271 MB（disk） | 未采集 | 993 B（backend）/ 359.85 kB（web） | 命中（#13/#18 依赖层 CACHED） | 左焱之（Flagg32） |
-
-回填来源：`gh run` 阶段 6 日志中的 `docker images` 输出块与 `transferring context` 行，原始日志见该 job 的 Actions 页面。
-jlink JRE 层体积需在阶段 6 追加 `docker run --rm <image> du -sh /opt/jre` 采集后回填。
+| _待 CI 首次构建_ | — | — | — | — | — | — |
 
 ## 5. 局限与待确认
 
