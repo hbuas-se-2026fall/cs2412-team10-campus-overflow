@@ -1,0 +1,15 @@
+apiVersion: 1
+
+# T-098 · Grafana 数据源 provisioning
+# 挂载到容器 /etc/grafana/provisioning/datasources/，重建 grafana 容器后自动生效。
+datasources:
+  - name: Prometheus
+    uid: co-prometheus          # 看板 JSON 里固定引用这个 uid，改名会让看板报 datasource not found
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s         # 与 prometheus.yml 的 scrape_interval 保持一致
+      httpMethod: POST

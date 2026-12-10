@@ -1,0 +1,636 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] CampusOverflow :: Parent                                           [pom]
+[INFO] CampusOverflow :: Shared Kernel                                    [jar]
+[INFO] CampusOverflow :: Identity 身份与认证                                   [pom]
+[INFO] Identity 身份与认证 :: api（发布语言）                                        [jar]
+[INFO] Identity 身份与认证 :: domain（纯 Java）                                   [jar]
+[INFO] Identity 身份与认证 :: application（用例编排）                                [jar]
+[INFO] Identity 身份与认证 :: infrastructure（持久化与适配器）                          [jar]
+[INFO] Identity 身份与认证 :: interfaces（REST 接口层）                             [jar]
+[INFO] CampusOverflow :: Q&A 问答核心                                         [pom]
+[INFO] Q&A 问答核心 :: api（发布语言）                                              [jar]
+[INFO] Q&A 问答核心 :: domain（纯 Java）                                         [jar]
+[INFO] Q&A 问答核心 :: application（用例编排）                                      [jar]
+[INFO] Q&A 问答核心 :: infrastructure（持久化与适配器）                                [jar]
+[INFO] Q&A 问答核心 :: interfaces（REST 接口层）                                   [jar]
+[INFO] CampusOverflow :: Reputation 声誉与激励                                 [pom]
+[INFO] Reputation 声誉与激励 :: api（发布语言）                                      [jar]
+[INFO] Reputation 声誉与激励 :: domain（纯 Java）                                 [jar]
+[INFO] Reputation 声誉与激励 :: application（用例编排）                              [jar]
+[INFO] Reputation 声誉与激励 :: infrastructure（持久化与适配器）                        [jar]
+[INFO] Reputation 声誉与激励 :: interfaces（REST 接口层）                           [jar]
+[INFO] CampusOverflow :: Discovery 内容发现                                   [pom]
+[INFO] Discovery 内容发现 :: api（发布语言）                                        [jar]
+[INFO] Discovery 内容发现 :: domain（纯 Java）                                   [jar]
+[INFO] Discovery 内容发现 :: application（用例编排）                                [jar]
+[INFO] Discovery 内容发现 :: infrastructure（持久化与适配器）                          [jar]
+[INFO] Discovery 内容发现 :: interfaces（REST 接口层）                             [jar]
+[INFO] CampusOverflow :: Bootstrap（启动装配）                                  [jar]
+[INFO] 
+[INFO] -----------------< com.campusoverflow:campus-overflow >-----------------
+[INFO] Building CampusOverflow :: Parent 0.1.0-SNAPSHOT                  [1/27]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ campus-overflow ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-shared-kernel >-----------------
+[INFO] Building CampusOverflow :: Shared Kernel 0.1.0-SNAPSHOT           [2/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-shared-kernel ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-shared-kernel\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-shared-kernel\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-shared-kernel\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-shared-kernel ---
+[INFO] 
+[INFO] -------------------< com.campusoverflow:co-identity >-------------------
+[INFO] Building CampusOverflow :: Identity 身份与认证 0.1.0-SNAPSHOT          [3/27]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] -----------------< com.campusoverflow:co-identity-api >-----------------
+[INFO] Building Identity 身份与认证 :: api（发布语言） 0.1.0-SNAPSHOT               [4/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity-api ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ---------------< com.campusoverflow:co-identity-domain >----------------
+[INFO] Building Identity 身份与认证 :: domain（纯 Java） 0.1.0-SNAPSHOT          [5/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity-domain ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-domain ---
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-identity-application >-------------
+[INFO] Building Identity 身份与认证 :: application（用例编排） 0.1.0-SNAPSHOT       [6/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity-application ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-application ---
+[INFO] 
+[INFO] -----------< com.campusoverflow:co-identity-infrastructure >------------
+[INFO] Building Identity 身份与认证 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [7/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity-infrastructure ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-identity-interfaces >--------------
+[INFO] Building Identity 身份与认证 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT    [8/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity-interfaces ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-interfaces ---
+[INFO] 
+[INFO] ----------------------< com.campusoverflow:co-qa >----------------------
+[INFO] Building CampusOverflow :: Q&A 问答核心 0.1.0-SNAPSHOT                [9/27]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --------------------< com.campusoverflow:co-qa-api >--------------------
+[INFO] Building Q&A 问答核心 :: api（发布语言） 0.1.0-SNAPSHOT                    [10/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa-api ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-qa-domain >-------------------
+[INFO] Building Q&A 问答核心 :: domain（纯 Java） 0.1.0-SNAPSHOT               [11/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa-domain ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-domain ---
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-qa-application >----------------
+[INFO] Building Q&A 问答核心 :: application（用例编排） 0.1.0-SNAPSHOT            [12/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa-application ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-application ---
+[INFO] 
+[INFO] --------------< com.campusoverflow:co-qa-infrastructure >---------------
+[INFO] Building Q&A 问答核心 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT      [13/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa-infrastructure ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-qa-interfaces >-----------------
+[INFO] Building Q&A 问答核心 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT         [14/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa-interfaces ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-reputation >------------------
+[INFO] Building CampusOverflow :: Reputation 声誉与激励 0.1.0-SNAPSHOT       [15/27]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-reputation-api >----------------
+[INFO] Building Reputation 声誉与激励 :: api（发布语言） 0.1.0-SNAPSHOT            [16/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation-api ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --------------< com.campusoverflow:co-reputation-domain >---------------
+[INFO] Building Reputation 声誉与激励 :: domain（纯 Java） 0.1.0-SNAPSHOT       [17/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation-domain ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-domain ---
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-reputation-application >------------
+[INFO] Building Reputation 声誉与激励 :: application（用例编排） 0.1.0-SNAPSHOT    [18/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation-application ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-application ---
+[INFO] 
+[INFO] ----------< com.campusoverflow:co-reputation-infrastructure >-----------
+[INFO] Building Reputation 声誉与激励 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [19/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation-infrastructure ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-reputation-interfaces >-------------
+[INFO] Building Reputation 声誉与激励 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT [20/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation-interfaces ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-discovery >-------------------
+[INFO] Building CampusOverflow :: Discovery 内容发现 0.1.0-SNAPSHOT         [21/27]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-discovery-api >-----------------
+[INFO] Building Discovery 内容发现 :: api（发布语言） 0.1.0-SNAPSHOT              [22/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery-api ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ---------------< com.campusoverflow:co-discovery-domain >---------------
+[INFO] Building Discovery 内容发现 :: domain（纯 Java） 0.1.0-SNAPSHOT         [23/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery-domain ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-domain ---
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-discovery-application >-------------
+[INFO] Building Discovery 内容发现 :: application（用例编排） 0.1.0-SNAPSHOT      [24/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery-application ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-application ---
+[INFO] 
+[INFO] -----------< com.campusoverflow:co-discovery-infrastructure >-----------
+[INFO] Building Discovery 内容发现 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [25/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery-infrastructure ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-discovery-interfaces >-------------
+[INFO] Building Discovery 内容发现 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT   [26/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery-interfaces ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-bootstrap >-------------------
+[INFO] Building CampusOverflow :: Bootstrap（启动装配） 0.1.0-SNAPSHOT        [27/27]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-bootstrap ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-bootstrap ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-bootstrap ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-bootstrap\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.architecture.OpenApiContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.645 s -- in com.campusoverflow.architecture.OpenApiContractTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for CampusOverflow :: Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] CampusOverflow :: Parent ........................... SUCCESS [  0.174 s]
+[INFO] CampusOverflow :: Shared Kernel .................... SUCCESS [  0.359 s]
+[INFO] CampusOverflow :: Identity 身份与认证 ................... SUCCESS [  0.004 s]
+[INFO] Identity 身份与认证 :: api（发布语言） ........................ SUCCESS [  0.084 s]
+[INFO] Identity 身份与认证 :: domain（纯 Java） ................... SUCCESS [  0.031 s]
+[INFO] Identity 身份与认证 :: application（用例编排） ................ SUCCESS [  0.112 s]
+[INFO] Identity 身份与认证 :: infrastructure（持久化与适配器） .......... SUCCESS [  0.127 s]
+[INFO] Identity 身份与认证 :: interfaces（REST 接口层） ............. SUCCESS [  0.100 s]
+[INFO] CampusOverflow :: Q&A 问答核心 ......................... SUCCESS [  0.002 s]
+[INFO] Q&A 问答核心 :: api（发布语言） .............................. SUCCESS [  0.016 s]
+[INFO] Q&A 问答核心 :: domain（纯 Java） ......................... SUCCESS [  0.026 s]
+[INFO] Q&A 问答核心 :: application（用例编排） ...................... SUCCESS [  0.066 s]
+[INFO] Q&A 问答核心 :: infrastructure（持久化与适配器） ................ SUCCESS [  0.053 s]
+[INFO] Q&A 问答核心 :: interfaces（REST 接口层） ................... SUCCESS [  0.036 s]
+[INFO] CampusOverflow :: Reputation 声誉与激励 ................. SUCCESS [  0.002 s]
+[INFO] Reputation 声誉与激励 :: api（发布语言） ...................... SUCCESS [  0.015 s]
+[INFO] Reputation 声誉与激励 :: domain（纯 Java） ................. SUCCESS [  0.019 s]
+[INFO] Reputation 声誉与激励 :: application（用例编排） .............. SUCCESS [  0.045 s]
+[INFO] Reputation 声誉与激励 :: infrastructure（持久化与适配器） ........ SUCCESS [  0.037 s]
+[INFO] Reputation 声誉与激励 :: interfaces（REST 接口层） ........... SUCCESS [  0.027 s]
+[INFO] CampusOverflow :: Discovery 内容发现 ................... SUCCESS [  0.001 s]
+[INFO] Discovery 内容发现 :: api（发布语言） ........................ SUCCESS [  0.010 s]
+[INFO] Discovery 内容发现 :: domain（纯 Java） ................... SUCCESS [  0.021 s]
+[INFO] Discovery 内容发现 :: application（用例编排） ................ SUCCESS [  0.038 s]
+[INFO] Discovery 内容发现 :: infrastructure（持久化与适配器） .......... SUCCESS [  0.035 s]
+[INFO] Discovery 内容发现 :: interfaces（REST 接口层） ............. SUCCESS [  0.029 s]
+[INFO] CampusOverflow :: Bootstrap（启动装配） .................. SUCCESS [  1.946 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.774 s
+[INFO] Finished at: 2026-12-09T10:33:54+08:00
+[INFO] ------------------------------------------------------------------------

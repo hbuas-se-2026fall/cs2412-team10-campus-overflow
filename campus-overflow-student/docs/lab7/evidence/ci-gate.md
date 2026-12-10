@@ -135,6 +135,55 @@ Job `后端构建与验证`（id=141815619033，run id=46409280475，sha `8be905
 
 三个 job（前端构建 success、后端构建与验证 success、容器镜像构建 success）全绿。该 run 证明：**证据归档动作本身不影响门禁判定，分支在归档后仍为绿**，可作为"日志已推、门禁仍过"的直接凭据。
 
+### 4.2 并入 main 后的回归与 PR 通道实测（run #96 / #98 / #99，PR #46）
+
+分支长时间未接主干，`sprint/lab7-quality-gate` 已落后 main 32 个提交，且 `ci.yml` 两侧都改过。2026-12-03 完成合并 → 回归 → 开 PR → PR 通道实测的闭环。
+
+**合并动作**
+
+- 合并来源：main `4ebe4eb`（Merge pull request #44），并入 `sprint/lab7-quality-gate`，产生 merge commit `fdb2551`
+- `ci.yml` 用三方合并（`git merge-file --diff3`）处理：仅 1 个冲突块（原第 129 行）
+  - 保留本侧「归档覆盖率与规范检查报告」步骤（`upload-artifact@v4`，归档 jacoco 报告与 checkstyle-result.xml）
+  - 弃用 main 侧旧的独立「集成测试」阶段——其 `-Dco.it.*` 参数已被本侧阶段 6 完整覆盖，避免同一批集成测试跑两遍
+  - main 侧新增的 `services: mysql:8.4 / redis:7` 保留（本侧已含，无重复）
+- 其余 110 个 main 改动文件按 main 版本落地；`QuestionCommandService.java` 取 main 版本
+
+**三次 run 判读**
+
+| run | 事件 | head | 结论 | 说明 |
+| --- | --- | --- | --- | --- |
+| #96（id 47008945680） | push | `fdb2551` | **failure** | 后端七阶段与前端全绿，新增的「容器镜像构建」job 判红：`Child module /src/co-coverage of /src/pom.xml does not exist` |
+| #98（id 47009690662） | push | `9fb86dd` | **success** | 三 job 全绿 |
+| #99（id 47010802870） | pull_request（PR #46） | `9fb86dd` | **success** | 后端 12 步 success、1 步 skipped；容器镜像构建 skipped（该 job 仅 push 触发） |
+
+**#96 判红根因与修复**
+
+`campus-overflow-student/deploy/backend.Dockerfile` 的三阶段构建里，依赖预热层先 `COPY` 各模块 `pom.xml` 再执行 `mvn dependency:go-offline`；Lab7 新增的 `co-coverage` 模块被父 pom 的 `<modules>` 引用，但该层未拷它的 `pom.xml`，于是 Reactor 找不到子模块。修复方式：在该层补拷 `co-coverage/pom.xml`（commit `9fb86dd`），不触碰任何门禁配置与阈值。
+
+> 该问题只在镜像构建 job 暴露，本地与本机无 Docker 均无法发现——这也是把「容器镜像构建」纳入 CI 的价值所在。
+
+**PR 通道实测结论（run #99）**
+
+| 步骤 | 结论 |
+| --- | --- |
+| 5 编译 | success |
+| 6 单元测试 | success |
+| 7 架构约束检查 | success |
+| 8 规范检查（Checkstyle） | success（28 个模块均 `You have 0 Checkstyle violations.`） |
+| 9 覆盖率采集（单元） | success |
+| 10 集成测试与覆盖率门禁 | **success**（`Analyzed bundle 'co-coverage' with 201 classes` / `All coverage checks have been met.`） |
+| 11 SonarQube 扫描 | skipped（未配置 `SONAR_TOKEN`） |
+| 12 / 13 归档报告 | success |
+
+覆盖率复算（独立口径）：从本 run 的 artifact `backend-coverage-report` 取出 `backend/co-coverage/target/site/jacoco/jacoco.csv`，逐类求和、不做任何排除——整体行覆盖 **2069 / 2690 = 76.91%**，分支覆盖 455 / 714 = 63.73%（阈值不约束分支覆盖）。与 #79 的 0.7188 相比数字上移，是因为并入 main 的 40 个提交改变了参与判定的 201 个类的构成；两次 run 的口径一致，均可复算。
+
+原始输出留痕：`logs/ci-run99-pr-coverage.log`。
+
+**PR 信息**
+
+- PR #46：`sprint/lab7-quality-gate` → `main`，`https://github.com/hbuas-se-2026fall/cs2412-team10-campus-overflow/pull/46`
+- 状态：已开、draft=false、未合入；CI 检查为 success
+
 ## 5. 证据索引
 
 | 内容 | 位置 |
