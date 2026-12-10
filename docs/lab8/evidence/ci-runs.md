@@ -28,13 +28,14 @@ AIGC:
 | 3/9 静态质量（架构适应度 + 规范 + 前端） | success | 68 秒 |
 | 4/9 覆盖率门禁 | success | 5 秒，复算整体行覆盖率并判定 ≥70% |
 | 5/9 集成测试 | success | 99 秒 |
-| 6/9 镜像构建（不推送） | success | 250 秒；含 **4 条断言的容器冒烟，全部通过** |
+| 6/9 镜像构建（不推送） | success | 250 秒；含 **5 条断言的容器冒烟，全部通过**（stage 名即「容器冒烟（起完整栈，五条断言）」） |
 | 7/9 镜像推送 | success | 42 秒；推 ghcr.io 的 sha + latest |
 | 8/9 部署 | success（**实为提前短路**） | 13 秒；precheck 判定 `secrets.SSH_HOST/SSH_USER/SSH_KEY` 缺失，置 `skipped=true` 并输出「已跳过」 |
 | 9/9 冒烟 | skipped | needs 阶段 8 的输出为 skipped，未执行 |
 | 九阶段门禁 | success | 汇总上表判定 |
 
-- 阶段 6 的容器冒烟（job `148811220393`）：断言①`/actuator/health/readiness` = UP（第 7 次探测 HTTP 200）、断言②③④经 nginx 反代访问全部通过；后端 `271MB / content 117MB`、前端 `74.5MB / content 21.2MB`。
+- 阶段 6 的容器冒烟（job `148811220393`）共 5 条断言，全部通过：①`/actuator/health/readiness` = UP（第 7 次探测 HTTP 200）；② 首页 `/` = 200；③ 经 nginx 反代的 `/api/v1/questions` = 200 且响应含 `items`；④ **带** CSRF token 的空体登录 = 400（请求到达 `@Valid` 层）；⑤ **不带** CSRF token 的空体登录 = 403（在 `CsrfFilter` 即被拦截）。④⑤成对构成「CSRF 双提交真的生效」的正反向证据，缺⑤则只证明了正向放行。
+  同次运行镜像体积：后端 `271MB（DISK USAGE）/ 117MB（CONTENT SIZE）`、前端 `74.5MB / 21.2MB`，口径见 `campus-overflow-student/docs/lab8/evidence/image-size.md` §2。
 - 阶段 8/9 跳过的根因：仓库 Actions 的 secrets 与 variables 均为空（`SSH_HOST` / `SSH_USER` / `SSH_KEY` / `GHCR_TOKEN` / `DB_PASSWORD` / `CO_FIELD_KEY` 未配，`vars.APP_URL` 为空），**不是流水线代码问题**。
 
 填写要点：
