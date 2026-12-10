@@ -45,6 +45,10 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES:-prod,demo}   # demo 会写入演示数据，正式使用时去掉
       DB_HOST: mysql
+      # 库名必须与 mysql 服务的 MYSQL_DATABASE 一致：application.yml 中 DB_NAME 默认值为
+      # campusoverflow，此处不显式传递会导致后端连接不存在的库（Unknown database），
+      # 且 MYSQL_USER 的授权只落在 MYSQL_DATABASE 上，必然鉴权失败。
+      DB_NAME: ${DB_NAME:-campus_overflow}
       DB_USER: campus
       DB_PASSWORD: ${DB_PASSWORD:-campus_dev_pwd}
       REDIS_HOST: redis
@@ -68,14 +72,27 @@ services:
     container_name: co-web
     depends_on:
       backend: { condition: service_started }
-    ports: ["80:80"]
+    # 容器内 nginx 监听 8080（非 root 镜像无法绑定 80），故宿主 80 → 容器 8080。
+    # 原先写成 80:80，容器里没有进程听 80，浏览器访问首页会直接连接失败；
+    # docker-compose.prod.yml 用的是 80:8080，此处与之对齐。
+    ports: ["80:8080"]
 
   prometheus:
     image: prom/prometheus:v2.54.1
     container_name: co-prometheus
     profiles: ["observability"]
-    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    volumes:
+      - "./prometheus.yml:/etc/prometheus/prometheus.yml:ro"
+      - "./alerts.yml:/etc/prometheus/alerts.yml:ro"     # T-099 规则文件，prometheus.yml 的 rule_files 指向它
+    depends_on: [alertmanager]
     ports: ["9090:9090"]
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: co-alertmanager
+    profiles: ["observability"]
+    volumes: ["./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]
+    ports: ["9093:9093"]                                 # 演练时用它看 silenced / resolved 状态
 
   grafana:
     image: grafana/grafana:11.2.0
@@ -85,7 +102,10 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
     depends_on: [prometheus]
     ports: ["3000:3000"]
-    volumes: ["grafana-data:/var/lib/grafana"]
+    volumes:
+      - "grafana-data:/var/lib/grafana"
+      - "./grafana/provisioning:/etc/grafana/provisioning:ro"   # T-098 数据源 + 看板 provider，重建即自动加载
+      - "./grafana/dashboards:/var/lib/grafana/dashboards:ro"    # T-098 看板 JSON 入库
 
 volumes:
   mysql-data:

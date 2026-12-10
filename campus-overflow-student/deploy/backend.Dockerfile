@@ -64,9 +64,15 @@ RUN jdeps --ignore-missing-deps --recursive --multi-release 21 \
 
 # 兜底模块：反射 / 加密 / 事务 / HTTP / 压缩等在 fat jar 第三方库中常见，
 # jdeps 对嵌套 jar 解析不全，显式补齐避免运行时 ClassNotFound。
+# java.desktop 是硬依赖例外项：java.beans.PropertyEditorSupport 属于该模块，被
+# Spring Boot 的 BindConverter 静态引用，但 jdeps --ignore-missing-deps 无法从
+# 嵌套 jar 中推出。缺失时容器启动即抛 NoClassDefFoundError: java/beans/PropertyEditorSupport
+# 并退出，属于「镜像可构建但永远起不来」——仅 build 的 CI 不会暴露，必须实跑验证。
 RUN printf '%s' \
         'java.management,java.sql,java.naming,java.transaction.xa,' \
         'java.net.http,java.xml.crypto,java.rmi,java.scripting,' \
+        'java.desktop,java.instrument,java.security.jgss,java.security.sasl,' \
+        'java.sql.rowset,java.xml,jdk.management,' \
         'jdk.crypto.ec,jdk.unsupported,jdk.zipfs' > /modules.extra
 
 # 合并 jdeps 结果与兜底模块，去重后交给 jlink；裁剪调试信息、头文件与手册。
@@ -83,6 +89,12 @@ RUN addgroup -S app && adduser -S app -G app \
 WORKDIR /app
 COPY --from=jre /jre /opt/jre
 COPY --from=build /src/co-bootstrap/target/campus-overflow.jar app.jar
+
+# logback 的 JSON_FILE appender 挂在 <root> 上且无条件生效，日志落到
+# ${LOG_DIR:-logs}/campus-overflow.json，即 WORKDIR /app 下。而 /app 由 root 创建、
+# 运行阶段随即切换为非 root 用户 app，app 无权限在 /app 内建目录，日志初始化失败会让
+# 容器启动即退出。故在 USER 之前建好 logs 并把 /app 属主一并移交。
+RUN mkdir -p /app/logs && chown app:app /app/logs
 
 USER app
 ENV JAVA_HOME=/opt/jre \

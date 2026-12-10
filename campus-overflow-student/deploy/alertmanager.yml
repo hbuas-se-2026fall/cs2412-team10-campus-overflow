@@ -1,0 +1,20 @@
+# Lab 8 · Alertmanager 路由配置（配合 deploy/alerts.yml 使用）
+#
+# 说明：Prometheus 负责判定，Alertmanager 负责去重、分组与投递。
+# 本文件只给出可运行的最小路由，投递地址需在演练时替换为真实 webhook 或邮箱。
+# Alertmanager 不支持 ${ENV} 变量替换，因此下面的 url 必须手工改成本次演练可用的地址：
+#   - 邮件：改用 email_configs（需 smtp_smarthost / smtp_from / smtp_auth_*）
+#   - Webhook：钉钉、飞书、企业微信的群机器人地址，或演练时临时起的接收端
+
+route:
+  receiver: default-webhook
+  group_by: ["alertname", "severity"]
+  group_wait: 10s          # 首次告警聚合等待，制造 5xx 后 2 分钟内可以收到
+  group_interval: 1m
+  repeat_interval: 1h
+
+receivers:
+  - name: default-webhook
+    webhook_configs:
+      - url: "http://alert-sink:8080/alerts"   # 演练时替换为真实地址
+        send_resolved: true                     # 恢复后必须投递 resolved，验收要看这两条通知

@@ -1,0 +1,10 @@
+冒烟失败 → 自动回滚 的完整文本日志（待填）
+
+产生方式：
+1. Actions → CI → Run workflow，勾选 simulate_smoke_failure，deploy 也勾上
+2. 运行结束后打开「阶段 9/9 冒烟」job，复制日志全文粘贴到本文件
+3. 日志中应同时出现：
+   - 断言失败原因（例如 health 返回 404 / 不是 UP）
+   - 「冒烟失败，开始自动回滚」
+   - 「回退成功：已恢复至 <上一 tag>」
+4. 对应截图保存为同目录的 ci-failed-rollback.png

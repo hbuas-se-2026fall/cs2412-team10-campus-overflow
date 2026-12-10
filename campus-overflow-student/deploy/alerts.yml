@@ -1,0 +1,65 @@
+# Lab 8 · T-099 三条核心告警规则
+#
+# 加载方式：deploy/prometheus.yml 的 rule_files 已指向本文件（容器内路径 /etc/prometheus/alerts.yml）
+# 验收口径：人为制造 5xx 后 2 分钟内收到告警通知，恢复后自动转为 resolved。
+#           "规则文件存在"不算完成，必须以收到过一次通知为准。
+#
+# 指标名约定（三条铁律之一：指标名一经确定不得改名）：
+#   co_outbox_backlog / co_outbox_dead_letters / co_reputation_mismatches 已写入
+#   prometheus.yml 注释与 FF-8 适应度函数说明，改名等于同时拆掉告警与文档。
+
+groups:
+  - name: campus-overflow-api
+    interval: 30s
+    rules:
+      # 1) 接口 P95 延迟：全局限 500ms（QS-01 要求详情页 ≤300ms）
+      #    依赖 application.yml 的 percentiles-histogram 开关，否则 _bucket 序列不存在，
+      #    histogram_quantile 返回空值、告警永远不会触发。
+      - alert: ApiP95High
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(http_server_requests_seconds_bucket{uri=~"/api/v1/.*"}[5m]))
+          ) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          component: backend
+          team: overflow-crew
+        annotations:
+          summary: "接口 P95 延迟超过 500ms（当前 {{ $value | humanizeDuration }}）"
+          description: "近 5 分钟 /api/v1/* 的 P95 为 {{ $value | humanizeDuration }}，超过 500ms 上限；QS-01 要求详情页 ≤300ms。"
+          action: "查慢查询日志与 EXPLAIN；核对 ADR-005 的 ngram 索引是否被前置通配的 LIKE 绕过。"
+
+      # 2) 5xx 错误率：< 1%
+      #    分母用 clamp_min 兜底，避免空流量时 0/0 产生 NaN 把规则静默掉。
+      - alert: ServerErrorRateHigh
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_server_requests_seconds_count[5m])), 0.001)
+          ) > 0.01
+        for: 5m
+        labels:
+          severity: critical
+          component: backend
+          team: overflow-crew
+        annotations:
+          summary: "5xx 错误率超过 1%（当前 {{ $value | humanizePercentage }}）"
+          description: "近 5 分钟 5xx 占比 {{ $value | humanizePercentage }}，超过 1% 阈值；含反向代理产生的 502，可同时暴露 Nginx 与后端脱节。"
+          action: "按 GlobalExceptionHandler 日志的异常类型 Top3 定位；生产环境先回滚到上一 tag 再排查。"
+
+      # 3) 死信事件：必须恒为 0
+      #    attempts >= co.outbox.max-attempts（默认 10）的事件即死信，出现即需人工介入。
+      - alert: OutboxDeadLetter
+        expr: co_outbox_dead_letters > 0
+        for: 1m
+        labels:
+          severity: critical
+          component: outbox
+          team: overflow-crew
+        annotations:
+          summary: "发件箱出现死信事件（当前 {{ $value }} 条）"
+          description: "co_outbox_dead_letters = {{ $value }}，即 outbox_event 中存在 attempts ≥ 10 的记录；投影消费已停滞或事件本身不可重放。"
+          action: "查 outbox_event 中 attempts ≥ 10 的行，人工重放或标记跳过并记录原因；排查前先确认目标下游是否可达。"
