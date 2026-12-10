@@ -1,0 +1,1647 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] CampusOverflow :: Parent                                           [pom]
+[INFO] CampusOverflow :: Shared Kernel                                    [jar]
+[INFO] CampusOverflow :: Identity 身份与认证                                   [pom]
+[INFO] Identity 身份与认证 :: api（发布语言）                                        [jar]
+[INFO] Identity 身份与认证 :: domain（纯 Java）                                   [jar]
+[INFO] Identity 身份与认证 :: application（用例编排）                                [jar]
+[INFO] Identity 身份与认证 :: infrastructure（持久化与适配器）                          [jar]
+[INFO] Identity 身份与认证 :: interfaces（REST 接口层）                             [jar]
+[INFO] CampusOverflow :: Q&A 问答核心                                         [pom]
+[INFO] Q&A 问答核心 :: api（发布语言）                                              [jar]
+[INFO] Q&A 问答核心 :: domain（纯 Java）                                         [jar]
+[INFO] Q&A 问答核心 :: application（用例编排）                                      [jar]
+[INFO] Q&A 问答核心 :: infrastructure（持久化与适配器）                                [jar]
+[INFO] Q&A 问答核心 :: interfaces（REST 接口层）                                   [jar]
+[INFO] CampusOverflow :: Reputation 声誉与激励                                 [pom]
+[INFO] Reputation 声誉与激励 :: api（发布语言）                                      [jar]
+[INFO] Reputation 声誉与激励 :: domain（纯 Java）                                 [jar]
+[INFO] Reputation 声誉与激励 :: application（用例编排）                              [jar]
+[INFO] Reputation 声誉与激励 :: infrastructure（持久化与适配器）                        [jar]
+[INFO] Reputation 声誉与激励 :: interfaces（REST 接口层）                           [jar]
+[INFO] CampusOverflow :: Discovery 内容发现                                   [pom]
+[INFO] Discovery 内容发现 :: api（发布语言）                                        [jar]
+[INFO] Discovery 内容发现 :: domain（纯 Java）                                   [jar]
+[INFO] Discovery 内容发现 :: application（用例编排）                                [jar]
+[INFO] Discovery 内容发现 :: infrastructure（持久化与适配器）                          [jar]
+[INFO] Discovery 内容发现 :: interfaces（REST 接口层）                             [jar]
+[INFO] CampusOverflow :: Bootstrap（启动装配）                                  [jar]
+[INFO] CampusOverflow :: Coverage Gate                                    [jar]
+[INFO] 
+[INFO] -----------------< com.campusoverflow:campus-overflow >-----------------
+[INFO] Building CampusOverflow :: Parent 0.1.0-SNAPSHOT                  [1/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ campus-overflow ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ campus-overflow ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ campus-overflow ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ campus-overflow ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-shared-kernel >-----------------
+[INFO] Building CampusOverflow :: Shared Kernel 0.1.0-SNAPSHOT           [2/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-shared-kernel ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-shared-kernel\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-shared-kernel\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-shared-kernel\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-shared-kernel ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.shared.util.MaskingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.154 s -- in com.campusoverflow.shared.util.MaskingTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-shared-kernel ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-shared-kernel ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-shared-kernel ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-shared-kernel ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------------< com.campusoverflow:co-identity >-------------------
+[INFO] Building CampusOverflow :: Identity 身份与认证 0.1.0-SNAPSHOT          [3/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-identity ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-identity ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-identity ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -----------------< com.campusoverflow:co-identity-api >-----------------
+[INFO] Building Identity 身份与认证 :: api（发布语言） 0.1.0-SNAPSHOT               [4/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity-api ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-identity-api ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-identity-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-identity-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-identity-api ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ---------------< com.campusoverflow:co-identity-domain >----------------
+[INFO] Building Identity 身份与认证 :: domain（纯 Java） 0.1.0-SNAPSHOT          [5/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.identity.domain.CourseTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.256 s -- in com.campusoverflow.identity.domain.CourseTest
+[INFO] Running com.campusoverflow.identity.domain.UserTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.campusoverflow.identity.domain.UserTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-identity-domain ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-identity-domain ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:check (check-domain-coverage) @ co-identity-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file:C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-domain\target\jacoco.exec
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-identity-domain ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-identity-domain ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-identity-application >-------------
+[INFO] Building Identity 身份与认证 :: application（用例编排） 0.1.0-SNAPSHOT       [6/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.identity.application.AdminUserServiceTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\14117\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.940 s -- in com.campusoverflow.identity.application.AdminUserServiceTest
+[INFO] Running com.campusoverflow.identity.application.AuthenticationAuditServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.campusoverflow.identity.application.AuthenticationAuditServiceTest
+[INFO] Running com.campusoverflow.identity.application.CourseServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.217 s -- in com.campusoverflow.identity.application.CourseServiceTest
+[INFO] Running com.campusoverflow.identity.application.CoverageFillerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.168 s -- in com.campusoverflow.identity.application.CoverageFillerTest
+[INFO] Running com.campusoverflow.identity.application.CrossCutIdentityServiceTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.246 s -- in com.campusoverflow.identity.application.CrossCutIdentityServiceTest
+[INFO] Running com.campusoverflow.identity.application.IdentityApiImplTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.campusoverflow.identity.application.IdentityApiImplTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-identity-application ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-identity-application ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-identity-application ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-identity-application ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -----------< com.campusoverflow:co-identity-infrastructure >------------
+[INFO] Building Identity 身份与认证 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [7/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity-infrastructure ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-identity-infrastructure ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-identity-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-identity-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-identity-infrastructure ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-identity-interfaces >--------------
+[INFO] Building Identity 身份与认证 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT    [8/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-identity-interfaces ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-identity\co-identity-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-interfaces ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.identity.interfaces.US002LoginAcceptanceTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\14117\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.174 s -- in com.campusoverflow.identity.interfaces.US002LoginAcceptanceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-identity-interfaces ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-identity-interfaces ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-identity-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-identity-interfaces ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------------< com.campusoverflow:co-qa >----------------------
+[INFO] Building CampusOverflow :: Q&A 问答核心 0.1.0-SNAPSHOT                [9/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-qa ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-qa ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-qa ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --------------------< com.campusoverflow:co-qa-api >--------------------
+[INFO] Building Q&A 问答核心 :: api（发布语言） 0.1.0-SNAPSHOT                    [10/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa-api ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-qa-api ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-qa-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-qa-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-qa-api ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-qa-domain >-------------------
+[INFO] Building Q&A 问答核心 :: domain（纯 Java） 0.1.0-SNAPSHOT               [11/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.qa.domain.AnswerCommentEditTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.245 s -- in com.campusoverflow.qa.domain.AnswerCommentEditTest
+[INFO] Running com.campusoverflow.qa.domain.AnswerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.campusoverflow.qa.domain.AnswerTest
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest$EditingAndDeleting
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.campusoverflow.qa.domain.QuestionTest$EditingAndDeleting
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest$Accepting
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.campusoverflow.qa.domain.QuestionTest$Accepting
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest$Posting
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in com.campusoverflow.qa.domain.QuestionTest$Posting
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.088 s -- in com.campusoverflow.qa.domain.QuestionTest
+[INFO] Running com.campusoverflow.qa.domain.US018TagAcceptanceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.campusoverflow.qa.domain.US018TagAcceptanceTest
+[INFO] Running com.campusoverflow.qa.domain.VoteAndCommentTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.campusoverflow.qa.domain.VoteAndCommentTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-qa-domain ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-qa-domain ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:check (check-domain-coverage) @ co-qa-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file:C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-domain\target\jacoco.exec
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-qa-domain ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-qa-domain ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-qa-application >----------------
+[INFO] Building Q&A 问答核心 :: application（用例编排） 0.1.0-SNAPSHOT            [12/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.qa.application.command.AnswerAndVoteServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.327 s -- in com.campusoverflow.qa.application.command.AnswerAndVoteServiceTest
+[INFO] Running com.campusoverflow.qa.application.command.CommandServiceCoverageTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.116 s -- in com.campusoverflow.qa.application.command.CommandServiceCoverageTest
+[INFO] Running com.campusoverflow.qa.application.command.DeletedContentGuardTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.campusoverflow.qa.application.command.DeletedContentGuardTest
+[INFO] Running com.campusoverflow.qa.application.command.TagUsageAndEndorseRegressionTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.campusoverflow.qa.application.command.TagUsageAndEndorseRegressionTest
+[INFO] Running com.campusoverflow.qa.application.command.US012AcceptCrossTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.campusoverflow.qa.application.command.US012AcceptCrossTest
+[INFO] Running com.campusoverflow.qa.application.command.US016VoteAcceptanceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.campusoverflow.qa.application.command.US016VoteAcceptanceTest
+[INFO] Running com.campusoverflow.qa.application.command.US017CommentAcceptanceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.campusoverflow.qa.application.command.US017CommentAcceptanceTest
+[INFO] Running com.campusoverflow.qa.application.command.US019PermissionMatrixTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.campusoverflow.qa.application.command.US019PermissionMatrixTest
+[INFO] Running com.campusoverflow.qa.application.query.QuestionQueryServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in com.campusoverflow.qa.application.query.QuestionQueryServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 87, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-qa-application ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-qa-application ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-qa-application ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-qa-application ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --------------< com.campusoverflow:co-qa-infrastructure >---------------
+[INFO] Building Q&A 问答核心 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT      [13/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa-infrastructure ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-qa-infrastructure ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-qa-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-qa-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-qa-infrastructure ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-qa-interfaces >-----------------
+[INFO] Building Q&A 问答核心 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT         [14/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-qa-interfaces ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-qa\co-qa-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-qa-interfaces ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-qa-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-qa-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-qa-interfaces ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-reputation >------------------
+[INFO] Building CampusOverflow :: Reputation 声誉与激励 0.1.0-SNAPSHOT       [15/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-reputation ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-reputation ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-reputation ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-reputation-api >----------------
+[INFO] Building Reputation 声誉与激励 :: api（发布语言） 0.1.0-SNAPSHOT            [16/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation-api ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-reputation-api ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-reputation-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-reputation-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-reputation-api ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --------------< com.campusoverflow:co-reputation-domain >---------------
+[INFO] Building Reputation 声誉与激励 :: domain（纯 Java） 0.1.0-SNAPSHOT       [17/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.reputation.domain.BountyAndAccountTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.272 s -- in com.campusoverflow.reputation.domain.BountyAndAccountTest
+[INFO] Running com.campusoverflow.reputation.domain.BountyLifecycleTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.campusoverflow.reputation.domain.BountyLifecycleTest
+[INFO] Running com.campusoverflow.reputation.domain.ReputationAccountPointsTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.campusoverflow.reputation.domain.ReputationAccountPointsTest
+[INFO] Running com.campusoverflow.reputation.domain.ReputationRulebookTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.121 s -- in com.campusoverflow.reputation.domain.ReputationRulebookTest
+[INFO] Running com.campusoverflow.reputation.domain.ReputationVocabularyTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.campusoverflow.reputation.domain.ReputationVocabularyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-reputation-domain ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-reputation-domain ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:check (check-domain-coverage) @ co-reputation-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file:C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-domain\target\jacoco.exec
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-reputation-domain ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-reputation-domain ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-reputation-application >------------
+[INFO] Building Reputation 声誉与激励 :: application（用例编排） 0.1.0-SNAPSHOT    [18/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.reputation.application.BountyServiceTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\14117\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.134 s -- in com.campusoverflow.reputation.application.BountyServiceTest
+[INFO] Running com.campusoverflow.reputation.application.LeaderboardServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in com.campusoverflow.reputation.application.LeaderboardServiceTest
+[INFO] Running com.campusoverflow.reputation.application.ReconciliationServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.campusoverflow.reputation.application.ReconciliationServiceTest
+[INFO] Running com.campusoverflow.reputation.application.ReputationApiImplTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.campusoverflow.reputation.application.ReputationApiImplTest
+[INFO] Running com.campusoverflow.reputation.application.ReputationChainAcceptanceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in com.campusoverflow.reputation.application.ReputationChainAcceptanceTest
+[INFO] Running com.campusoverflow.reputation.application.ReputationEventHandlersTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in com.campusoverflow.reputation.application.ReputationEventHandlersTest
+[INFO] Running com.campusoverflow.reputation.application.ReputationLedgerServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.campusoverflow.reputation.application.ReputationLedgerServiceTest
+[INFO] Running com.campusoverflow.reputation.application.ReputationQueryServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.campusoverflow.reputation.application.ReputationQueryServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-reputation-application ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-reputation-application ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-reputation-application ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-reputation-application ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------< com.campusoverflow:co-reputation-infrastructure >-----------
+[INFO] Building Reputation 声誉与激励 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [19/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation-infrastructure ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-reputation-infrastructure ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-reputation-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-reputation-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-reputation-infrastructure ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-reputation-interfaces >-------------
+[INFO] Building Reputation 声誉与激励 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT [20/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-reputation-interfaces ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-reputation\co-reputation-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-reputation-interfaces ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-reputation-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-reputation-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-reputation-interfaces ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-discovery >-------------------
+[INFO] Building CampusOverflow :: Discovery 内容发现 0.1.0-SNAPSHOT         [21/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-discovery ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-discovery ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-discovery ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-discovery-api >-----------------
+[INFO] Building Discovery 内容发现 :: api（发布语言） 0.1.0-SNAPSHOT              [22/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery-api ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-api\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-api ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-discovery-api ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-discovery-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-discovery-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-discovery-api ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ---------------< com.campusoverflow:co-discovery-domain >---------------
+[INFO] Building Discovery 内容发现 :: domain（纯 Java） 0.1.0-SNAPSHOT         [23/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-domain\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-domain ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.discovery.domain.DiscoveryDomainTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.226 s -- in com.campusoverflow.discovery.domain.DiscoveryDomainTest
+[INFO] Running com.campusoverflow.discovery.domain.notification.MentionParserTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.campusoverflow.discovery.domain.notification.MentionParserTest
+[INFO] Running com.campusoverflow.discovery.domain.notification.NotificationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.campusoverflow.discovery.domain.notification.NotificationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-discovery-domain ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-discovery-domain ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:check (check-domain-coverage) @ co-discovery-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file:C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-domain\target\jacoco.exec
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-discovery-domain ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-discovery-domain ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-discovery-application >-------------
+[INFO] Building Discovery 内容发现 :: application（用例编排） 0.1.0-SNAPSHOT      [24/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-application\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-application ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.discovery.application.DiscoveryQueryServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.227 s -- in com.campusoverflow.discovery.application.DiscoveryQueryServiceTest
+[INFO] Running com.campusoverflow.discovery.application.NotificationProjectorTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\14117\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.633 s -- in com.campusoverflow.discovery.application.NotificationProjectorTest
+[INFO] Running com.campusoverflow.discovery.application.NotificationServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.campusoverflow.discovery.application.NotificationServiceTest
+[INFO] Running com.campusoverflow.discovery.application.SearchIndexProjectorTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in com.campusoverflow.discovery.application.SearchIndexProjectorTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-discovery-application ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-discovery-application ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-discovery-application ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-discovery-application ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -----------< com.campusoverflow:co-discovery-infrastructure >-----------
+[INFO] Building Discovery 内容发现 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [25/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery-infrastructure ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-infrastructure ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-discovery-infrastructure ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-discovery-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-discovery-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-discovery-infrastructure ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-discovery-interfaces >-------------
+[INFO] Building Discovery 内容发现 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT   [26/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-discovery-interfaces ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-interfaces ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-discovery\co-discovery-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-discovery-interfaces ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-discovery-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-discovery-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-discovery-interfaces ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-bootstrap >-------------------
+[INFO] Building CampusOverflow :: Bootstrap（启动装配） 0.1.0-SNAPSHOT        [27/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-bootstrap ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-bootstrap ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-bootstrap ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-bootstrap\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.bootstrap.web.TraceIdFilterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.281 s -- in com.campusoverflow.bootstrap.web.TraceIdFilterTest
+[INFO] Running com.campusoverflow.architecture.ArchitectureTest
+11:20:48.339 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.8
+11:20:50.977 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.8
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.705 s -- in com.campusoverflow.architecture.ArchitectureTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-bootstrap ---
+[INFO] 
+[INFO] --- spring-boot-maven-plugin:3.4.5:repackage (repackage) @ co-bootstrap ---
+[INFO] Replacing main artifact C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-bootstrap\target\campus-overflow.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-bootstrap\target\campus-overflow.jar.original
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.CampusOverflowFlowIT
+11:20:53.066 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.campusoverflow.CampusOverflowApplication for test class com.campusoverflow.CampusOverflowFlowIT
+11:20:52,462 |-INFO in ch.qos.logback.classic.LoggerContext[default] - This is logback-classic version 1.5.18
+11:20:52,465 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - Here is a list of configurators discovered as a service, by rank: 
+11:20:52,465 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
+11:20:52,465 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
+11:20:52,465 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
+11:20:52,477 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 1 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+11:20:52,477 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - Trying to configure with ch.qos.logback.classic.joran.SerializedModelConfigurator
+11:20:52,478 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - Constructed configurator of type class ch.qos.logback.classic.joran.SerializedModelConfigurator
+11:20:52,481 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.scmo]
+11:20:52,481 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.scmo]
+11:20:52,481 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - ch.qos.logback.classic.joran.SerializedModelConfigurator.configure() call lasted 3 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+11:20:52,481 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+11:20:52,483 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+11:20:52,483 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+11:20:52,483 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.xml]
+11:20:52,483 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+11:20:52,483 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - Trying to configure with ch.qos.logback.classic.BasicConfigurator
+11:20:52,485 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - Constructed configurator of type class ch.qos.logback.classic.BasicConfigurator
+11:20:52,485 |-INFO in ch.qos.logback.classic.BasicConfigurator@c6d7256 - Setting up default configuration.
+11:20:52,512 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - BEWARE: Writing to the console can be very slow. Avoid logging to the 
+11:20:52,512 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - console in production environments, especially in high volume systems.
+11:20:52,512 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#slowConsole
+11:20:52,512 |-INFO in ch.qos.logback.classic.util.ContextInitializer@c247363 - ch.qos.logback.classic.BasicConfigurator.configure() call lasted 27 milliseconds. ExecutionStatus=NEUTRAL
+11:20:53,796 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@48188d23 - value "logs" substituted for "${LOG_DIR:-logs}"
+11:20:53,796 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@48188d23 - value "logs/campus-overflow.json" substituted for "${LOG_DIR}/${APP_NAME}.json"
+11:20:53,802 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Registering a new ReconfigureOnChangeTask ReconfigureOnChangeTask(born:1796786453801)
+11:20:53,803 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Will scan for changes in [ConfigurationWatchList(mainURL=file:/C:/Users/14117/Doubao/chats/2026-10-26/new-chat/campus-overflow-template/campus-overflow-student/backend/co-bootstrap/target/classes/logback-spring.xml, fileWatchList={C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-bootstrap\target\classes\logback-spring.xml}, urlWatchList=[})] 
+11:20:53,803 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Setting ReconfigureOnChangeTask scanning period to 1 minutes
+11:20:53,807 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [JSON_CONSOLE] not referenced. Skipping further processing.
+11:20:53,807 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [JSON_FILE]
+11:20:53,807 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+11:20:53,818 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@48188d23 - value "logs/campus-overflow.json" substituted for "${LOG_FILE}"
+11:20:53,823 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@48188d23 - value "logs/archive/campus-overflow.%d{yyyy-MM-dd}.%i.json.gz" substituted for "${LOG_DIR}/archive/${APP_NAME}.%d{yyyy-MM-dd}.%i.json.gz"
+11:20:53,826 |-INFO in c.q.l.core.rolling.SizeAndTimeBasedRollingPolicy@1214276218 - setting totalSizeCap to 1 GB
+11:20:53,830 |-INFO in c.q.l.core.rolling.SizeAndTimeBasedRollingPolicy@1214276218 - Archive files will be limited to [100 MB] each.
+11:20:53,830 |-INFO in c.q.l.core.rolling.SizeAndTimeBasedRollingPolicy@1214276218 - Will use gz compression
+11:20:53,844 |-INFO in c.q.l.core.rolling.SizeAndTimeBasedRollingPolicy@1214276218 - Will use the pattern logs/archive/campus-overflow.%d{yyyy-MM-dd}.%i.json for the active file
+11:20:53,847 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@67f0bf7e - The date pattern is 'yyyy-MM-dd' from file name pattern 'logs/archive/campus-overflow.%d{yyyy-MM-dd}.%i.json.gz'.
+11:20:53,847 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@67f0bf7e - Roll-over at midnight.
+11:20:53,847 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@67f0bf7e - Setting initial period to 2026-12-09T03:20:53.847Z
+11:20:53,880 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@48188d23 - value "{"app":"campus-overflow","env":"local"}" substituted for "{"app":"${APP_NAME}","env":"${APP_ENV}"}"
+11:20:53,881 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [net.logstash.logback.fieldnames.LogstashFieldNames] for [fieldNames] property
+11:20:54,198 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[JSON_FILE] - Active log file name: logs/campus-overflow.json
+11:20:54,198 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[JSON_FILE] - File property is set to [logs/campus-overflow.json]
+11:20:54,200 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [TEXT_CONSOLE]
+11:20:54,200 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+11:20:54,201 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+11:20:54,220 |-INFO in ch.qos.logback.core.ConsoleAppender[TEXT_CONSOLE] - BEWARE: Writing to the console can be very slow. Avoid logging to the 
+11:20:54,220 |-INFO in ch.qos.logback.core.ConsoleAppender[TEXT_CONSOLE] - console in production environments, especially in high volume systems.
+11:20:54,220 |-INFO in ch.qos.logback.core.ConsoleAppender[TEXT_CONSOLE] - See also https://logback.qos.ch/codes.html#slowConsole
+11:20:54,220 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+11:20:54,221 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@e88e14 - Propagating INFO level on Logger[ROOT] onto the JUL framework
+11:20:54,221 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [JSON_FILE] to Logger[ROOT]
+11:20:54,221 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+11:20:54,221 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [TEXT_CONSOLE] to Logger[ROOT]
+11:20:54,221 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.campusoverflow] to INFO
+11:20:54,221 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@e88e14 - Propagating INFO level on Logger[com.campusoverflow] onto the JUL framework
+11:20:54,222 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.web] to INFO
+11:20:54,222 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@e88e14 - Propagating INFO level on Logger[org.springframework.web] onto the JUL framework
+11:20:54,222 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.hibernate.SQL] to WARN
+11:20:54,222 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@e88e14 - Propagating WARN level on Logger[org.hibernate.SQL] onto the JUL framework
+11:20:54,222 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@c157abf - End of configuration.
+11:20:54,222 |-INFO in org.springframework.boot.logging.logback.SpringBootJoranConfigurator@472dbaf5 - Registering current configuration as safe fallback point
+
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.5)
+
+11:20:54.265 INFO  [background-preinit] [] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.2.Final
+11:20:54.336 INFO  [main] [] c.c.CampusOverflowFlowIT - Starting CampusOverflowFlowIT using Java 21.0.8 with PID 20908 (started by 14117 in C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-bootstrap)
+11:20:54.337 DEBUG [main] [] c.c.CampusOverflowFlowIT - Running with Spring Boot v3.4.5, Spring v6.2.6
+11:20:54.338 INFO  [main] [] c.c.CampusOverflowFlowIT - No active profile set, falling back to 1 default profile: "dev"
+11:20:56.043 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+11:20:56.047 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+11:20:56.353 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 292 ms. Found 12 JPA repository interfaces.
+11:20:56.376 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+11:20:56.379 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+11:20:56.401 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.identity.infrastructure.persistence.CourseJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.401 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.identity.infrastructure.persistence.CourseMemberJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.403 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.identity.infrastructure.persistence.UserJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.403 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.qa.infrastructure.persistence.AnswerJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.403 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.qa.infrastructure.persistence.CommentJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.405 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.qa.infrastructure.persistence.QuestionJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.406 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.qa.infrastructure.persistence.VoteJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.406 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.reputation.infrastructure.persistence.AccountJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.407 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.reputation.infrastructure.persistence.BadgeJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.407 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.reputation.infrastructure.persistence.BountyJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.407 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.reputation.infrastructure.persistence.LedgerJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.408 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.campusoverflow.discovery.infrastructure.notification.NotificationJpaRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+11:20:56.408 INFO  [main] [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 14 ms. Found 0 Redis repository interfaces.
+11:20:57.607 INFO  [main] [] com.zaxxer.hikari.HikariDataSource - co-pool - Starting...
+11:20:58.082 INFO  [main] [] com.zaxxer.hikari.pool.HikariPool - co-pool - Added connection com.mysql.cj.jdbc.ConnectionImpl@504b0a70
+11:20:58.087 INFO  [main] [] com.zaxxer.hikari.HikariDataSource - co-pool - Start completed.
+11:20:58.151 INFO  [main] [] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://127.0.0.1:3306/campus_overflow_it (MySQL 8.4)
+11:20:58.182 WARN  [main] [] o.f.c.i.database.base.Database - Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+11:20:58.210 INFO  [main] [] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `campus_overflow_it`.`flyway_schema_history` does not exist yet
+11:20:58.214 INFO  [main] [] o.f.c.i.command.clean.CleanExecutor - Successfully dropped pre-schema database level objects (execution time 00:00.002s)
+11:20:58.245 INFO  [main] [] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `campus_overflow_it` (execution time 00:00.028s)
+11:20:58.252 INFO  [main] [] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `campus_overflow_it` (execution time 00:00.005s)
+11:20:58.253 INFO  [main] [] o.f.c.i.command.clean.CleanExecutor - Successfully dropped post-schema database level objects (execution time 00:00.001s)
+11:20:58.274 WARN  [main] [] o.f.c.i.database.base.Database - Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+11:20:58.298 INFO  [main] [] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `campus_overflow_it`.`flyway_schema_history` does not exist yet
+11:20:58.301 INFO  [main] [] o.f.core.internal.command.DbValidate - Successfully validated 6 migrations (execution time 00:00.021s)
+11:20:58.332 INFO  [main] [] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `campus_overflow_it`.`flyway_schema_history` ...
+11:20:58.450 INFO  [main] [] o.f.core.internal.command.DbMigrate - Current version of schema `campus_overflow_it`: << Empty Schema >>
+11:20:58.469 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202609010001 - platform init"
+11:20:58.549 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202609010100 - identity init"
+11:20:58.654 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202609010200 - qa init"
+11:20:58.761 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202609010300 - reputation init"
+11:20:59.071 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202609010400 - discovery init"
+11:20:59.326 INFO  [main] [] o.f.core.internal.command.DbMigrate - Migrating schema `campus_overflow_it` to version "202612011200 - dis notification invalidated"
+11:20:59.474 INFO  [main] [] o.f.core.internal.command.DbMigrate - Successfully applied 6 migrations to schema `campus_overflow_it`, now at version v202612011200 (execution time 00:00.891s)
+11:20:59.597 INFO  [main] [] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+11:20:59.669 INFO  [main] [] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.6.13.Final
+11:20:59.710 INFO  [main] [] o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+11:21:00.029 INFO  [main] [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+11:21:00.127 INFO  [main] [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (co-pool)']
+	Database driver: undefined/unknown
+	Database version: 8.4.8
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+11:21:01.426 INFO  [main] [] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+11:21:01.429 INFO  [main] [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+11:21:02.316 INFO  [main] [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name dbUserDetailsService
+11:21:02.768 INFO  [main] [] o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+11:21:04.813 INFO  [main] [] o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoints beneath base path '/actuator'
+11:21:05.523 DEBUG [main] [] c.c.bootstrap.web.TraceIdFilter - Filter 'traceIdFilter' configured for use
+11:21:05.525 INFO  [main] [] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+11:21:05.525 INFO  [main] [] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+11:21:05.526 INFO  [main] [] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 1 ms
+11:21:05.607 INFO  [main] [] c.c.CampusOverflowFlowIT - Started CampusOverflowFlowIT in 12.277 seconds (process running for 14.142)
+11:21:05.628 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:05.628 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\14117\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+11:21:06.230 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:06.231 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+11:21:06.437 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:06.438 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+11:21:06.600 DEBUG [main] [b89ebca688674173be8f8e1101ec2401] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.601 DEBUG [main] [b89ebca688674173be8f8e1101ec2401] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+11:21:06.604 DEBUG [main] [b89ebca688674173be8f8e1101ec2401] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.604 DEBUG [main] [b89ebca688674173be8f8e1101ec2401] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+11:21:06.666 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:06.666 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+11:21:06.671 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.671 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?)]
+11:21:06.675 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:06.675 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?) ORDER BY id]
+11:21:06.726 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.726 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+11:21:06.826 DEBUG [main] [9172bca3faee4621b8ed020530621f7e] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.827 DEBUG [main] [9172bca3faee4621b8ed020530621f7e] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+11:21:06.891 DEBUG [main] [d7155fe23b7b44bb82ecbc0a101ecccd] o.s.jdbc.core.JdbcTemplate - Executing SQL batch update [INSERT INTO qa_tag (name, question_count) VALUES (?, GREATEST(?, 0))
+ON DUPLICATE KEY UPDATE question_count = GREATEST(question_count + ?, 0)
+]
+11:21:06.891 DEBUG [main] [d7155fe23b7b44bb82ecbc0a101ecccd] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO qa_tag (name, question_count) VALUES (?, GREATEST(?, 0))
+ON DUPLICATE KEY UPDATE question_count = GREATEST(question_count + ?, 0)
+]
+11:21:06.910 DEBUG [main] [d7155fe23b7b44bb82ecbc0a101ecccd] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.911 DEBUG [main] [d7155fe23b7b44bb82ecbc0a101ecccd] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+11:21:06.912 DEBUG [main] [d7155fe23b7b44bb82ecbc0a101ecccd] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.913 DEBUG [main] [d7155fe23b7b44bb82ecbc0a101ecccd] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+11:21:06.936 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:06.936 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+11:21:06.937 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.937 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?)]
+11:21:06.938 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:06.938 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?) ORDER BY id]
+11:21:06.946 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.946 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT IGNORE INTO processed_event (event_id, consumer, processed_at) VALUES (?, ?, ?)]
+11:21:06.948 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.948 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO dis_search_doc (question_id, course_id, author_id, title, body_text, tag_count, score,
+                            answer_count, accepted, bounty_open, deleted, created_at, last_activity_at)
+VALUES (?, ?, ?, ?, ?, ?, 0, 0, FALSE, FALSE, FALSE, ?, ?)
+ON DUPLICATE KEY UPDATE title = ?, body_text = ?, tag_count = ?
+]
+11:21:06.955 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.955 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [DELETE FROM dis_question_tag WHERE question_id = ?]
+11:21:06.957 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing SQL batch update [INSERT INTO dis_question_tag (question_id, tag) VALUES (?, ?)]
+11:21:06.958 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO dis_question_tag (question_id, tag) VALUES (?, ?)]
+11:21:06.961 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:06.962 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+11:21:07.107 DEBUG [main] [3c2d4597d46c4d9eae6f457cab26fa10] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.107 DEBUG [main] [3c2d4597d46c4d9eae6f457cab26fa10] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+11:21:07.108 DEBUG [main] [3c2d4597d46c4d9eae6f457cab26fa10] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.108 DEBUG [main] [3c2d4597d46c4d9eae6f457cab26fa10] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+11:21:07.167 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.167 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+11:21:07.169 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.169 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?)]
+11:21:07.170 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.170 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?) ORDER BY id]
+11:21:07.178 DEBUG [main] [403ee9d9b4954f12b73dffc5ff335e21] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.178 DEBUG [main] [403ee9d9b4954f12b73dffc5ff335e21] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+11:21:07.178 DEBUG [main] [403ee9d9b4954f12b73dffc5ff335e21] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.178 DEBUG [main] [403ee9d9b4954f12b73dffc5ff335e21] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+11:21:07.179 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.179 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+11:21:07.245 DEBUG [main] [8701d9f5b9a24b9884ed04330e8a50c9] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.246 DEBUG [main] [8701d9f5b9a24b9884ed04330e8a50c9] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+11:21:07.315 DEBUG [main] [0b96482f739141fc8e6b0c861b27187f] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.315 DEBUG [main] [0b96482f739141fc8e6b0c861b27187f] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+11:21:07.356 DEBUG [main] [a20362d7235c4508b117c14b37db4d02] o.s.jdbc.core.JdbcTemplate - Executing SQL batch update [INSERT INTO qa_tag (name, question_count) VALUES (?, GREATEST(?, 0))
+ON DUPLICATE KEY UPDATE question_count = GREATEST(question_count + ?, 0)
+]
+11:21:07.356 DEBUG [main] [a20362d7235c4508b117c14b37db4d02] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO qa_tag (name, question_count) VALUES (?, GREATEST(?, 0))
+ON DUPLICATE KEY UPDATE question_count = GREATEST(question_count + ?, 0)
+]
+11:21:07.358 DEBUG [main] [a20362d7235c4508b117c14b37db4d02] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.359 DEBUG [main] [a20362d7235c4508b117c14b37db4d02] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+11:21:07.359 DEBUG [main] [a20362d7235c4508b117c14b37db4d02] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.360 DEBUG [main] [a20362d7235c4508b117c14b37db4d02] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+11:21:07.382 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.384 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+11:21:07.385 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.385 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?, ?)]
+11:21:07.386 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.386 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?, ?) ORDER BY id]
+11:21:07.396 DEBUG [main] [7373cf00623841f0b8160284bb790369] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.396 DEBUG [main] [7373cf00623841f0b8160284bb790369] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+11:21:07.396 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.397 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+11:21:07.398 DEBUG [main] [7373cf00623841f0b8160284bb790369] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.398 DEBUG [main] [7373cf00623841f0b8160284bb790369] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+11:21:07.399 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.399 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT IGNORE INTO processed_event (event_id, consumer, processed_at) VALUES (?, ?, ?)]
+11:21:07.401 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.401 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO dis_search_doc (question_id, course_id, author_id, title, body_text, tag_count, score,
+                            answer_count, accepted, bounty_open, deleted, created_at, last_activity_at)
+VALUES (?, ?, ?, ?, ?, ?, 0, 0, FALSE, FALSE, FALSE, ?, ?)
+ON DUPLICATE KEY UPDATE title = ?, body_text = ?, tag_count = ?
+]
+11:21:07.402 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.402 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [DELETE FROM dis_question_tag WHERE question_id = ?]
+11:21:07.402 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing SQL batch update [INSERT INTO dis_question_tag (question_id, tag) VALUES (?, ?)]
+11:21:07.402 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO dis_question_tag (question_id, tag) VALUES (?, ?)]
+11:21:07.407 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.408 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+11:21:07.422 DEBUG [main] [f08b5a28f017466eb158c6de7698ec27] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.423 DEBUG [main] [f08b5a28f017466eb158c6de7698ec27] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+11:21:07.423 DEBUG [main] [f08b5a28f017466eb158c6de7698ec27] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.424 DEBUG [main] [f08b5a28f017466eb158c6de7698ec27] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO audit_log (action, actor_id, target_type, target_id, detail, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+]
+11:21:07.614 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.614 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+11:21:07.615 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.615 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?, ?)]
+11:21:07.617 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.617 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?, ?) ORDER BY id]
+11:21:07.631 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.632 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+11:21:07.647 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.647 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT IGNORE INTO processed_event (event_id, consumer, processed_at) VALUES (?, ?, ?)]
+11:21:07.648 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.648 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE dis_search_doc SET answer_count = GREATEST(answer_count + ?, 0),
+       last_activity_at = GREATEST(last_activity_at, ?) WHERE question_id = ?
+]
+11:21:07.650 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.651 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+11:21:07.667 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.667 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+11:21:07.681 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.681 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT INTO outbox_event (event_id, event_type, payload, occurred_at, created_at, attempts)
+VALUES (?, ?, ?, ?, ?, 0)
+]
+11:21:07.697 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.697 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT IGNORE INTO processed_event (event_id, consumer, processed_at) VALUES (?, ?, ?)]
+11:21:07.698 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.698 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE dis_search_doc SET accepted = TRUE, last_activity_at = GREATEST(last_activity_at, ?)
+WHERE question_id = ?
+]
+11:21:07.701 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.701 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+11:21:07.844 DEBUG [awaitility-thread] [0bb3276104ee46acab6b005c3d734fc8] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.845 DEBUG [awaitility-thread] [0bb3276104ee46acab6b005c3d734fc8] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT COUNT(*) FROM dis_search_doc d WHERE d.deleted = FALSE AND MATCH(d.title, d.body_text) AGAINST (? IN BOOLEAN MODE)]
+11:21:07.849 DEBUG [awaitility-thread] [0bb3276104ee46acab6b005c3d734fc8] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.849 DEBUG [awaitility-thread] [0bb3276104ee46acab6b005c3d734fc8] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT d.question_id, d.title, LEFT(d.body_text, 200) AS snippet, d.course_id, d.author_id,
+       d.score, d.answer_count, d.accepted, d.bounty_open, d.created_at
+FROM dis_search_doc d WHERE d.deleted = FALSE AND MATCH(d.title, d.body_text) AGAINST (? IN BOOLEAN MODE) ORDER BY MATCH(d.title, d.body_text) AGAINST (? IN BOOLEAN MODE) DESC, d.created_at DESC, d.question_id DESC LIMIT ? OFFSET ?]
+11:21:07.852 DEBUG [awaitility-thread] [0bb3276104ee46acab6b005c3d734fc8] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.852 DEBUG [awaitility-thread] [0bb3276104ee46acab6b005c3d734fc8] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT question_id, tag FROM dis_question_tag WHERE question_id IN (?) ORDER BY tag]
+11:21:07.911 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.911 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+11:21:07.912 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.912 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET locked_until = ?, locked_by = ? WHERE id IN (?, ?, ?)]
+11:21:07.913 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:07.913 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id, event_id, event_type, payload FROM outbox_event WHERE id IN (?, ?, ?) ORDER BY id]
+11:21:07.922 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.922 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+11:21:07.927 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.927 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [INSERT IGNORE INTO processed_event (event_id, consumer, processed_at) VALUES (?, ?, ?)]
+11:21:07.938 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.938 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+11:21:07.945 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL update
+11:21:07.945 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [UPDATE outbox_event SET published_at = ?, locked_until = NULL, last_error = NULL WHERE id = ?]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.29 s -- in com.campusoverflow.CampusOverflowFlowIT
+11:21:08.003 INFO  [main] [] o.testcontainers.DockerClientFactory - Testcontainers version: 1.20.6
+11:21:08.159 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL query
+11:21:08.159 DEBUG [scheduling-1] [] o.s.jdbc.core.JdbcTemplate - Executing prepared SQL statement [SELECT id FROM outbox_event
+WHERE published_at IS NULL AND attempts < ? AND (locked_until IS NULL OR locked_until < ?)
+ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED
+]
+11:21:08.310 INFO  [main] [] o.t.d.DockerMachineClientProviderStrategy - docker-machine executable was not found on PATH ([C:\Users\14117\AppData\Local\Doubao\User Data\Default\connector_runtime\shims, C:\Users\14117\AppData\Local\Doubao\User Data\Default\connector_runtime\tool_prefix\bin, C:\Users\14117\AppData\Local\Doubao\User Data\Default\connector_runtime\tool_prefix, C:\Users\14117\AppData\Local\Doubao\User Data\Default\connector_runtime\artifacts, C:\Users\14117\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\12df39d3-2fff-4a79-8e9d-dab91fd60fe4\override_dlcs\bin, C:\Users\14117\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\12df39d3-2fff-4a79-8e9d-dab91fd60fe4\override_dlcs, C:\Users\14117\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\12df39d3-2fff-4a79-8e9d-dab91fd60fe4\override\bin, C:\Users\14117\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\12df39d3-2fff-4a79-8e9d-dab91fd60fe4\override, C:\Users\14117\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\node_modules\.bin, C:\Users\14117\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\python\Scripts, C:\Users\14117\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\python, C:\Users\14117\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\node, C:\Users\14117\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\bin, C:\Users\14117\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0, C:\Users\14117\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\pwsh, D:\java\jdk-21\bin, C:\Program Files\Common Files\Oracle\Java\javapath, C:\Program Files (x86)\Common Files\Oracle\Java\java8path, C:\Program Files (x86)\Common Files\Oracle\Java\javapath, C:\Windows\System32\HWAudioDriver, C:\Windows\system32, C:\Windows, C:\Windows\System32\Wbem, C:\Windows\System32\WindowsPowerShell\v1.0\, C:\Windows\System32\OpenSSH\, C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps, D:\Windows Kits\10\Windows Performance Toolkit\, D:\progrom\, D:\Git\cmd, C:\Program Files\dotnet\, D:\, C:\Users\14117\.qoder-cn\entry, C:\Users\14117\AppData\Local\Programs\Python\Python310\Scripts\, C:\Users\14117\AppData\Local\Programs\Python\Python310\, C:\Users\14117\AppData\Local\Microsoft\WindowsApps, D:\progrom\生产力\Microsoft VS Code\bin, D:\progrom\WebStorm 2025.3.1\bin, D:\progrom\CLion 2025.3.1\bin, C:\Users\14117\AppData\Roaming\npm, C:\Program Files\Huawei\DevEco Studio\bin, C:\Users\14117\.local\bin, C:\Users\14117\.qoder-cn\bin\qoderclicn])
+11:21:08.311 ERROR [main] [] o.t.d.DockerClientProviderStrategy - Could not find a valid Docker environment. Please check configuration. Attempted configurations were:
+As no valid configuration was found, execution cannot continue.
+See https://java.testcontainers.org/on_failure.html for more details.
+[INFO] Running com.campusoverflow.QaRepositorySearchIT
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s -- in com.campusoverflow.QaRepositorySearchIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 4, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-bootstrap ---
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-bootstrap ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------------< com.campusoverflow:co-coverage >-------------------
+[INFO] Building CampusOverflow :: Coverage Gate 0.1.0-SNAPSHOT          [28/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ co-coverage ---
+[INFO] argLine set to -javaagent:C:\\Users\\14117\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\14117\\Doubao\\chats\\2026-10-26\\new-chat\\campus-overflow-template\\target\\jacoco-all.exec,append=true
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-coverage ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-coverage\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-coverage\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-coverage ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-coverage ---
+[INFO] skip non existing resourceDirectory C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\campus-overflow-student\backend\co-coverage\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-coverage ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-coverage ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-dependency-plugin:3.8.1:unpack-dependencies (unpack-module-classes) @ co-coverage ---
+[INFO] com.campusoverflow:co-shared-kernel:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-identity-api:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-identity-application:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-identity-domain:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-identity-infrastructure:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-identity-interfaces:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-qa-api:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-qa-application:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-qa-domain:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-qa-infrastructure:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-qa-interfaces:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-reputation-api:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-reputation-application:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-reputation-domain:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-reputation-infrastructure:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-reputation-interfaces:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-discovery-api:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-discovery-application:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-discovery-domain:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-discovery-infrastructure:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] com.campusoverflow:co-discovery-interfaces:jar:0.1.0-SNAPSHOT already exists in destination.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:copy-resources (copy-bootstrap-classes) @ co-coverage ---
+[INFO] Copying 16 resources from ..\co-bootstrap\target\classes to target\classes
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ co-coverage ---
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:integration-test (default) @ co-coverage ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:report (aggregate-report) @ co-coverage ---
+[INFO] Loading execution data file C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\target\jacoco-all.exec
+[INFO] Analyzed bundle 'CampusOverflow :: Coverage Gate' with 201 classes
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:check (coverage-gate) @ co-coverage ---
+[INFO] Loading execution data file C:\Users\14117\Doubao\chats\2026-10-26\new-chat\campus-overflow-template\target\jacoco-all.exec
+[INFO] Analyzed bundle 'co-coverage' with 201 classes
+[INFO] All coverage checks have been met.
+[INFO] 
+[INFO] --- maven-failsafe-plugin:3.5.3:verify (default) @ co-coverage ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (checkstyle-verify) @ co-coverage ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for CampusOverflow :: Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] CampusOverflow :: Parent ........................... SUCCESS [  1.007 s]
+[INFO] CampusOverflow :: Shared Kernel .................... SUCCESS [  1.780 s]
+[INFO] CampusOverflow :: Identity 身份与认证 ................... SUCCESS [  0.035 s]
+[INFO] Identity 身份与认证 :: api（发布语言） ........................ SUCCESS [  0.121 s]
+[INFO] Identity 身份与认证 :: domain（纯 Java） ................... SUCCESS [  1.245 s]
+[INFO] Identity 身份与认证 :: application（用例编排） ................ SUCCESS [  3.891 s]
+[INFO] Identity 身份与认证 :: infrastructure（持久化与适配器） .......... SUCCESS [  0.161 s]
+[INFO] Identity 身份与认证 :: interfaces（REST 接口层） ............. SUCCESS [  3.354 s]
+[INFO] CampusOverflow :: Q&A 问答核心 ......................... SUCCESS [  0.017 s]
+[INFO] Q&A 问答核心 :: api（发布语言） .............................. SUCCESS [  0.043 s]
+[INFO] Q&A 问答核心 :: domain（纯 Java） ......................... SUCCESS [  1.518 s]
+[INFO] Q&A 问答核心 :: application（用例编排） ...................... SUCCESS [  1.749 s]
+[INFO] Q&A 问答核心 :: infrastructure（持久化与适配器） ................ SUCCESS [  0.088 s]
+[INFO] Q&A 问答核心 :: interfaces（REST 接口层） ................... SUCCESS [  0.066 s]
+[INFO] CampusOverflow :: Reputation 声誉与激励 ................. SUCCESS [  0.025 s]
+[INFO] Reputation 声誉与激励 :: api（发布语言） ...................... SUCCESS [  0.060 s]
+[INFO] Reputation 声誉与激励 :: domain（纯 Java） ................. SUCCESS [  1.520 s]
+[INFO] Reputation 声誉与激励 :: application（用例编排） .............. SUCCESS [  3.613 s]
+[INFO] Reputation 声誉与激励 :: infrastructure（持久化与适配器） ........ SUCCESS [  0.073 s]
+[INFO] Reputation 声誉与激励 :: interfaces（REST 接口层） ........... SUCCESS [  0.053 s]
+[INFO] CampusOverflow :: Discovery 内容发现 ................... SUCCESS [  0.021 s]
+[INFO] Discovery 内容发现 :: api（发布语言） ........................ SUCCESS [  0.036 s]
+[INFO] Discovery 内容发现 :: domain（纯 Java） ................... SUCCESS [  1.301 s]
+[INFO] Discovery 内容发现 :: application（用例编排） ................ SUCCESS [  3.047 s]
+[INFO] Discovery 内容发现 :: infrastructure（持久化与适配器） .......... SUCCESS [  0.058 s]
+[INFO] Discovery 内容发现 :: interfaces（REST 接口层） ............. SUCCESS [  0.041 s]
+[INFO] CampusOverflow :: Bootstrap（启动装配） .................. SUCCESS [ 22.210 s]
+[INFO] CampusOverflow :: Coverage Gate .................... SUCCESS [  1.147 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  48.672 s
+[INFO] Finished at: 2026-12-09T11:21:09+08:00
+[INFO] ------------------------------------------------------------------------
