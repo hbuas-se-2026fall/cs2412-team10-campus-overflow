@@ -6,7 +6,12 @@ spring:
   profiles:
     default: dev
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:campusoverflow}?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&rewriteBatchedStatements=true
+    # connectionCollation 必须显式钉死：只声明 characterEncoding=UTF-8 时，连接会话的
+    # collation_connection 由服务端/驱动协商决定，一旦与表列的 utf8mb4_0900_ai_ci 不一致，
+    # 任何含中文字面量的比较都会抛
+    #   Illegal mix of collations (utf8mb4_0900_ai_ci,IMPLICIT) and (xxx,COERCIBLE)
+    # 该异常发生在 DemoDataSeeder 首次查询，会让容器在全新库上启动即退出（exit 1）。
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:campusoverflow}?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_0900_ai_ci&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&rewriteBatchedStatements=true
     username: ${DB_USER:co_user}
     password: ${DB_PASSWORD:co_pass}
     hikari:

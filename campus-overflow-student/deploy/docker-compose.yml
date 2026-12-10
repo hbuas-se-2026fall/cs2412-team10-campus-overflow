@@ -45,6 +45,10 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES:-prod,demo}   # demo 会写入演示数据，正式使用时去掉
       DB_HOST: mysql
+      # 库名必须与 mysql 服务的 MYSQL_DATABASE 一致：application.yml 中 DB_NAME 默认值为
+      # campusoverflow，此处不显式传递会导致后端连接不存在的库（Unknown database），
+      # 且 MYSQL_USER 的授权只落在 MYSQL_DATABASE 上，必然鉴权失败。
+      DB_NAME: ${DB_NAME:-campus_overflow}
       DB_USER: campus
       DB_PASSWORD: ${DB_PASSWORD:-campus_dev_pwd}
       REDIS_HOST: redis
