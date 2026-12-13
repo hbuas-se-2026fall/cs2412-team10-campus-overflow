@@ -37,6 +37,7 @@ AIGC:
 | 4 镜像体积对比 | `campus-overflow-student/docs/lab8/evidence/image-size.md` | **已回填实测**：backend 117 MB（content）/ 271 MB（disk）、web 21.2 MB / 74.5 MB，tag `e6e5052852` | 117 MB 超 110 MB 目标 7 MB；jlink JRE 层体积未采集 |
 | 5 线上地址 + https 头 | `online-url.md` + `https-headers.txt` | **待填**（当前为模板） | 无测试服务器，无对外地址 |
 | 6 运维手册引用 | `runbook-ref.md` → `../../ops/runbook.md` | **待填**：手册文件在仓库中不存在（`docs/ops/runbook.md` 路径为空） | 需补写手册或由 P1-8 交付方补齐 |
+| 7 监控告警验收（补充） | [`campus-overflow-student/docs/lab8/evidence/monitoring-alerts-ke1226.md`](../../../campus-overflow-student/docs/lab8/evidence/monitoring-alerts-ke1226.md) | **已具备**（2026-12-13）：7 指标有真实曲线，三条告警均实测 pending → firing → inactive 并各投递 firing 与 resolved，8 张看板截图与两份压测日志已落盘 | 无（`alertmanager.yml` 仍为占位收件人，真实收件端不入库） |
 
 结论：六项证据中仅第 4 项达到判定标准；第 1 项缺截图且 8/9 未执行；第 2/3/5/6 项尚未产出。
 共性根因是**缺少测试服务器**（仓库 Actions secrets 与 variables 均为空，`vars.APP_URL` 为空），
@@ -115,6 +116,20 @@ AIGC:
 | 文件 | [`runbook-ref.md`](runbook-ref.md) → 指向 [`../../ops/runbook.md`](../../ops/runbook.md) |
 | 证明什么 | 有人能在没有当事人指导的情况下照着手册完成发布、回滚与故障定位 |
 | 判定 | 手册内至少覆盖：发布流程、回滚流程、六项 Secrets 说明、常见故障（502 / 500 / 启动超时）的排查顺序 |
+
+---
+
+## 证据 7：监控告警验收 `monitoring-alerts-ke1226.md`
+
+| 项 | 内容 |
+| --- | --- |
+| 文件 | [`campus-overflow-student/docs/lab8/evidence/monitoring-alerts-ke1226.md`](../../../campus-overflow-student/docs/lab8/evidence/monitoring-alerts-ke1226.md)（同目录索引：[`evidence/README.md`](../../../campus-overflow-student/docs/lab8/evidence/README.md)） |
+| 证明什么 | 7 个核心指标有真实曲线，3 条告警规则（ServerErrorRateHigh / ApiP95High / OutboxDeadLetter）真实触发、真实恢复，且邮件通知真实投递 |
+| 复现 | `docker compose --profile observability up -d`，按文档 §3.1–§3.3 逐条制造触发条件，再用 §5.2 的命令核验规则与通知 |
+| 判定 | 三条规则各自经历 pending → firing → inactive；`notifications_total{integration="email"}` 2→8，`notifications_failed_total` 各 reason 为 0；8 张看板截图无 No data |
+| 配套 | 8 张 Grafana 看板截图（`images/grafana-overview-full.png`、`images/grafana-panel-1-p95.png`～`images/grafana-panel-7-heap.png`）与两份压测日志（`load-test-list.log`、`load-test-detail.log`），均在同目录 |
+
+本项为 Lab 8 监控与告警部分的补充证据，不替代上述六项点检；截图清单与时段说明见该文档顶部目录。
 
 ---
 

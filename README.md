@@ -72,6 +72,7 @@ CampusOverflow 是面向高校课程的校园问答平台。本仓库用于软�
 - 流水线：[`.github/workflows/ci.yml`](.github/workflows/ci.yml)——九个阶段：1/9 编译 → 2/9 单元测试 → 3/9 静态质量（ArchUnit + Checkstyle + ESLint + `tsc --noEmit` + 前端构建）→ 4/9 覆盖率门禁 → 5/9 集成测试 → 6/9 镜像构建（含容器冒烟五条断言）→ 7/9 镜像推送 → 8/9 部署 → 9/9 线上冒烟；末尾 `九阶段门禁` 汇总为分支保护唯一必需检查
 - 运维手册：[`ops/runbook.md`](campus-overflow-student/ops/runbook.md)——发布流程、回滚流程、Secrets 说明、故障排查（502 / 500 / readiness 超时）
 - 证据：[`docs/lab8/evidence/`](campus-overflow-student/docs/lab8/evidence/)（镜像体积实测、监控指标与告警配置）
+- 监控告警验收证据：[`monitoring-alerts-ke1226.md`](campus-overflow-student/docs/lab8/evidence/monitoring-alerts-ke1226.md)（8 张 Grafana 看板截图 + 两份压测日志）、[`campus-overflow-student/docs/lab8/evidence/README.md`](campus-overflow-student/docs/lab8/evidence/README.md)（证据目录索引）
 - 一致性约束：`docs/lab7`、`docs/lab8` 的交付物按团队约定放在 `campus-overflow-student/docs/` 下，与代码同目录演进；根 `docs/` 保留 Lab 1–6 的过程与设计文档
 
 ## 当前待补
