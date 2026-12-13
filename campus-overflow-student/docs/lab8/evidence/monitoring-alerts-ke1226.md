@@ -160,9 +160,9 @@ Alertmanager 不支持 `${ENV}` 变量替换，因此入库的 `alertmanager.yml
 `send_resolved: true` 是刻意配的：验收要看「告警 + resolved」两条通知成对出现，
 只收到告警说明恢复路径没通。
 
-### 3.1 告警触发与恢复演练（2026-12-13）
+### 3.1 ServerErrorRateHigh 触发与恢复（2026-12-13）
 
-演练对象 ServerErrorRateHigh，`for: 5m`，未使用 OutboxDeadLetter 兜底。
+演练对象 ServerErrorRateHigh，`for: 5m`，未使用 OutboxDeadLetter 兜底。本节时间为本地时间（UTC+8）。
 
 触发点探测（先确认哪个请求能稳定打出 5xx）：
 
@@ -201,6 +201,91 @@ Alertmanager 不支持 `${ENV}` 变量替换，因此入库的 `alertmanager.yml
 
 证据：`images/grafana-panel-2-error-rate.png`（错误率曲线含 17:32–17:38 的 5xx 平台）、
 `images/grafana-overview-full.png`。
+
+### 3.2 ApiP95High 触发与恢复（2026-12-13）
+
+演练对象 ApiP95High，表达式对 `uri=~"/api/v1/.*"` 的 P95 求值，阈值 0.5s，`for: 5m`。
+本节及 §3.3 的时间均为 UTC（本地时间加 8 小时），与 Prometheus 接口返回的时间戳保持同一时区，
+避免与 §3.1 的本地时间混读。
+
+注入方式：慢请求压力脚本 `t099_p95_load.py`（临时置于中间产物目录，不入库），对 `/api/v1` 接口持续施压，
+把 5 分钟窗口内的 P95 抬到阈值之上。
+
+完整时间线：
+
+| 时刻（UTC） | 状态 | P95 | 说明 |
+|---|---|---|---|
+| 10:56:20 | inactive → pending | 734.1ms | 跨过 0.5s 阈值开始计 `for`，`activeAt=10:56:20Z` |
+| 11:01:20 | pending → firing | 944.98ms | `for` 满 5 分钟，`/api/v1/alerts` 中 state=firing |
+| 11:02:45 | — | — | 停止注入，进程 PID 7852 已确认退出 |
+| 11:06:00 | firing | 973ms | 停止注入后窗口内仍有残留慢请求样本，数值仍在阈值之上 |
+| 11:07:00 | firing | 空集 | `/api/v1` 请求已滑出 5m 窗口，`histogram_quantile` 返回 NaN |
+| 11:07:50 | firing（序列最后有效点） | 空集 | 该点为 ALERTS 序列的最后一个值，此后序列消失 |
+| 11:07:50～11:08:20 | firing → inactive | — | 一次评估周期内序列消失，规则退出 firing |
+
+口径说明：本次的恢复不是「P95 数值回落到 0.5s 以下」，而是窗口内已无 `/api/v1` 样本，直方图分母为零，
+`histogram_quantile` 得到空集，规则按无数据判定为 inactive。两条恢复路径在验收上等价（都要求回到
+inactive 并投递 resolved），但报告里若写成「延迟回落后阈值以下恢复」与实测不符，故按实际机制记录。
+若需要复现数值型恢复，应在停止注入后继续发送正常请求重新填充 5m 窗口，P95 会以数值形式下降并随之恢复。
+
+投递侧：`notifications_total{integration="email"}` 由 4 → 5（firing 通知）→ 6（resolved 通知）；
+`notifications_failed_total{integration="email"}` 各 reason 全程为 0；恢复后 `/api/v2/alerts` 活动告警数为 0。
+
+结论：P95 抬升 → pending → firing → 邮件投递成功 → 序列消失后自动恢复 inactive → resolved 邮件，全链路通过。
+
+证据：本节两次时间点取自 Prometheus `/api/v1/alerts` 与 `/api/v1/query` 的返回，投递计数取自
+Alertmanager 自身指标；截图窗口（17:20–17:45，本地）早于本节演练，故无对应截图，
+`images/grafana-panel-1-p95.png` 只覆盖 §4 压测段的 P95 曲线，不作为本节证据。
+
+### 3.3 OutboxDeadLetter 触发与恢复（2026-12-13）
+
+演练对象 OutboxDeadLetter，表达式 `co_outbox_dead_letters > 0`，`for: 1m`，级别 critical。
+
+构造方式：直接在 co-mysql 的 `outbox_event` 表插入一条必然投递失败的记录——`event_type` 写成不存在的类名
+`com.campusoverflow.shared.event.NonExistentT099Event`，`attempts` 预置 9（下一轮失败即为第 10 次，达到
+最大重试次数后转入死信，省去指数退避的十余分钟等待），`locked_until` 置为过去时间 `2000-01-01` 使其立即可被
+relay 取走，`published_at` 留 NULL。该路径替代了 §5.2 里「调小 `max-attempts`」的备用方案，不涉及配置改动。
+
+完整时间线：
+
+| 时刻（UTC） | 状态 | 指标值 | 说明 |
+|---|---|---|---|
+| 11:12:01 | — | 0 | 插入演练记录 id=27（不存在的 `event_type`、`attempts=9`、`locked_until=2000-01-01`） |
+| 11:12:20.666 | inactive → pending | 1 | relay 完成第 10 次投递失败，记录转入死信，`for` 开始计时（`activeAt` 即该时刻） |
+| 11:13:20.666 | pending → firing | 1 | `for` 满 1 分钟，ALERTS 首点 11:13:21 值=1，Alertmanager 侧 startsAt 与之一致 |
+| 11:13:58 | firing | 1 | 复核该行 `attempts=10`、`last_error` 为上述不存在的类名 |
+| 11:16:29 | firing | 0 | `DELETE` 该行（影响 1 行），表内剩余 26 行、死信行 0 |
+| 11:16:36 | firing（序列最后有效点） | 0 | 该点仍为 firing，下一评估周期转为 inactive |
+| 11:16:56 | inactive | 0 | 指标已为 0，规则恢复 |
+
+投递侧：`notifications_total{integration="email"}` 由 6 → 7（firing 通知）→ 8（resolved 通知）；
+`notifications_failed_total{integration="email"}` 各 reason 全程为 0；清理后 `/api/v2/alerts` 活动告警数为 0。
+
+结论：死信指标由 0 变 1 → pending → firing → 邮件投递成功 → 清理死信使指标回 0 → 恢复 inactive → resolved 邮件，
+firing 与 resolved 各一次，全链路通过；`outbox_event` 表演练前后均为 26 条有效事件，未残留演练数据。
+
+证据：时间线与指标值取自 Prometheus `/api/v1/alerts`、`/api/v1/query` 与 co-mysql 的表内查询结果，
+投递计数取自 Alertmanager 自身指标；本节同样无截图，理由同 §3.2。
+
+### 3.4 三轮演练的邮件投递统计
+
+| 顺序 | 规则 | 通知类型 | 累计 `notifications_total{integration="email"}` | `notifications_failed_total{integration="email"}` |
+|---|---|---|---|---|
+| 1 | ServerErrorRateHigh | firing | 3 | 0 |
+| 2 | ServerErrorRateHigh | resolved | 4 | 0 |
+| 3 | ApiP95High | firing | 5 | 0 |
+| 4 | ApiP95High | resolved | 6 | 0 |
+| 5 | OutboxDeadLetter | firing | 7 | 0 |
+| 6 | OutboxDeadLetter | resolved | 8 | 0 |
+
+三条规则各一对通知、共 6 次投递，累计 `notifications_total` = 8（含演练前的 2 次），
+`notifications_failed_total` = 0。演练收尾后（11:18 UTC）实测三条规则的 state 与 health：
+
+| 规则 | state | health |
+|---|---|---|
+| ApiP95High | inactive | ok |
+| ServerErrorRateHigh | inactive | ok |
+| OutboxDeadLetter | inactive | ok |
 
 ## 4. T-100 真实流量采集
 
@@ -272,7 +357,7 @@ hey -z 60s -c 50 'http://<host>/api/v1/questions/1'
 
 ### 5.2 动态校验（2026-12-13，本机 Docker，`--profile observability`）
 
-三条判据均已实测：看板自动加载（§2）、告警触发与恢复（§3.1）、压测与七指标曲线（§4）。
+三条判据均已实测：看板自动加载（§2）、告警触发与恢复（§3.1–§3.3，三条规则各一轮）、压测与七指标曲线（§4）。
 下列命令为当次使用的核验方式，可重复执行：
 
 ```bash
@@ -292,8 +377,12 @@ curl -s -u admin:<GRAFANA_PASSWORD> localhost:3000/api/search?query=CampusOverfl
 - ServerErrorRateHigh：对 `GET /api/v1/questions?page=2147483647&size=100` 持续发请求，
   使 SQL OFFSET 溢出返回 500，几十秒内即可越过 1% 阈值（本次实测路径，详见 §3.1）；
   非法 JSON 只返回 400，不会计入 5xx，不能用；
-- OutboxDeadLetter：临时把 `co.outbox.max-attempts` 调成 1，投一个必然失败的投影事件，1 分钟后规则 firing
-  （本次未使用，保留为备用方案）。
+- ApiP95High：启动慢请求压力脚本对 `/api/v1` 接口施压，5 分钟内 P95 越过 0.5s 即进 pending，再等 5 分钟
+  `for` 满转 firing；停止注入后窗口内样本自然滑出，规则恢复 inactive（本次实测路径，详见 §3.2）；
+- OutboxDeadLetter：向 `outbox_event` 插入一条 `event_type` 为不存在类名、`attempts=9`、`locked_until`
+  为过去时间的记录，relay 下一轮失败即达最大重试次数并转入死信，1 分钟后规则 firing；清理该行后指标回 0
+  并恢复 inactive（本次实测路径，详见 §3.3）。调小 `co.outbox.max-attempts` 需要重启后端，仅在无法直连
+  数据库时作为备用方案。
 
 ## 6. 回填记录
 
@@ -301,7 +390,7 @@ curl -s -u admin:<GRAFANA_PASSWORD> localhost:3000/api/search?query=CampusOverfl
 |---|---|---|---|---|---|
 | 2026-12-09 | 本机（无 Docker） | 配置静态校验 | 通过（§5.1） | — | 柯博 |
 | 2026-12-13 | 本机 Docker，`--profile observability` | 删除 `grafana-data` 卷并 `--force-recreate` 重建 co-grafana 后，零手工操作看板自动出现 | 通过。`/api/search?type=dash-db` 返回 1 条，标题「CampusOverflow · 核心指标总览」，uid `co-overview`，folder `CampusOverflow`（folderUid `eg751pvawga9sa`），7 个面板齐全；数据源 uid `co-prometheus`（readOnly，来自 provisioning）；容器 ID 由 `10321b85…` 变为 `9c2ba994…`，可证为全新实例（§2） | `images/grafana-overview-full.png`、`images/grafana-panel-1-p95.png`～`images/grafana-panel-7-heap.png` | 柯博 |
-| 2026-12-13 | 本机 Docker，`--profile observability` | 制造 5xx 使规则 firing，并收到告警与 resolved 两条通知 | 通过。17:31:53 pending（错误率 0.1691）→ 17:36:53 firing（0.9995，`activeAt` 17:31:50）→ 17:43:23 自动恢复 inactive；`notifications_total{integration="email"}` 2→3→4，`notifications_failed_total` 全程 0；firing 期间 `/api/v2/alerts` 可见 ServerErrorRateHigh，恢复后返回空数组（§3.1） | `images/grafana-panel-2-error-rate.png`、`images/grafana-overview-full.png` | 柯博 |
+| 2026-12-13 | 本机 Docker，`--profile observability` | 三条规则逐一制造触发条件使其 firing，并各收到告警与 resolved 两条通知 | 通过，三条规则均实测。① ServerErrorRateHigh：17:31:53 pending（错误率 0.1691）→ 17:36:53 firing（0.9995，`activeAt` 17:31:50）→ 17:43:23 自动恢复 inactive；② ApiP95High：10:56:20Z pending（P95 734.1ms）→ 11:01:20Z firing（944.98ms，`for` 5m）→ 停止注入后 11:07:50Z～11:08:20Z 恢复 inactive；③ OutboxDeadLetter：11:12:01Z 插入演练死信记录（id=27）→ 11:12:20.666Z pending、11:13:20.666Z firing（`co_outbox_dead_letters`=1，`for` 1m）→ 11:16:29Z 清理死信使指标回 0 → 11:16:56Z 恢复 inactive。累计 `notifications_total{integration="email"}` 2→8（三条规则各 firing + resolved 一次），`notifications_failed_total` 各 reason 全程 0；收尾后 `/api/v2/alerts` 活动告警数 0，三条规则 state 均 inactive、health 均 ok（§3.1–§3.4） | `images/grafana-panel-2-error-rate.png`、`images/grafana-overview-full.png`；§3.2 与 §3.3 的两次演练在截图窗口之后进行，证据为 Prometheus `/api/v1/alerts` 查询结果、Alertmanager 通知计数与 `outbox_event` 表内查询输出 | 柯博 |
 | 2026-12-13 | 本机 Docker，hey 容器化，60s × 50 并发 | 七指标有真实曲线 + 看板截图 + 压测日志 | 通过。列表页 475916 请求 / 7931.25 QPS / P95 12.6ms / 错误 0；详情页 249615 请求 / 4159.48 QPS / P95 23.5ms / 错误 0；窗口 17:24:00–17:27:30 内 P95 last 0.0188s、5xx 0、积压 0、死信 0、对账不一致 0、连接池 max 1.0、堆内存 max 5.48%，7 个面板均无 No data（§4） | `images/grafana-overview-full.png`、`images/grafana-panel-1-p95.png`～`images/grafana-panel-7-heap.png`、`load-test-list.log`、`load-test-detail.log` | 柯博 |
 
 三条动态判据按 PDF 表 17 的点检口径，课内第 108–120 分钟由 SM 逐条勾选；
@@ -315,6 +404,11 @@ curl -s -u admin:<GRAFANA_PASSWORD> localhost:3000/api/search?query=CampusOverfl
   换机器或换邮箱时必须重建 co-alertmanager，否则告警会 firing 但通知发不出去，判据退化。
 - 压测以容器方式执行 hey，宿主机未安装该工具；压测窗口内 5xx 为 0，改用压测制造 5xx 不可行，
   告警演练必须走 §3.1 的 `page` 溢出路径。
+- ApiP95High 的恢复有两种路径：停止注入后继续发送正常请求，P95 以数值形式回落至阈值以下；停止注入后
+  不再产生 `/api/v1` 流量，窗口内样本清空、序列变空集，规则同样判定恢复。本次实测属后者（§3.2），
+  两种路径都会投递 resolved，但报告措辞须与实际机制一致，不能一律写成「延迟降到阈值以下」。
+- OutboxDeadLetter 演练会在 `outbox_event` 表中插入并删除一行记录，若后续有脚本按行数做口径统计，
+  需以演练后的 26 行为准（§3.3），不要拿演练中途的快照对比。
 - 七指标的 `uri` 标签依赖 Spring Boot 的路径规范化。若后续有人把 `management.metrics.web.server.request.autotime`
   或自定义 `WebMvcTagsProvider` 打开，`uri=~"/api/v1/.*"` 的匹配范围会随之变化，需同步复核 P95 面板与规则。
 - 三个 `co_` 前缀的自定义指标名已写入 `prometheus.yml` 注释与 FF-8 适应度函数说明，属于不可改名项；
