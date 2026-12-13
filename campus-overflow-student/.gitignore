@@ -13,3 +13,11 @@ dist/
 # Lab 4 T-033: JSON 日志运行目录（logback-spring.xml 默认写入 logs/）
 logs/
 
+# Lab 8 告警投递：本地真实 SMTP 配置（含授权码，严禁入库）
+alertmanager.local.yml
+deploy/alertmanager.local.yml
+
+# Lab 8 收尾：编辑器自动备份文件不入库
+*.bak
+*.bak-*
+*.bak2-*
