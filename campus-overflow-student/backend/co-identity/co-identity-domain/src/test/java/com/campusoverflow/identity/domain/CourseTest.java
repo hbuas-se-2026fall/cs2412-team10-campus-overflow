@@ -50,6 +50,24 @@ class CourseTest {
     }
 
     @Test
+    void courseRebuiltFromStorageKeepsFieldsAndIdIsAssignedOnlyOnce() {
+        Course stored = Course.reconstitute(42L, "DS-101", "数据结构", "2026-秋", 5L, NOW);
+
+        assertThat(stored.id()).isEqualTo(42L);
+        assertThat(stored.name()).isEqualTo("数据结构");
+        assertThat(stored.term()).isEqualTo("2026-秋");
+        assertThat(stored.createdAt()).isEqualTo(NOW);
+        assertThatThrownBy(() -> stored.assignId(43L))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("ID 已分配");
+
+        Course created = Course.create(new Actor(5, "王老师", Role.TEACHER), "DS-102", "算法设计", "2026-秋", NOW);
+        assertThat(created.id()).isNull();
+        created.assignId(7L);
+        assertThat(created.id()).isEqualTo(7L);
+    }
+
+    @Test
     void courseTeacherRoleCannotBeDowngraded() {
         CourseMember m = CourseMember.teacher(1, 5, NOW);
         assertThatThrownBy(() -> m.changeRole(CourseRole.STUDENT)).isInstanceOf(BusinessRuleException.class);

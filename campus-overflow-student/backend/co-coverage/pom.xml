@@ -149,7 +149,7 @@
                                 <rule>
                                     <element>CLASS</element>
                                     <includes>com.campusoverflow.reputation.domain.ReputationAccount</includes>
-                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.ratchet.reputationAccount}</minimum></limit></limits>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.aggregate.minimum}</minimum></limit></limits>
                                 </rule>
                                 <rule>
                                     <element>CLASS</element>
@@ -159,12 +159,12 @@
                                 <rule>
                                     <element>CLASS</element>
                                     <includes>com.campusoverflow.reputation.domain.Bounty</includes>
-                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.ratchet.bounty}</minimum></limit></limits>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.aggregate.minimum}</minimum></limit></limits>
                                 </rule>
                                 <rule>
                                     <element>CLASS</element>
                                     <includes>com.campusoverflow.identity.domain.Course</includes>
-                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.ratchet.course}</minimum></limit></limits>
+                                    <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${jacoco.aggregate.minimum}</minimum></limit></limits>
                                 </rule>
                                 <rule>
                                     <element>CLASS</element>

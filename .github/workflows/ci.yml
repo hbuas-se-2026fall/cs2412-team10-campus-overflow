@@ -16,8 +16,9 @@
 #   【Sonar 已迁出】Lab 7 的 SonarQube 扫描不在下面九个阶段里，改由独立文件
 #   .github/workflows/sonar.yml 承担（每日 02:00 与打 v* 标签时跑，只出数据不卡合并）。
 #   原因：Sonar 依赖外部服务器、单次 6–9 分钟、存量 smell 短期清不完，放进必过路径
-#   会让流水线长期发红而失去门禁意义。覆盖率的三个 ratchet 阈值全部保留在阶段 4，
-#   一处未降。详见 docs/lab8/evidence/sonar-setup.md。
+#   会让流水线长期发红而失去门禁意义。覆盖率判定全部保留在阶段 4，一处未降：
+#   整体行覆盖 ≥70%，10 个核心类一律 ≥90%（原先三条按类下调的 ratchet 下限已于
+#   2026-12-13 补测收口后全部移除）。详见 docs/lab8/evidence/sonar-setup.md。
 #
 #   阶段 1/9 编译        模块依赖成环 / 语法错 / 依赖解析不到
 #   阶段 2/9 单元测试    业务逻辑错
@@ -302,8 +303,8 @@ jobs:
           SPRING_DATA_REDIS_HOST: 127.0.0.1
           SPRING_DATA_REDIS_PORT: "6379"
         # 覆盖率门禁就在这一步里：co-coverage 模块把 jacoco:report + jacoco:check
-        # （haltOnFailure=true）绑在 verify 上，整体行覆盖 ≥70% 与 10 个核心类的
-        # 逐类 ratchet 任一不达标都会让本步骤失败。
+        # （haltOnFailure=true）绑在 verify 上，整体行覆盖 ≥70% 与 10 个核心类
+        # 各自的 ≥90% 任一不达标都会让本步骤失败（不再有按类 ratchet 下限）。
         # 不要再传 -Djacoco.destFile / -Djacoco.append：prepare-agent 的 destFile 在
         # pom 里已写死为 ${jacoco.merged.datafile}（= backend/target/jacoco-all.exec），
         # 传这两个属性既不生效，又会制造"已经配置过"的假象。

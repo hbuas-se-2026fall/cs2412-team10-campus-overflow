@@ -1,13 +1,13 @@
 # Lab 7 覆盖率门禁基线（T-068）
 
-> 责任：SM 左焱之（Flagg32）｜产出日期：2026-11-30｜数据来源：本机两阶段实跑日志（见 `logs/`）
+> 责任：SM 左焱之（Flagg32）｜首版 2026-11-30，2026-12-13 复算更新（核心类补测收口）｜数据来源：本机两阶段实跑日志（见 `logs/`）
 > 口径：**单元 + 集成合并后的单一数字**，不发布任何"单元阶段覆盖率"作为门禁依据。
 
 ## 1. 门禁配置位置
 
 | 配置项 | 位置 | 作用 |
 | --- | --- | --- |
-| 阈值属性 | `backend/pom.xml` `<properties>` | `jacoco.line.minimum=0.70`、`jacoco.aggregate.minimum=0.90`、`jacoco.ratchet.*`、`jacoco.excludes`、`jacoco.merged.datafile` |
+| 阈值属性 | `backend/pom.xml` `<properties>` | `jacoco.line.minimum=0.70`、`jacoco.aggregate.minimum=0.90`（核心类统一）、`jacoco.excludes`、`jacoco.merged.datafile`；ratchet 属性已于 2026-12-13 全部移除 |
 | 采集 | `backend/pom.xml` jacoco `prepare-agent` | `destFile=${jacoco.merged.datafile}` + `append=true`，两阶段写同一 exec |
 | 聚合 | `backend/co-coverage`（无源码模块） | `unpack` 各模块 classes 后 `report` 出唯一一份 `jacoco.xml` / HTML |
 | 校验 | `backend/co-coverage/pom.xml` execution `coverage-gate`（verify 阶段） | BUNDLE 一条 + 核心类 10 条，`haltOnFailure=true` |
@@ -19,7 +19,9 @@
 ## 2. 基线实测（单元 + 集成合并）
 
 - 数据文件：`target/jacoco-all.exec`（单元阶段 + 集成阶段追加写入）
-- 结果：**行覆盖 1967 / 2662 = 0.7389，BUNDLE 门禁 0.70 通过**，`All coverage checks have been met.` + `BUILD SUCCESS`
+- 结果：**行覆盖 2203 / 2690 = 0.8190（分支 516 / 714 = 0.7227），BUNDLE 门禁 0.70 通过**，`All coverage checks have been met.` + `BUILD SUCCESS`
+- 首版基线（2026-11-30）：行覆盖 1967 / 2662 = 0.7389；差额来自后续补测与新增用例
+- 快照说明：`evidence/jacoco/` 下的 HTML 报告仍是 2026-11-30 生成的那一版（其中 `Course` 仍显示 0.8462）。本次补测后的权威数字是本节的表格与 CI 阶段 4 的判定；要刷新快照，跑完 `verify` 后把 `backend/co-coverage/target/site/jacoco/` 整目录覆盖到 `evidence/jacoco/` 即可。
 
 | 核心类 | 行覆盖 | 实测比率 | 门禁阈值 | 判定 |
 | --- | --- | --- | --- | --- |
@@ -30,11 +32,15 @@
 | `reputation.domain.ReputationRulebook` | 10/10 | 1.0000 | 0.90 | 通过 |
 | `identity.domain.User` | 71/78 | 0.9103 | 0.90 | 通过 |
 | `discovery.domain.notification.Notification` | 31/33 | 0.9394 | 0.90 | 通过 |
-| `reputation.domain.ReputationAccount` | 35/40 | 0.8750 | 0.87（ratchet） | 通过 |
-| `identity.domain.Course` | 22/26 | 0.8462 | 0.84（ratchet） | 通过 |
-| `reputation.domain.Bounty` | 39/56 | 0.6964 | 0.69（ratchet） | 通过 |
+| `reputation.domain.ReputationAccount` | 40/40 | 1.0000 | 0.90 | 通过 |
+| `identity.domain.Course` | 26/26 | 1.0000 | 0.90 | 通过 |
+| `reputation.domain.Bounty` | 56/56 | 1.0000 | 0.90 | 通过 |
 
-ratchet 说明：`ReputationAccount` / `Course` / `Bounty` 当前实测值未达 0.90 统一线，为避免"先降标准再补测试"，以当前值向上取整为下限登记为 ratchet 起点，只允许升不许降；后续补测试后由 SM 递增阈值，最终收敛到 0.90。
+ratchet 收口说明：`ReputationAccount`（0.87）/ `Course`（0.84）/ `Bounty`（0.69）三条按类下调的下限于 2026-12-13 全部移除，10 条核心类规则统一使用 `jacoco.aggregate.minimum=0.90`。三类当前实测均为 1.0000：
+- `Bounty` 与 `ReputationAccount` 由 `BountyLifecycleTest` / `ReputationAccountPointsTest` 覆盖全部取值边界、终态幂等、getter 与 `assignId` 一次分配；
+- `Course` 由 `CourseTest#courseRebuiltFromStorageKeepsFieldsAndIdIsAssignedOnlyOnce` 覆盖 `reconstitute`、`assignId` 重复分配拒绝、`name()` 与 `createdAt()`。
+
+门禁配置里不再保留任何低于 0.90 的按类下限，回归时也不允许以「调阈值」代替补测。
 
 ### 2.1 仓库主干当前实测（c3ddf48，门禁已生效并判红）
 
