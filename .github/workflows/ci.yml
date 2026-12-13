@@ -201,6 +201,12 @@ jobs:
           pnpm format:check
           pnpm typecheck
 
+      # 只加测试文件、不在这里执行，等于没加：P2-5 要求前端有自动化测试，
+      # 判定标准是 CI 里真的跑起来并拦住回归，所以用例必须进入门禁路径。
+      - name: 前端单元测试（Vitest）
+        working-directory: campus-overflow-student/frontend
+        run: pnpm test
+
       - name: 前端构建验证
         working-directory: campus-overflow-student/frontend
         run: pnpm build
