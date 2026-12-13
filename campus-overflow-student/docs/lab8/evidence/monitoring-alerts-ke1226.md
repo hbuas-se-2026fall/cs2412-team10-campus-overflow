@@ -1,5 +1,40 @@
 # 监控指标与告警落地（T-098 ~ T-100）
 
+## 目录
+
+正文章节：
+
+1. 改动清单
+2. T-098 指标可用性
+   - 2.1 histogram 开关
+   - 2.2 Grafana provisioning
+   - 2.3 看板 uid 与 URL 中的 slug
+   - 2.4 七指标看板
+3. T-099 三条告警
+   - 3.1 ServerErrorRateHigh 触发与恢复
+   - 3.2 ApiP95High 触发与恢复
+   - 3.3 OutboxDeadLetter 触发与恢复
+   - 3.4 三轮演练的邮件投递统计
+4. T-100 真实流量采集（含看板截图清单）
+5. 校验
+   - 5.1 静态校验
+   - 5.2 动态校验
+6. 回填记录
+7. 局限与待确认
+
+截图清单（`images/`，共 8 张，均取自看板 `co-overview`，时间范围 17:20:00–17:45:00 本地）：
+
+| # | 截图 | 面板 | 时段 |
+|---|---|---|---|
+| 1 | [看板整页](images/grafana-overview-full.png) | 7 个面板同屏 | 17:20:00–17:45:00 |
+| 2 | [grafana-panel-1-p95.png](images/grafana-panel-1-p95.png) | 面板 1 接口 P95 延迟 | 17:20:00–17:45:00 |
+| 3 | [grafana-panel-2-error-rate.png](images/grafana-panel-2-error-rate.png) | 面板 2 5xx 错误率 | 17:20:00–17:45:00 |
+| 4 | [grafana-panel-3-backlog.png](images/grafana-panel-3-backlog.png) | 面板 3 发件箱积压 | 17:20:00–17:45:00 |
+| 5 | [grafana-panel-4-dead-letters.png](images/grafana-panel-4-dead-letters.png) | 面板 4 死信事件 | 17:20:00–17:45:00 |
+| 6 | [grafana-panel-5-mismatches.png](images/grafana-panel-5-mismatches.png) | 面板 5 声誉对账不一致 | 17:20:00–17:45:00 |
+| 7 | [grafana-panel-6-pool.png](images/grafana-panel-6-pool.png) | 面板 6 连接池占用 | 17:20:00–17:45:00 |
+| 8 | [grafana-panel-7-heap.png](images/grafana-panel-7-heap.png) | 面板 7 堆内存占用 | 17:20:00–17:45:00 |
+
 | 项 | 内容 |
 |---|---|
 | 责任人 | 柯博（Ke-1226） |
@@ -199,8 +234,15 @@ Alertmanager 不支持 `${ENV}` 变量替换，因此入库的 `alertmanager.yml
 结论：5xx 触发 → pending → firing → 邮件投递成功 → 自动恢复 inactive → resolved 邮件，全链路通过；
 演练结束后三条规则均回到 inactive、health=ok。
 
-证据：`images/grafana-panel-2-error-rate.png`（错误率曲线含 17:32–17:38 的 5xx 平台）、
-`images/grafana-overview-full.png`。
+证据：
+
+![面板 2：5xx 错误率，17:20:00–17:45:00（本地）](images/grafana-panel-2-error-rate.png)
+
+面板 2 · 5xx 错误率；时段 17:20:00–17:45:00（本地），曲线在 17:32–17:38 出现 5xx 平台，对应本节注入窗口。
+
+![看板整页：7 个面板同屏，17:20:00–17:45:00（本地）](images/grafana-overview-full.png)
+
+看板 `co-overview` 整页 · 7 个面板同屏；时段 17:20:00–17:45:00（本地），含时间轴与时间范围。
 
 ### 3.2 ApiP95High 触发与恢复（2026-12-13）
 
@@ -234,8 +276,11 @@ inactive 并投递 resolved），但报告里若写成「延迟回落后阈值�
 结论：P95 抬升 → pending → firing → 邮件投递成功 → 序列消失后自动恢复 inactive → resolved 邮件，全链路通过。
 
 证据：本节两次时间点取自 Prometheus `/api/v1/alerts` 与 `/api/v1/query` 的返回，投递计数取自
-Alertmanager 自身指标；截图窗口（17:20–17:45，本地）早于本节演练，故无对应截图，
-`images/grafana-panel-1-p95.png` 只覆盖 §4 压测段的 P95 曲线，不作为本节证据。
+Alertmanager 自身指标；截图窗口（17:20–17:45，本地）早于本节演练，故本节无对应截图。
+
+![面板 1：接口 P95 延迟，17:20:00–17:45:00（本地）](images/grafana-panel-1-p95.png)
+
+面板 1 · 接口 P95 延迟；时段 17:20:00–17:45:00（本地），仅覆盖 §4 压测段的 P95 曲线，不作为本节（§3.2）证据。
 
 ### 3.3 OutboxDeadLetter 触发与恢复（2026-12-13）
 
@@ -326,18 +371,45 @@ hey -z 60s -c 50 'http://<host>/api/v1/questions/1'
 17:32–17:38 出现 5xx 平台（对应 §3.1 的注入窗口）；面板 3–5 为 0 附近的水平直线；面板 7 堆内存在
 1.35%–5.48% 区间波动。
 
-证据路径（PDF 表 14 要求的 Dashboard 截图与压测日志）：
+证据路径（PDF 表 14 要求的 Dashboard 截图与压测日志）。8 张截图均取自看板 `co-overview`，
+时间范围 17:20:00–17:45:00（本地），同时覆盖 §4 压测段与 §3.1 告警演练段。
+
+![看板整页 · 17:20:00–17:45:00](images/grafana-overview-full.png)
+
+截图 1／8 · 看板整页；时段 17:20:00–17:45:00（本地），看板 `co-overview` 整页，7 个面板同屏，含时间轴与时间范围。
+
+![面板 1 接口 P95 延迟 · 17:20:00–17:45:00](images/grafana-panel-1-p95.png)
+
+截图 2／8 · 面板 1 接口 P95 延迟；时段 17:20:00–17:45:00（本地），P95 曲线在压测段抬到 22ms 量级后回落。
+
+![面板 2 5xx 错误率 · 17:20:00–17:45:00](images/grafana-panel-2-error-rate.png)
+
+截图 3／8 · 面板 2 5xx 错误率；时段 17:20:00–17:45:00（本地），错误率曲线在 17:32–17:38 出现注入平台。
+
+![面板 3 发件箱积压 · 17:20:00–17:45:00](images/grafana-panel-3-backlog.png)
+
+截图 4／8 · 面板 3 发件箱积压；时段 17:20:00–17:45:00（本地），窗口内为 0 附近的水平直线。
+
+![面板 4 死信事件 · 17:20:00–17:45:00](images/grafana-panel-4-dead-letters.png)
+
+截图 5／8 · 面板 4 死信事件；时段 17:20:00–17:45:00（本地），窗口内为 0 附近的水平直线。
+
+![面板 5 声誉对账不一致 · 17:20:00–17:45:00](images/grafana-panel-5-mismatches.png)
+
+截图 6／8 · 面板 5 声誉对账不一致；时段 17:20:00–17:45:00（本地），窗口内为 0 附近的水平直线。
+
+![面板 6 连接池占用 · 17:20:00–17:45:00](images/grafana-panel-6-pool.png)
+
+截图 7／8 · 面板 6 连接池占用；时段 17:20:00–17:45:00（本地），瞬时单点触顶 1.0 后回落。
+
+![面板 7 堆内存占用 · 17:20:00–17:45:00](images/grafana-panel-7-heap.png)
+
+截图 8／8 · 面板 7 堆内存占用；时段 17:20:00–17:45:00（本地），1.35%–5.48% 区间波动。
+
+压测日志：
 
 | 文件 | 内容 |
 |---|---|
-| `images/grafana-overview-full.png` | 看板整页，7 个面板同屏，含时间轴与时间范围 |
-| `images/grafana-panel-1-p95.png` | 面板 1，接口 P95 延迟 |
-| `images/grafana-panel-2-error-rate.png` | 面板 2，5xx 错误率 |
-| `images/grafana-panel-3-backlog.png` | 面板 3，发件箱积压 |
-| `images/grafana-panel-4-dead-letters.png` | 面板 4，死信事件 |
-| `images/grafana-panel-5-mismatches.png` | 面板 5，声誉对账不一致 |
-| `images/grafana-panel-6-pool.png` | 面板 6，连接池占用 |
-| `images/grafana-panel-7-heap.png` | 面板 7，堆内存占用 |
 | `load-test-list.log` | 压测 1 的 hey 原始输出 |
 | `load-test-detail.log` | 压测 2 的 hey 原始输出 |
 
@@ -389,9 +461,9 @@ curl -s -u admin:<GRAFANA_PASSWORD> localhost:3000/api/search?query=CampusOverfl
 | 日期 | 环境 | 判据 | 实测结果 | 证据文件 | 记录人 |
 |---|---|---|---|---|---|
 | 2026-12-09 | 本机（无 Docker） | 配置静态校验 | 通过（§5.1） | — | 柯博 |
-| 2026-12-13 | 本机 Docker，`--profile observability` | 删除 `grafana-data` 卷并 `--force-recreate` 重建 co-grafana 后，零手工操作看板自动出现 | 通过。`/api/search?type=dash-db` 返回 1 条，标题「CampusOverflow · 核心指标总览」，uid `co-overview`，folder `CampusOverflow`（folderUid `eg751pvawga9sa`），7 个面板齐全；数据源 uid `co-prometheus`（readOnly，来自 provisioning）；容器 ID 由 `10321b85…` 变为 `9c2ba994…`，可证为全新实例（§2） | `images/grafana-overview-full.png`、`images/grafana-panel-1-p95.png`～`images/grafana-panel-7-heap.png` | 柯博 |
-| 2026-12-13 | 本机 Docker，`--profile observability` | 三条规则逐一制造触发条件使其 firing，并各收到告警与 resolved 两条通知 | 通过，三条规则均实测。① ServerErrorRateHigh：17:31:53 pending（错误率 0.1691）→ 17:36:53 firing（0.9995，`activeAt` 17:31:50）→ 17:43:23 自动恢复 inactive；② ApiP95High：10:56:20Z pending（P95 734.1ms）→ 11:01:20Z firing（944.98ms，`for` 5m）→ 停止注入后 11:07:50Z～11:08:20Z 恢复 inactive；③ OutboxDeadLetter：11:12:01Z 插入演练死信记录（id=27）→ 11:12:20.666Z pending、11:13:20.666Z firing（`co_outbox_dead_letters`=1，`for` 1m）→ 11:16:29Z 清理死信使指标回 0 → 11:16:56Z 恢复 inactive。累计 `notifications_total{integration="email"}` 2→8（三条规则各 firing + resolved 一次），`notifications_failed_total` 各 reason 全程 0；收尾后 `/api/v2/alerts` 活动告警数 0，三条规则 state 均 inactive、health 均 ok（§3.1–§3.4） | `images/grafana-panel-2-error-rate.png`、`images/grafana-overview-full.png`；§3.2 与 §3.3 的两次演练在截图窗口之后进行，证据为 Prometheus `/api/v1/alerts` 查询结果、Alertmanager 通知计数与 `outbox_event` 表内查询输出 | 柯博 |
-| 2026-12-13 | 本机 Docker，hey 容器化，60s × 50 并发 | 七指标有真实曲线 + 看板截图 + 压测日志 | 通过。列表页 475916 请求 / 7931.25 QPS / P95 12.6ms / 错误 0；详情页 249615 请求 / 4159.48 QPS / P95 23.5ms / 错误 0；窗口 17:24:00–17:27:30 内 P95 last 0.0188s、5xx 0、积压 0、死信 0、对账不一致 0、连接池 max 1.0、堆内存 max 5.48%，7 个面板均无 No data（§4） | `images/grafana-overview-full.png`、`images/grafana-panel-1-p95.png`～`images/grafana-panel-7-heap.png`、`load-test-list.log`、`load-test-detail.log` | 柯博 |
+| 2026-12-13 | 本机 Docker，`--profile observability` | 删除 `grafana-data` 卷并 `--force-recreate` 重建 co-grafana 后，零手工操作看板自动出现 | 通过。`/api/search?type=dash-db` 返回 1 条，标题「CampusOverflow · 核心指标总览」，uid `co-overview`，folder `CampusOverflow`（folderUid `eg751pvawga9sa`），7 个面板齐全；数据源 uid `co-prometheus`（readOnly，来自 provisioning）；容器 ID 由 `10321b85…` 变为 `9c2ba994…`，可证为全新实例（§2） | [`images/grafana-overview-full.png`](images/grafana-overview-full.png)、[`images/grafana-panel-1-p95.png`](images/grafana-panel-1-p95.png)～[`images/grafana-panel-7-heap.png`](images/grafana-panel-7-heap.png) | 柯博 |
+| 2026-12-13 | 本机 Docker，`--profile observability` | 三条规则逐一制造触发条件使其 firing，并各收到告警与 resolved 两条通知 | 通过，三条规则均实测。① ServerErrorRateHigh：17:31:53 pending（错误率 0.1691）→ 17:36:53 firing（0.9995，`activeAt` 17:31:50）→ 17:43:23 自动恢复 inactive；② ApiP95High：10:56:20Z pending（P95 734.1ms）→ 11:01:20Z firing（944.98ms，`for` 5m）→ 停止注入后 11:07:50Z～11:08:20Z 恢复 inactive；③ OutboxDeadLetter：11:12:01Z 插入演练死信记录（id=27）→ 11:12:20.666Z pending、11:13:20.666Z firing（`co_outbox_dead_letters`=1，`for` 1m）→ 11:16:29Z 清理死信使指标回 0 → 11:16:56Z 恢复 inactive。累计 `notifications_total{integration="email"}` 2→8（三条规则各 firing + resolved 一次），`notifications_failed_total` 各 reason 全程 0；收尾后 `/api/v2/alerts` 活动告警数 0，三条规则 state 均 inactive、health 均 ok（§3.1–§3.4） | [`images/grafana-panel-2-error-rate.png`](images/grafana-panel-2-error-rate.png)、[`images/grafana-overview-full.png`](images/grafana-overview-full.png)；§3.2 与 §3.3 的两次演练在截图窗口之后进行，证据为 Prometheus `/api/v1/alerts` 查询结果、Alertmanager 通知计数与 `outbox_event` 表内查询输出 | 柯博 |
+| 2026-12-13 | 本机 Docker，hey 容器化，60s × 50 并发 | 七指标有真实曲线 + 看板截图 + 压测日志 | 通过。列表页 475916 请求 / 7931.25 QPS / P95 12.6ms / 错误 0；详情页 249615 请求 / 4159.48 QPS / P95 23.5ms / 错误 0；窗口 17:24:00–17:27:30 内 P95 last 0.0188s、5xx 0、积压 0、死信 0、对账不一致 0、连接池 max 1.0、堆内存 max 5.48%，7 个面板均无 No data（§4） | [`images/grafana-overview-full.png`](images/grafana-overview-full.png)、[`images/grafana-panel-1-p95.png`](images/grafana-panel-1-p95.png)～[`images/grafana-panel-7-heap.png`](images/grafana-panel-7-heap.png)、`load-test-list.log`、`load-test-detail.log` | 柯博 |
 
 三条动态判据按 PDF 表 17 的点检口径，课内第 108–120 分钟由 SM 逐条勾选；
 勾选依据为「实测结果」列与对应证据文件，未经 SM 复核前不得把本文件当作判据已满足的最终证明。
