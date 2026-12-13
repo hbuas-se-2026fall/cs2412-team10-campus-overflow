@@ -21,12 +21,19 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 发件箱中继：轮询未投递事件 → 反序列化 → 通过进程内事件总线（ApplicationEventPublisher）分发给订阅者。
  * <ul>
  *   <li>认领：SELECT ... FOR UPDATE SKIP LOCKED + 租约（locked_until），支持多实例并行而不重复认领；</li>
+ *   <li>隔离级别：认领固定跑在 READ COMMITTED。<b>这不是性能调优，是正确性要求</b>——
+ *       REPEATABLE READ 下，那条 `WHERE published_at IS NULL` 的加锁读会沿 idx_outbox_pending 锁住
+ *       整个 NULL 区间（含间隙锁），而事务性发件箱的写入方正是在同一区间 INSERT 新事件，
+ *       于是「认领持有间隙锁 → 写入等待插入意向锁 → 认领的 UPDATE 又要改同一索引项」形成环，
+ *       InnoDB 判定死锁并回滚写入方。启动期 DemoDataSeeder 连续发事件，是最容易踩中的场景；</li>
  *   <li>投递语义：至少一次。订阅者必须幂等（账本唯一键 / processed_event 表）；</li>
  *   <li>顺序：批内按 id 顺序投递，遇到失败即停止本批（避免后续事件越过失败事件），失败事件指数退避重试；</li>
  *   <li>超过最大重试次数即成为“死信”，由指标 co_outbox_dead_letters 暴露并告警，人工处理后可将 attempts 清零重放。</li>
@@ -40,7 +47,7 @@ public class OutboxRelay {
 
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate named;
-    private final TransactionTemplate tx;
+    private final TransactionTemplate claimTx;
     private final ApplicationEventPublisher bus;
     private final ObjectMapper mapper;
     private final Clock clock;
@@ -53,13 +60,16 @@ public class OutboxRelay {
     private record Row(long id, String eventId, String type, String payload) {
     }
 
-    public OutboxRelay(JdbcTemplate jdbc, NamedParameterJdbcTemplate named, TransactionTemplate tx,
+    public OutboxRelay(JdbcTemplate jdbc, NamedParameterJdbcTemplate named, PlatformTransactionManager txnManager,
                        ApplicationEventPublisher bus, ObjectMapper mapper, Clock clock, MeterRegistry registry,
                        @Value("${co.outbox.batch-size:100}") int batchSize,
                        @Value("${co.outbox.max-attempts:10}") int maxAttempts) {
         this.jdbc = jdbc;
         this.named = named;
-        this.tx = tx;
+        this.claimTx = new TransactionTemplate(txnManager);
+        this.claimTx.setName("outbox-claim");
+        // READ COMMITTED 关闭间隙锁：认领只锁住自己命中的行，不再阻塞同表并发 INSERT。
+        this.claimTx.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         this.bus = bus;
         this.mapper = mapper;
         this.clock = clock;
@@ -83,7 +93,7 @@ public class OutboxRelay {
     }
 
     private List<Row> claim() {
-        List<Row> rows = tx.execute(status -> {
+        List<Row> rows = claimTx.execute(status -> {
             LocalDateTime now = UtcTime.toDb(clock.instant());
             List<Long> ids = jdbc.queryForList("""
                     SELECT id FROM outbox_event
