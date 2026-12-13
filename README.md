@@ -61,15 +61,16 @@ CampusOverflow 是面向高校课程的校园问答平台。本仓库用于软�
 
 ### Lab 7：测试、代码评审与质量门禁
 
-- 门禁证据：[`docs/lab7/evidence/`](campus-overflow-student/docs/lab7/evidence/)——覆盖率基线（60.4% → **70.7%**，1256/1777 行）、Checkstyle 基线、CI 门禁判定（`ci-gate.md`）、JaCoCo HTML 报告
-- 质量门禁：[`config/checkstyle/checkstyle.xml`](campus-overflow-student/config/checkstyle/checkstyle.xml)、覆盖面判定在 CI 的 `后端构建与验证` job 内（JaCoCo rule：整体行 70% + 核心聚合类 90%）
+- 门禁证据：[`docs/lab7/evidence/`](campus-overflow-student/docs/lab7/evidence/)——覆盖率基线（60.4% → **81.75%**，2199/2690 行；分支 515/714）、Checkstyle 基线、CI 门禁判定（`ci-gate.md`）、JaCoCo HTML 报告
+- 质量门禁：[`config/checkstyle/checkstyle.xml`](campus-overflow-student/config/checkstyle/checkstyle.xml)；覆盖率判定在 CI 的 `阶段 4/9 覆盖率门禁`——JaCoCo BUNDLE 行覆盖 ≥70%，另对 10 个核心类逐类设限（7 类 ≥90%，3 类按主干实测值 0.69–0.87 ratchet，只升不降）
 - 评审流程：[团队章程 v1.0](docs/team/charter-v1.0.md) 的「代码评审」一节；已合入 PR 的合并记录见 [`first-pr-merge-records.md`](docs/team/first-pr-merge-records.md)
 - 契约：[`frontend/openapi.yaml`](campus-overflow-student/frontend/openapi.yaml)（33 条路径）
 
 ### Lab 8：CI/CD、容器化部署与上线
 
 - 部署资产：[`deploy/docker-compose.yml`](campus-overflow-student/deploy/docker-compose.yml)、[`backend.Dockerfile`](campus-overflow-student/deploy/backend.Dockerfile)（三阶段 jlink 裁剪）、[`frontend.Dockerfile`](campus-overflow-student/deploy/frontend.Dockerfile)、[Prometheus 抓取配置](campus-overflow-student/deploy/prometheus.yml)、[`.env.example`](campus-overflow-student/.env.example)
-- 流水线：[`.github/workflows/ci.yml`](.github/workflows/ci.yml)——`backend` / `frontend` / `images` / `smoke`（容器冒烟）
+- 流水线：[`.github/workflows/ci.yml`](.github/workflows/ci.yml)——九个阶段：1/9 编译 → 2/9 单元测试 → 3/9 静态质量（ArchUnit + Checkstyle + ESLint + `tsc --noEmit` + 前端构建）→ 4/9 覆盖率门禁 → 5/9 集成测试 → 6/9 镜像构建（含容器冒烟五条断言）→ 7/9 镜像推送 → 8/9 部署 → 9/9 线上冒烟；末尾 `九阶段门禁` 汇总为分支保护唯一必需检查
+- 运维手册：[`ops/runbook.md`](campus-overflow-student/ops/runbook.md)——发布流程、回滚流程、Secrets 说明、故障排查（502 / 500 / readiness 超时）
 - 证据：[`docs/lab8/evidence/`](campus-overflow-student/docs/lab8/evidence/)（镜像体积实测、监控指标与告警配置）
 - 一致性约束：`docs/lab7`、`docs/lab8` 的交付物按团队约定放在 `campus-overflow-student/docs/` 下，与代码同目录演进；根 `docs/` 保留 Lab 1–6 的过程与设计文档
 
@@ -79,14 +80,33 @@ CampusOverflow 是面向高校课程的校园问答平台。本仓库用于软�
 | --- | --- |
 | Lab 1 成员 hello 文档 | 5/5 |
 | Lab 1 角色承诺书 | 2/5 已签，3 份待本人确认 |
-| Lab 2 真实用户访谈 | 0/3，现有文件均为空白模板 |
+| Lab 2 真实用户访谈 | 1/3 已提交（`campus-overflow-student/docs/interviews/`，尚未归档到 `docs/backlog/interviews/` 索引），2 份待补 |
 | Sprint 1 看板任务卡 | 26 张任务清单及 CSV 已准备，需核对是否全部录入 Projects |
 | Sprint 1 看板截图 | 待保存为 `docs/backlog/sprint-1-board.png` |
 | Project 外部可见性 | 待确认教师和队员可访问 |
 
 ## 本地运行
 
-后端：
+前置：JDK 21、Maven 3.9+（后端无 `mvnw`）、Node 20+ 与 pnpm、MySQL 8、Redis 7。环境变量样例见 [`campus-overflow-student/.env.example`](campus-overflow-student/.env.example)。
+
+### 路线 A：Docker 全栈（验收演示推荐）
+
+```bash
+cd campus-overflow-student
+cp .env.example .env            # 必须把 CO_FIELD_KEY 换成 openssl rand -base64 32 的输出
+docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
+```
+
+- 前端 `http://localhost`，后端 `http://localhost:8080/actuator/health`，演示账号 `admin01` / `Campus2026`
+- 首次构建 10–15 分钟（依赖下载层最慢），命中缓存约 2–3 分钟
+- 宿主机 3306 已被占用时，在 `.env` 里设 `DB_PORT=3307`（mysql 映射为 `${DB_PORT:-3306}:3306`）
+- 发布、回滚、Secrets 与故障处置见 [`ops/runbook.md`](campus-overflow-student/ops/runbook.md)
+
+### 路线 B：本机进程
+
+先起依赖容器：`docker compose up -d mysql redis`（仓库根目录的 `docker-compose.yml`，只含 mysql 与 redis，库名 `campusoverflow`、账号 `co_user` / `co_pass`）。若本机已装 MySQL / Redis，跳过此步并覆盖连接参数（`DB_HOST`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`），例如 `set DB_USER=root` 与 `set DB_PASSWORD=***`。
+
+后端（默认 `dev` profile，对应上面的依赖容器；需要演示数据时加 `-Dspring-boot.run.profiles=dev,demo`）：
 
 ```powershell
 cd campus-overflow-student/backend
@@ -94,12 +114,15 @@ mvn -DskipTests install
 mvn spring-boot:run -pl co-bootstrap
 ```
 
-前端：
+前端（仓库锁定 pnpm，无 `package-lock.json`）：
 
 ```powershell
 cd campus-overflow-student/frontend
-npm install
-npm run dev
+corepack enable
+pnpm install
+pnpm dev
 ```
 
-默认地址：前端 `http://localhost:5173`，后端 `http://localhost:8080`，Swagger `http://localhost:8080/swagger-ui.html`。完整后端需要 MySQL 与 Redis。
+默认地址：前端 `http://localhost:5173`，后端 `http://localhost:8080`，Swagger `http://localhost:8080/swagger-ui.html`。
+
+> 两条路线不要混用：Docker 全栈用的是 `campus_overflow` 库与 `campus` 账号，本机进程走的是 `campusoverflow` 库与 `co_user` 账号，且两者容器名同为 `co-mysql`，同时启动会冲突。

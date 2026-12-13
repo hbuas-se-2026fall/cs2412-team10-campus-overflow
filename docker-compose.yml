@@ -1,3 +1,15 @@
+# =============================================================================
+# 注意：本文件只提供「本机进程运行后端」所需的依赖容器（mysql + redis）。
+#
+#   * 不要用它做部署/验收演示 —— 部署入口是 campus-overflow-student/deploy/docker-compose.yml
+#     （含 backend / web，库名 campus_overflow，用户 campus，见 ops/runbook.md）
+#   * 本文件的库名 / 账号对应 application.yml 的 dev 默认值：
+#     库 campusoverflow、用户 co_user / co_pass、root 口令 root123
+#     与 deploy 版本不一致，混用会连到错误的库或报 Access denied
+#   * 两个文件的 container_name 都是 co-mysql，同时启动必然冲突
+#
+# 用法：docker compose up -d mysql redis
+# =============================================================================
 services:
   mysql:
     image: mysql:8.0
