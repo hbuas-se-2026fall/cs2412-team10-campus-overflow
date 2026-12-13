@@ -89,22 +89,25 @@ CampusOverflow 是面向高校课程的校园问答平台。本仓库用于软�
 
 前置：JDK 21、Maven 3.9+（后端无 `mvnw`）、Node 20+ 与 pnpm、MySQL 8、Redis 7。环境变量样例见 [`campus-overflow-student/.env.example`](campus-overflow-student/.env.example)。
 
-### 路线 A：Docker 全栈（验收演示推荐）
+### 路线 A：Docker 全栈（一键启动，验收演示推荐）
 
 ```bash
 cd campus-overflow-student
-cp .env.example .env            # 必须把 CO_FIELD_KEY 换成 openssl rand -base64 32 的输出
-docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
+docker compose up -d            # 首次启动自动构建并拉起 mysql / redis / backend / web
 ```
 
+- 入口文件是 [`campus-overflow-student/docker-compose.yml`](campus-overflow-student/docker-compose.yml)，正文只有 `name: campus-overflow` 与一条 `include: deploy/docker-compose.yml`；服务定义仍以 `deploy/` 为唯一事实来源，不复制
+- 项目名写成 `campus-overflow` 是必需的：`include` 会忽略被包含文件的顶层 `name`，不写就会按目录名生成 `campus-overflow-student`，与 `-f deploy/docker-compose.yml` 的入口各自持有一套数据卷、容器名还会冲突
 - 前端 `http://localhost`，后端 `http://localhost:8080/actuator/health`，演示账号 `admin01` / `Campus2026`
-- 首次构建 10–15 分钟（依赖下载层最慢），命中缓存约 2–3 分钟
-- 宿主机 3306 已被占用时，在 `.env` 里设 `DB_PORT=3307`（mysql 映射为 `${DB_PORT:-3306}:3306`）
+- 首次构建 10–15 分钟（依赖下载层最慢），命中缓存约 2–3 分钟；改代码后重建用 `docker compose up -d --build`
+- 未提供 `.env` 时按 `deploy/docker-compose.yml` 的默认值启动，足以演示；要覆盖 `DB_PORT`（宿主机 3306 被占用时设 3307）等，先 `cp .env.example .env` 再改
+- **`CO_FIELD_KEY` 一旦用于写入数据就不要改**：它加密学号等字段，换钥后历史密文无法解密，后端会在启动时的演示数据初始化阶段报「字段解密失败（密钥是否被更换？）」。数据卷已有数据时，要么沿用原密钥，要么 `docker compose down -v` 清库重来
+- 需要监控栈时用 `docker compose -f deploy/docker-compose.yml --profile observability up -d`
 - 发布、回滚、Secrets 与故障处置见 [`ops/runbook.md`](campus-overflow-student/ops/runbook.md)
 
 ### 路线 B：本机进程
 
-先起依赖容器：`docker compose up -d mysql redis`（仓库根目录的 `docker-compose.yml`，只含 mysql 与 redis，库名 `campusoverflow`、账号 `co_user` / `co_pass`）。若本机已装 MySQL / Redis，跳过此步并覆盖连接参数（`DB_HOST`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`），例如 `set DB_USER=root` 与 `set DB_PASSWORD=***`。
+先起依赖容器（**在仓库根目录执行**，勿在 `campus-overflow-student/` 下执行——那里的一键入口会拉起整套服务）：`docker compose up -d mysql redis`。仓库根的 `docker-compose.yml` 只含 mysql 与 redis，库名 `campusoverflow`、账号 `co_user` / `co_pass`。若本机已装 MySQL / Redis，跳过此步并覆盖连接参数（`DB_HOST`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`），例如 `set DB_USER=root` 与 `set DB_PASSWORD=***`。
 
 后端（默认 `dev` profile，对应上面的依赖容器；需要演示数据时加 `-Dspring-boot.run.profiles=dev,demo`）：
 

@@ -24,6 +24,8 @@
 3. 部署账号在 `docker` 组内，且能被 CI 以 `SSH_USER` 免密登录。
 
 > 两条启动路线不要混用：`deploy/docker-compose.yml`（库 `campus_overflow`、用户 `campus`）用于容器全栈；仓库根目录的 `docker-compose.yml` 只提供 mysql + redis 两个依赖容器（库 `campusoverflow`、用户 `co_user`），供「后端在本机进程里跑」的场景使用。两者 `container_name` 都是 `co-mysql`，同时使用会冲突。
+>
+> 本地演示可用等价的短入口：`cd campus-overflow-student && docker compose up -d`。该目录的 `docker-compose.yml` 只做 `include: deploy/docker-compose.yml`，并显式声明 `name: campus-overflow`（`include` 会忽略被包含文件的顶层 name），因此与 `-f deploy/docker-compose.yml` 共用同一数据卷与容器名，不会重复初始化。
 
 ## 1. 发布流程
 

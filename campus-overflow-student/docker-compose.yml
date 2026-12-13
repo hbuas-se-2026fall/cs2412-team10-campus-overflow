@@ -1,0 +1,19 @@
+# 一键启动完整环境（MySQL 8 + Redis 7 + 后端 + 前端 nginx）：
+#   cd campus-overflow-student && docker compose up -d
+# 首次启动会自动构建镜像（后端三阶段 jlink 裁剪、前端 nginx-unprivileged），约 3–10 分钟；
+# 改代码后重建用 `docker compose up -d --build`。
+#
+# 完整编排的唯一事实来源是 deploy/docker-compose.yml，此处只做一个入口挂载，
+# 让验收演示不必记忆 -f 路径。需要监控栈（Prometheus / Alertmanager / Grafana）时用：
+#   docker compose -f deploy/docker-compose.yml --profile observability up -d
+#
+# 不要与仓库根的 docker-compose.yml 同时启动：那一份只提供 mysql + redis 依赖容器
+# （库 campusoverflow / 账号 co_user），供「后端在本机进程里跑」的场景使用，
+# 且两端的 mysql container_name 同为 co-mysql。
+# 项目名必须与 deploy/ 入口保持一致：include 会忽略被包含文件的顶层 name，
+# 不显式指定就会按目录名生成 campus-overflow-student，导致两套入口各自持有一套
+# 数据卷、且 co-mysql 等容器名互相冲突。
+name: campus-overflow
+
+include:
+  - deploy/docker-compose.yml
