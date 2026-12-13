@@ -7,10 +7,12 @@
 | 改动文件 | `backend/co-bootstrap/src/main/resources/application.yml`（仅 metrics 段）、`deploy/alerts.yml`、`deploy/alertmanager.yml`、`deploy/prometheus.yml`、`deploy/docker-compose.yml`（仅监控服务挂载）、`deploy/grafana/**` |
 | 基线提交 | main @ 4afdd1d（2026-12-08，Lab 7 全部合入后） |
 
-> 前提与口径：本机未安装 Docker（`docker --version` 不可用），Prometheus / Grafana / Alertmanager
-> 都无法在本机拉起，因此两项动态判据——「重建 grafana 容器后看板自动出现」与「人为制造 5xx 后
-> 2 分钟内收到告警」——**尚未取得运行证据**，需在测试服务器或 CI 环境按 §5 的命令执行后回填 §6。
-> 本次落地的配置已通过 YAML / JSON 静态解析校验（§5.1），静态校验不等同于判据满足，不作为评分实测值。
+> 前提与口径：配置落地时本机未安装 Docker（`docker --version` 不可用），Prometheus / Grafana /
+> Alertmanager 均无法在本机拉起，当时只完成了 YAML / JSON 静态解析校验（§5.1）。2026-12-13 本机
+> 安装 Docker 并以 `--profile observability` 拉起整套监控栈，三条动态判据——「重建 grafana 容器后
+> 看板自动出现」「人为制造 5xx 后告警 firing 并收到告警与 resolved 通知」「七指标有真实曲线 + 截图 +
+> 压测日志」——已全部实测通过。实测过程见 §2–§4，回填记录见 §6，可复跑的核验命令见 §5.2；
+> 静态校验结果只作配置正确性的旁证，判据是否成立以动态实测为准。
 
 ## 1. 改动清单
 
@@ -71,7 +73,30 @@ Grafana 启动时先读 datasources（建 Prometheus 数据源），再按 provi
 数据源 uid 固定为 `co-prometheus`，看板 JSON 内 7 个 panel 的 `datasource.uid` 全部指向它。
 改名会让看板整体报 datasource not found，因此 uuid 与指标名一样，属于不可随意变更的标识。
 
-### 2.3 七指标看板
+### 2.3 看板 uid 与 URL 中的 slug
+
+看板 URL 的结构是 `/d/<uid>/<slug>`，两段含义不同，排查时容易把第二段误当成 uid：
+
+| 项 | 取值 | 来源 | 是否可变 |
+|---|---|---|---|
+| uid | `co-overview` | `campus-overflow-overview.json` 中 `"uid": "co-overview"` 声明，provisioning 生效后写入 `dashboard.uid` | 固定，改 JSON 才会变 |
+| slug | `db97720f-c9df-507b-be2d-70087c1390bc` | 由标题 `CampusOverflow · 核心指标总览` 派生 | 确定性生成，重建后不变 |
+
+实测依据：
+
+- `GET /api/dashboards/uid/co-overview` 返回 200；`GET /api/dashboards/uid/db97720f-c9df-507b-be2d-70087c1390bc` 返回 404
+  （`{"message":"Dashboard not found"}`）。后者不是 uid，只是 URL 第二段。
+- 直接读取容器内 `grafana.db`：`id=2 | uid=co-overview | slug=db97720f-c9df-507b-be2d-70087c1390bc`，
+  `dashboard_provisioning` 中 `(dashboard_id=2, name=campus-overflow, external_id=.../campus-overflow-overview.json)`，
+  说明该看板确由 provisioning 建立，不存在二次导入的副本。
+- slug 的生成规则：标题含中文，无法转成 ASCII slug，Grafana 回退为 `uuidv5(NAMESPACE_OID, 标题)` 确定性生成。
+  该串第 3 段首字符为 `5`（UUID version 5），用 Python 复算与库内值完全一致；因此它在不同实例、
+  删除数据卷重建之后都恒定，不是随机值。
+
+结论：判断「看板是否由 provisioning 自动加载」要看 uid 是否存在（`/api/dashboards/uid/co-overview` 与
+`/api/search` 的 `uid` 字段），不要看 URL 第二段。
+
+### 2.4 七指标看板
 
 看板 uid `co-overview`，标题「CampusOverflow · 核心指标总览」，默认时间范围 `now-6h`，30s 刷新。
 
@@ -127,37 +152,109 @@ docker compose --profile observability up -d
         └──firing──▶ alertmanager:9093（deploy/alertmanager.yml，group_wait 10s，send_resolved true）
 ```
 
-`alertmanager.yml` 的 `url` 目前是占位地址 `http://alert-sink:8080/alerts`。
-Alertmanager 不支持 `${ENV}` 变量替换，演练前必须手工改成当次可用的接收端（群机器人 webhook 或邮件），
-否则告警确实会 firing，但选不到人 —— 判据「收到过一条通知」不成立。
+Alertmanager 不支持 `${ENV}` 变量替换，因此入库的 `alertmanager.yml` 只保留占位值（收件人、SMTP 主机、
+授权码均为 `REPLACE_WITH_*`）。演练用的真实接收端写在 `deploy/alertmanager.local.yml`（已在 `.gitignore`
+内，不入库），compose 优先读取该文件、缺失时回落到占位版本。这意味着「判据能否成立」取决于演练前是否
+填好该文件，是整条链路上唯一的人工环节。
 
 `send_resolved: true` 是刻意配的：验收要看「告警 + resolved」两条通知成对出现，
 只收到告警说明恢复路径没通。
 
+### 3.1 告警触发与恢复演练（2026-12-13）
+
+演练对象 ServerErrorRateHigh，`for: 5m`，未使用 OutboxDeadLetter 兜底。
+
+触发点探测（先确认哪个请求能稳定打出 5xx）：
+
+| 请求 | 返回 |
+|---|---|
+| `GET /api/v1/questions?page=1000000000&size=100` | 500（6/6 复现） |
+| `GET /api/v1/questions?page=2147483647&size=100` | 500 |
+| `GET /api/v1/questions?page=214748364&size=100` | 200 |
+| `page=-1` / `size=999999` / `limit=-1` | 200 |
+| `questionId=abc` / `period=xxx` | 400 |
+| 匿名写接口 | 403 |
+| 不存在的资源 | 404 |
+
+根因：超大 `page` 使 SQL OFFSET 溢出，`GlobalExceptionHandler` 记录
+`org.springframework.jdbc.BadSqlGrammarException`（`... ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`），
+接口落到 500 分支。
+
+完整时间线：
+
+| 时刻 | 状态 | 错误率 | 说明 |
+|---|---|---|---|
+| 17:30:52 | inactive | 0.0000509 | 基线 |
+| 17:31:53 | inactive → pending | 0.1691 | 跨过 1% 阈值，开始计 `for` |
+| 17:32:18.547 | — | — | 开始持续注入 5xx（40 并发批） |
+| 17:36:53 | pending → firing | 0.9995 | `activeAt=17:31:50`，`/api/v1/alerts` 中 state=firing |
+| 17:38:01.677 | — | — | 停止注入并切换正常流量稀释 |
+| 17:43:23 | firing → inactive | 0 | 5xx 滑出 5m 窗口，自动恢复 |
+
+投递侧：`notifications_total{integration="email"}` 由 2 → 3（firing 通知）→ 4（resolved 通知），
+`notifications_failed_total` 各 reason 全程为 0；firing 期间 `/api/v2/alerts` 可见 ServerErrorRateHigh
+（state=active，startsAt 17:36:50），恢复后该接口返回空数组；容器日志全时段无 error / warn / 投递失败记录。
+累计注入请求 136840 次，全部返回 500。
+
+结论：5xx 触发 → pending → firing → 邮件投递成功 → 自动恢复 inactive → resolved 邮件，全链路通过；
+演练结束后三条规则均回到 inactive、health=ok。
+
+证据：`images/grafana-panel-2-error-rate.png`（错误率曲线含 17:32–17:38 的 5xx 平台）、
+`images/grafana-overview-full.png`。
+
 ## 4. T-100 真实流量采集
 
-计划执行（测试服务器，`--profile observability` 全套起来之后）：
+执行环境：本机 Docker，`--profile observability` 全套服务在线（co-backend 状态 `Up (healthy)`，
+`/actuator/health` 返回 `{"status":"UP","groups":["liveness","readiness"]}`，
+Prometheus 抓取目标 `campus-overflow` 为 up）。本机未装 hey，压测以容器方式执行（镜像 `williamyeh/hey`，
+经容器网络访问宿主机已映射的后端端口），命令形如：
 
 ```bash
-# 1) 打列表页与详情页各 60 秒、50 并发
-hey -z 60s -c 50 'http://<host>/api/v1/questions?page=0&size=20'  | tee load-test-list.log
-hey -z 60s -c 50 'http://<host>/api/v1/questions/1'               | tee load-test-detail.log
-
-# 2) 确认七条目标序列都有非零数据
-curl -s http://localhost:9090/api/v1/query --data-urlencode 'query=co_outbox_backlog' | jq '.data.result'
-curl -s http://localhost:9090/api/v1/query \
-  --data-urlencode 'query=histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{uri=~"/api/v1/.*"}[5m])))' \
-  | jq '.data.result'
-
-# 3) 抓图：看板选 now-15m，右上角时间范围与数据点必须同时入镜
+hey -z 60s -c 50 'http://<host>/api/v1/questions?page=0&size=20'
+hey -z 60s -c 50 'http://<host>/api/v1/questions/1'
 ```
 
-截图要求（PDF 表 14）：`docs/lab8/evidence/grafana-dashboard.png` 需含真实流量曲线、
-时间范围与数据点；`load-test.log` 保存 hey 的输出。
+两轮各 60 秒、50 并发，均 `EXIT=0`：
 
-**当前状态：未执行。** 本机无 Docker，`hey` 也未安装，无法产生任何真实曲线；
-本目录下没有、也不应该有 grafana-dashboard.png 与 load-test.log —— 用空图或截图拼接代替会直接
-违反「指标全部有数据」的判据，这里如实留空待回填。
+| 轮次 | 目标 | 总请求 | QPS | 平均 | P95 | P99 | 最慢 | 状态码 | 错误数 |
+|---|---|---|---|---|---|---|---|---|---|
+| 压测 1（列表页） | `/api/v1/questions?page=0&size=20` | 475916 | 7931.25 | 6.3ms | 12.6ms | 20.1ms | 86.5ms | 200 × 475916 | 0 |
+| 压测 2（详情页） | `/api/v1/questions/1` | 249615 | 4159.48 | 12.0ms | 23.5ms | 33.6ms | 114.5ms | 200 × 249615 | 0 |
+
+七指标在压测窗口（17:24:00–17:27:30，step 15s）的实测取值：
+
+| # | 指标 | PromQL | 返回值 |
+|---|---|---|---|
+| 1 | 接口 P95 延迟 | `histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{uri=~"/api/v1/.*"}[5m])))` | last 0.0188s / max 0.0196s，13 个数据点 |
+| 2 | 5xx 错误率 | `(sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count[5m])), 0.001)) or on() vector(0)` | 0（原查询为空集，加 `or on() vector(0)` 后才得 0） |
+| 3 | 发件箱积压 | `co_outbox_backlog` | 0（窗口内恒为 0） |
+| 4 | 死信事件 | `co_outbox_dead_letters` | 0（窗口内恒为 0） |
+| 5 | 声誉对账不一致 | `co_reputation_mismatches` | 0（窗口内恒为 0） |
+| 6 | 连接池占用 | `sum(hikaricp_connections_active) / clamp_min(sum(hikaricp_connections_max), 1)` | last 0 / max 1.0（瞬时单点） |
+| 7 | 堆内存占用 | `sum(jvm_memory_used_bytes{area="heap"}) / clamp_min(sum(jvm_memory_max_bytes{area="heap"}), 1)` | last 4.94% / max 5.48% |
+
+`http_server_requests_seconds_count` 累计值 725596，与两轮压测合计 725531 的差额来自健康探针请求，
+说明看板上的曲线就是这两轮压测产生的流量，不是预置数据。
+
+截图取自看板 `co-overview`，时间范围 17:20:00–17:45:00，覆盖压测与告警演练两段窗口，7 个面板均有
+实际绘制像素、无 No data：面板 1 的 P95 曲线在压测段抬到 22ms 量级后回落；面板 2 的错误率曲线在
+17:32–17:38 出现 5xx 平台（对应 §3.1 的注入窗口）；面板 3–5 为 0 附近的水平直线；面板 7 堆内存在
+1.35%–5.48% 区间波动。
+
+证据路径（PDF 表 14 要求的 Dashboard 截图与压测日志）：
+
+| 文件 | 内容 |
+|---|---|
+| `images/grafana-overview-full.png` | 看板整页，7 个面板同屏，含时间轴与时间范围 |
+| `images/grafana-panel-1-p95.png` | 面板 1，接口 P95 延迟 |
+| `images/grafana-panel-2-error-rate.png` | 面板 2，5xx 错误率 |
+| `images/grafana-panel-3-backlog.png` | 面板 3，发件箱积压 |
+| `images/grafana-panel-4-dead-letters.png` | 面板 4，死信事件 |
+| `images/grafana-panel-5-mismatches.png` | 面板 5，声誉对账不一致 |
+| `images/grafana-panel-6-pool.png` | 面板 6，连接池占用 |
+| `images/grafana-panel-7-heap.png` | 面板 7，堆内存占用 |
+| `load-test-list.log` | 压测 1 的 hey 原始输出 |
+| `load-test-detail.log` | 压测 2 的 hey 原始输出 |
 
 ## 5. 校验
 
@@ -173,7 +270,10 @@ curl -s http://localhost:9090/api/v1/query \
 | `deploy/grafana/dashboards/campus-overflow-overview.json` | json.load + 结构断言 | uid `co-overview`，7 个 panel，datasource uid 全部为 `co-prometheus` |
 | `application.yml`（3 个文档） | PyYAML 多文档解析 | doc0 含 `metrics.distribution.percentiles-histogram.http.server.requests = true` |
 
-### 5.2 动态校验（待服务器环境）
+### 5.2 动态校验（2026-12-13，本机 Docker，`--profile observability`）
+
+三条判据均已实测：看板自动加载（§2）、告警触发与恢复（§3.1）、压测与七指标曲线（§4）。
+下列命令为当次使用的核验方式，可重复执行：
 
 ```bash
 # 规则是否真的被 Prometheus 加载
@@ -189,29 +289,38 @@ curl -s -u admin:<GRAFANA_PASSWORD> localhost:3000/api/search?query=CampusOverfl
 
 演练触发方式（不依赖压测工具，5 分钟内见效）：
 
-- ServerErrorRateHigh：对已知会抛未捕获异常的分支发一次非法 JSON 请求，连续发几十次撑过 1% 阈值并保持 5 分钟；
-- OutboxDeadLetter：临时把 `co.outbox.max-attempts` 调成 1，投一个必然失败的投影事件，1 分钟后规则 firing。
+- ServerErrorRateHigh：对 `GET /api/v1/questions?page=2147483647&size=100` 持续发请求，
+  使 SQL OFFSET 溢出返回 500，几十秒内即可越过 1% 阈值（本次实测路径，详见 §3.1）；
+  非法 JSON 只返回 400，不会计入 5xx，不能用；
+- OutboxDeadLetter：临时把 `co.outbox.max-attempts` 调成 1，投一个必然失败的投影事件，1 分钟后规则 firing
+  （本次未使用，保留为备用方案）。
 
 ## 6. 回填记录
 
-| 日期 | 环境 | 判据 | 结果 | 记录人 |
-|---|---|---|---|---|
-| 2026-12-09 | 本机（无 Docker） | 配置静态校验 | 通过（§5.1） | 柯博 |
-| _待测试服务器_ | `--profile observability` | 重建 grafana 后看板自动出现 | — | — |
-| _待测试服务器_ | `--profile observability` | 收到告警与 resolved 两条通知 | — | — |
-| _待测试服务器_ | hey 60s × 50 并发 | 七指标非零曲线 + 截图 + load-test.log | — | — |
+| 日期 | 环境 | 判据 | 实测结果 | 证据文件 | 记录人 |
+|---|---|---|---|---|---|
+| 2026-12-09 | 本机（无 Docker） | 配置静态校验 | 通过（§5.1） | — | 柯博 |
+| 2026-12-13 | 本机 Docker，`--profile observability` | 删除 `grafana-data` 卷并 `--force-recreate` 重建 co-grafana 后，零手工操作看板自动出现 | 通过。`/api/search?type=dash-db` 返回 1 条，标题「CampusOverflow · 核心指标总览」，uid `co-overview`，folder `CampusOverflow`（folderUid `eg751pvawga9sa`），7 个面板齐全；数据源 uid `co-prometheus`（readOnly，来自 provisioning）；容器 ID 由 `10321b85…` 变为 `9c2ba994…`，可证为全新实例（§2） | `images/grafana-overview-full.png`、`images/grafana-panel-1-p95.png`～`images/grafana-panel-7-heap.png` | 柯博 |
+| 2026-12-13 | 本机 Docker，`--profile observability` | 制造 5xx 使规则 firing，并收到告警与 resolved 两条通知 | 通过。17:31:53 pending（错误率 0.1691）→ 17:36:53 firing（0.9995，`activeAt` 17:31:50）→ 17:43:23 自动恢复 inactive；`notifications_total{integration="email"}` 2→3→4，`notifications_failed_total` 全程 0；firing 期间 `/api/v2/alerts` 可见 ServerErrorRateHigh，恢复后返回空数组（§3.1） | `images/grafana-panel-2-error-rate.png`、`images/grafana-overview-full.png` | 柯博 |
+| 2026-12-13 | 本机 Docker，hey 容器化，60s × 50 并发 | 七指标有真实曲线 + 看板截图 + 压测日志 | 通过。列表页 475916 请求 / 7931.25 QPS / P95 12.6ms / 错误 0；详情页 249615 请求 / 4159.48 QPS / P95 23.5ms / 错误 0；窗口 17:24:00–17:27:30 内 P95 last 0.0188s、5xx 0、积压 0、死信 0、对账不一致 0、连接池 max 1.0、堆内存 max 5.48%，7 个面板均无 No data（§4） | `images/grafana-overview-full.png`、`images/grafana-panel-1-p95.png`～`images/grafana-panel-7-heap.png`、`load-test-list.log`、`load-test-detail.log` | 柯博 |
 
 三条动态判据按 PDF 表 17 的点检口径，课内第 108–120 分钟由 SM 逐条勾选；
-回填完成前不得把本文件当作判据已满足的证明。
+勾选依据为「实测结果」列与对应证据文件，未经 SM 复核前不得把本文件当作判据已满足的最终证明。
 
 ## 7. 局限与待确认
 
-- 动态判据全部依赖部署环境，本机只完成了配置层面的校验。首次在服务器执行 §5.2 时若 `rules` 接口
-  返回空数组，先查 `docker compose logs prometheus` 的 `rule_files` 解析报错，而不是去改 alerts.yml 的内容。
-- `alertmanager.yml` 的接收地址是占位值，必须在演练前替换成当次可用的 webhook 或邮箱；这是判据能否成立的
-  唯一人工环节。
+- 三条动态判据已在本机 Docker 上实测完成，结论见 §2–§4 与 §6。若换到另一台机器重跑，`rules` 接口
+  返回空数组时先查 `docker compose logs prometheus` 的 `rule_files` 解析报错，而不是去改 alerts.yml 的内容。
+- `alertmanager.yml` 的收件人与 SMTP 仍是占位值，真实接收端放在不入库的 `deploy/alertmanager.local.yml`。
+  换机器或换邮箱时必须重建 co-alertmanager，否则告警会 firing 但通知发不出去，判据退化。
+- 压测以容器方式执行 hey，宿主机未安装该工具；压测窗口内 5xx 为 0，改用压测制造 5xx 不可行，
+  告警演练必须走 §3.1 的 `page` 溢出路径。
 - 七指标的 `uri` 标签依赖 Spring Boot 的路径规范化。若后续有人把 `management.metrics.web.server.request.autotime`
   或自定义 `WebMvcTagsProvider` 打开，`uri=~"/api/v1/.*"` 的匹配范围会随之变化，需同步复核 P95 面板与规则。
 - 三个 `co_` 前缀的自定义指标名已写入 `prometheus.yml` 注释与 FF-8 适应度函数说明，属于不可改名项；
   新增指标沿用 `co_` 前缀，不与 Micrometer 的 `http_` / `jvm_` / `hikaricp_` 命名空间混用。
-- 表 2 的「7 个核心指标 + 3 条告警全部有数据」在动态回填完成前只能记为「配置就绪、数据待验」。
+- 5xx 错误率在正常流量下分子为空集，直接用 PromQL 查询会得到空结果，核验时须带 `or on() vector(0)` 兜底
+  （§4 表中即为兜底后的写法）。看板面板 2 与告警规则用的是 `clamp_min(分母, 0.001)` 写法，两者口径等价，
+  但面板在无 5xx 时靠分母兜底才不至于空白；如需再改其中一处，另一处同步复核。
+- 表 2 的「7 个核心指标 + 3 条告警全部有数据」已具备实测结果与截图，可记为「配置就绪、数据已验证」，
+  待 SM 按表 17 点检后转为最终结论。
