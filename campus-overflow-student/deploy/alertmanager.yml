@@ -1,20 +1,28 @@
 # Lab 8 · Alertmanager 路由配置（配合 deploy/alerts.yml 使用）
 #
 # 说明：Prometheus 负责判定，Alertmanager 负责去重、分组与投递。
-# 本文件只给出可运行的最小路由，投递地址需在演练时替换为真实 webhook 或邮箱。
-# Alertmanager 不支持 ${ENV} 变量替换，因此下面的 url 必须手工改成本次演练可用的地址：
-#   - 邮件：改用 email_configs（需 smtp_smarthost / smtp_from / smtp_auth_*）
+# 本文件是**入库的占位配置**，只保证可启动、可解析，不含任何真实凭据。
+# Alertmanager 不支持 ${ENV} 变量替换，真实投递信息请写到 deploy/alertmanager.local.yml
+# （该文件已在 .gitignore 中，不会入库），docker-compose 会优先读取它，缺失时回落到本文件。
+#
+# 需要真实投递时，把 alertmanager.yml 复制为 alertmanager.local.yml，并填好：
+#   - 邮件：smtp_smarthost / smtp_from / smtp_auth_username / smtp_auth_password
 #   - Webhook：钉钉、飞书、企业微信的群机器人地址，或演练时临时起的接收端
 
 route:
-  receiver: default-webhook
+  receiver: email
   group_by: ["alertname", "severity"]
   group_wait: 10s          # 首次告警聚合等待，制造 5xx 后 2 分钟内可以收到
   group_interval: 1m
-  repeat_interval: 1h
+  repeat_interval: 1h      # 同一告警 1 小时内不重复轰炸
 
 receivers:
-  - name: default-webhook
-    webhook_configs:
-      - url: "http://alert-sink:8080/alerts"   # 演练时替换为真实地址
-        send_resolved: true                     # 恢复后必须投递 resolved，验收要看这两条通知
+  - name: email
+    email_configs:
+      - to: "REPLACE_WITH_RECIPIENT@example.com"      # 收件人占位
+        from: "REPLACE_WITH_SENDER@example.com"       # 发件人占位
+        smarthost: "smtp.example.com:465"             # SMTP 服务器占位
+        auth_username: "REPLACE_WITH_SMTP_USER"       # 认证账号占位
+        auth_password: "REPLACE_WITH_SMTP_AUTH_CODE"  # 授权码占位，严禁写入真实值
+        require_tls: true
+        send_resolved: true                           # 恢复后必须投递 resolved，验收要看这两条通知
