@@ -130,7 +130,12 @@ server:
   servlet:
     session:
       cookie:
-        secure: true
+        # 默认 true：生产走 HTTPS，会话 Cookie 必须带 Secure。
+        # 但这里必须允许覆盖：demo 与「局域网 IP + 明文 HTTP」演示时若强制 Secure，
+        # 浏览器会拒收该 Cookie，登录后的第一个请求就掉回未登录（表现为「扫码/转发
+        # 链接给别人打不开登录」）。此前写死 true 让 compose 传入的
+        # COOKIE_SECURE=false 变成死配置，此处改为可覆盖，默认值仍保持安全侧。
+        secure: ${COOKIE_SECURE:true}
 springdoc:
   swagger-ui:
     enabled: false                 # 生产环境关闭在线文档

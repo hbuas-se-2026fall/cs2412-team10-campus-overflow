@@ -53,7 +53,10 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-campus_dev_pwd}
       REDIS_HOST: redis
       CO_FIELD_KEY: ${CO_FIELD_KEY:-GB7LwwDgcWpslCMsYtIkTbDrzER+IbjJwhtSu7LPz1I=}
-      COOKIE_SECURE: "false"                                   # 通过 HTTPS 发布时改为 true
+      # 本地/局域网演示走明文 HTTP，必须为 false，否则浏览器拒收带 Secure 的会话 Cookie，
+      # 登录后的第一个请求就掉回未登录（localhost 例外，浏览器把 localhost 当安全源）。
+      # 用 HTTPS 域名发布时设 COOKIE_SECURE=true，或直接改用 docker-compose.prod.yml（默认 true）。
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
       TZ: UTC
     depends_on:
       mysql: { condition: service_healthy }

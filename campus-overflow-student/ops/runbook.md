@@ -160,3 +160,4 @@ docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
 - 演示账号：`admin01` / `Campus2026`（`demo` profile 写入；正式环境去掉 `SPRING_PROFILES` 里的 `demo`）
 - 宿主机 3306 已占用时，`.env` 设 `DB_PORT=3307`
 - 需要监控栈：追加 `--profile observability`（Prometheus 9090 / Alertmanager 9093 / Grafana 3000）
+- **局域网/其他机器访问（`http://<IP>`）必须保持 `COOKIE_SECURE=false`**：明文 HTTP 下浏览器会丢弃带 `Secure` 的会话 Cookie，表现为登录成功但刷新即掉线。上了 HTTPS 域名再设 `COOKIE_SECURE=true`

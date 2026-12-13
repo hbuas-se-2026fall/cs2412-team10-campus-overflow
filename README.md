@@ -98,8 +98,10 @@ docker compose up -d            # 首次启动自动构建并拉起 mysql / redi
 ```
 
 - 入口文件是 [`campus-overflow-student/docker-compose.yml`](campus-overflow-student/docker-compose.yml)，正文只有 `name: campus-overflow` 与一条 `include: deploy/docker-compose.yml`；服务定义仍以 `deploy/` 为唯一事实来源，不复制
+- **需要 Docker Compose ≥ 2.20**（入口用了 `include:`）。低于该版本会直接解析失败，`docker compose version` 可自查
 - 项目名写成 `campus-overflow` 是必需的：`include` 会忽略被包含文件的顶层 `name`，不写就会按目录名生成 `campus-overflow-student`，与 `-f deploy/docker-compose.yml` 的入口各自持有一套数据卷、容器名还会冲突
 - 前端 `http://localhost`，后端 `http://localhost:8080/actuator/health`，演示账号 `admin01` / `Campus2026`
+- **从别的电脑访问（`http://<你的局域网 IP>`）**：保持 `COOKIE_SECURE=false`（compose 默认值）。会话 Cookie 在明文 HTTP 上不能带 `Secure`，否则浏览器拒收，登录后的下一个请求就掉回未登录——localhost 不受影响，所以这个坑只在换用 IP/域名时出现。改用 HTTPS 域名发布时设 `COOKIE_SECURE=true`，或直接用 `deploy/docker-compose.prod.yml`（后端 prod profile 默认 true）
 - 首次构建 10–15 分钟（依赖下载层最慢），命中缓存约 2–3 分钟；改代码后重建用 `docker compose up -d --build`
 - 未提供 `.env` 时按 `deploy/docker-compose.yml` 的默认值启动，足以演示；要覆盖 `DB_PORT`（宿主机 3306 被占用时设 3307）等，先 `cp .env.example .env` 再改
 - **`CO_FIELD_KEY` 一旦用于写入数据就不要改**：它加密学号等字段，换钥后历史密文无法解密，后端会在启动时的演示数据初始化阶段报「字段解密失败（密钥是否被更换？）」。数据卷已有数据时，要么沿用原密钥，要么 `docker compose down -v` 清库重来
