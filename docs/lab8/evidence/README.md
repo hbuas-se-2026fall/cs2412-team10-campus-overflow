@@ -36,9 +36,9 @@ AIGC:
 | 3 部署成功记录 | `deploy-<sha>.txt` | **未产出** | `deploy.sh` 仅在阶段 8 实际执行时生成，阶段 8 当前短路 |
 | 4 镜像体积对比 | `campus-overflow-student/docs/lab8/evidence/image-size.md` | **已回填实测**：backend 117 MB（content）/ 271 MB（disk）、web 21.2 MB / 74.5 MB，tag `e6e5052852` | 117 MB 超 110 MB 目标 7 MB；jlink JRE 层体积未采集 |
 | 5 线上地址 + https 头 | `online-url.md` + `https-headers.txt` | **待填**（当前为模板） | 无测试服务器，无对外地址 |
-| 6 运维手册引用 | `runbook-ref.md` → `../../ops/runbook.md` | **待填**：手册文件在仓库中不存在（`docs/ops/runbook.md` 路径为空） | 需补写手册或由 P1-8 交付方补齐 |
+| 6 运维手册引用 | `runbook-ref.md` → `../../ops/runbook.md` | **已具备**：`docs/ops/runbook.md` v1.0 已落盘，发布/回滚/Secrets/故障排查/监控五章齐备 | 待 SM 按四块内容逐条点检（手册与 `deploy/scripts/` 命令已对齐） |
 
-结论：六项证据中仅第 4 项达到判定标准；第 1 项缺截图且 8/9 未执行；第 2/3/5/6 项尚未产出。
+结论：六项证据中第 4、6 项达到判定标准；第 1 项缺截图且 8/9 未执行；第 2/3/5 项尚未产出。
 共性根因是**缺少测试服务器**（仓库 Actions secrets 与 variables 均为空，`vars.APP_URL` 为空），
 不是流水线代码缺陷——阶段 1–7 已在 main 上连续 3 次全绿，阶段 6 的容器冒烟 4 条断言全部通过。
 
