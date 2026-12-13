@@ -1,0 +1,7 @@
+# 2026-12-10 本机冷启动（全新库 campus_overflow_smoke，profiles dev,demo）
+09:12:08.920 [34mINFO [0;39m [main] [] [36morg.flywaydb.core.FlywayExecutor[0;39m - Database: jdbc:mysql://127.0.0.1:3306/campus_overflow_smoke?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_0900_ai_ci&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&rewriteBatchedStatements=true (MySQL 8.4)
+09:12:09.577 [34mINFO [0;39m [main] [] [36mo.f.core.internal.command.DbMigrate[0;39m - Successfully applied 6 migrations to schema `campus_overflow_smoke`, now at version v202612011200 (execution time 00:00.398s)
+09:12:15.139 [34mINFO [0;39m [main] [] [36mo.s.b.w.e.tomcat.TomcatWebServer[0;39m - Tomcat started on port 8080 (http) with context path '/'
+09:12:15.165 [34mINFO [0;39m [main] [] [36mc.c.CampusOverflowApplication[0;39m - Started CampusOverflowApplication in 10.992 seconds (process running for 11.642)
+09:12:16.500 [34mINFO [0;39m [main] [] [36mc.c.bootstrap.demo.DemoDataSeeder[0;39m - 演示数据初始化完成：管理员 admin01 / 教师 T2001 / 助教 TA3001 / 学生 2023001-2023003，密码 Campus2026
+# actuator/health/readiness = UP
