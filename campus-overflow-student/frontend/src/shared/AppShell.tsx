@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { api } from '@/api';
 import { useAuth } from '@/auth';
+import { queryKeys } from '@/queryKeys';
 
 const { Header, Sider, Content } = Layout;
 
@@ -18,7 +19,7 @@ export function AppShell() {
   const navigate = useNavigate();
 
   const unreadQuery = useQuery({
-    queryKey: ['notifications', 'unread'],
+    queryKey: queryKeys.notifications.unread(),
     queryFn: () => api.unreadCount(),
     enabled: me !== null,
   });
