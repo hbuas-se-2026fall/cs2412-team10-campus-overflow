@@ -44,17 +44,14 @@
 
         <!-- ===== Lab 7 · T-068：JaCoCo 双层门禁 =====
              口径：unit + IT 合并为唯一覆盖率数字（不发布第二个数字）；
-             阈值随补测进度递增（ratchet），12-12 收口目标见 jacoco.line.target；
+             核心类统一用 jacoco.aggregate.minimum=0.90；原先为未达标类登记的三条
+             ratchet 下限（ReputationAccount 0.87 / Course 0.84 / Bounty 0.69）
+             已随补测收口全部移除，不再允许按类下调标准；
              排除清单严格限定在方案 2.3 允许范围内，改动须经 PO 与 SM 双方同意。 -->
         <jacoco.line.minimum>0.70</jacoco.line.minimum>
         <jacoco.check.skip>false</jacoco.check.skip>
         <jacoco.line.target>0.70</jacoco.line.target>
         <jacoco.aggregate.minimum>0.90</jacoco.aggregate.minimum>
-        <!-- ratchet 组：尚未达 0.90 的核心类，按 main 实测值锁定，只允许升；
-             Dev 补测到位后由 SM 上调至 ${jacoco.aggregate.minimum}。 -->
-        <jacoco.ratchet.reputationAccount>0.87</jacoco.ratchet.reputationAccount>
-        <jacoco.ratchet.course>0.84</jacoco.ratchet.course>
-        <jacoco.ratchet.bounty>0.69</jacoco.ratchet.bounty>
         <!-- 全项目唯一 exec：所有模块的单测与集成测试均追加写入该文件 -->
         <jacoco.merged.datafile>${maven.multiModuleProjectDirectory}/target/jacoco-all.exec</jacoco.merged.datafile>
         <!-- 排除清单（方案 2.3 允许范围，合计 61 行 / 3.5%）：
