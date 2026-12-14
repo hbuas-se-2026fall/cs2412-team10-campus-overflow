@@ -30,4 +30,8 @@ export const queryKeys = {
     reputations: () => [...queryKeys.users.all(), 'reputation'] as const,
     reputation: (userId: number) => [...queryKeys.users.reputations(), userId] as const,
   },
+  notifications: {
+    all: () => ['notifications'] as const,
+    unread: () => [...queryKeys.notifications.all(), 'unread'] as const,
+  },
 };

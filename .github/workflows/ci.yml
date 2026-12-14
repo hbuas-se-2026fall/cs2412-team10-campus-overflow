@@ -178,7 +178,7 @@ jobs:
           if-no-files-found: ignore
 
       # 前端质量门：main 上原本是独立的 frontend job，这里并入第 3 阶段，
-      # 阶段数保持九段不变，同时不丢「lint / format / typecheck / build」四道检查。
+      # 阶段数保持九段不变，同时不丢「lint / format / typecheck / test / build」五道检查。
       - name: 配置 pnpm 9
         uses: pnpm/action-setup@v4
         with:
@@ -201,6 +201,20 @@ jobs:
           pnpm lint
           pnpm format:check
           pnpm typecheck
+
+      # 单测与覆盖率：阈值写在 vite.config.ts 的 test.coverage.thresholds，
+      # 只统计 src/lib、src/shared/store.ts、src/api/http.ts、src/queryKeys.ts。
+      - name: 前端单元测试与覆盖率门禁
+        working-directory: campus-overflow-student/frontend
+        run: pnpm coverage
+
+      - name: 归档前端覆盖率报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage3-frontend-coverage
+          path: campus-overflow-student/frontend/coverage/
+          if-no-files-found: ignore
 
       - name: 前端构建验证
         working-directory: campus-overflow-student/frontend

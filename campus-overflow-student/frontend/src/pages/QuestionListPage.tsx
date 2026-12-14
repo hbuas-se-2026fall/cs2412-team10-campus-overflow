@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import type { QuestionSummaryPage } from '../api/generated/models/QuestionSummaryPage';
-import type { QuestionSummary } from '../api/generated/models/QuestionSummary';
-import { QuestionsService } from '../api/generated/services/QuestionsService';
+import { api } from '../api';
+import { queryKeys } from '../queryKeys';
+import type { QuestionSummary } from '../types';
 
 export default function QuestionListPage() {
-  const { data, isLoading, error } = useQuery<QuestionSummaryPage>({
-    queryKey: ['questions'],
-    queryFn: () => QuestionsService.getV1Questions(1),
+  // 键落在 queryKeys.questions.lists() 族下：AskPage 发布后失效 lists 才能命中本页
+  const { data, isLoading, error } = useQuery({
+    queryKey: queryKeys.questions.list({ keyword: '', sort: 'newest', unanswered: false, page: 1 }),
+    queryFn: () => api.questions(1),
   });
 
   if (isLoading) {
