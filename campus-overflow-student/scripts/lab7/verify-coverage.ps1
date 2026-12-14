@@ -6,7 +6,9 @@
 # The gate (BUNDLE line >= 0.70 plus 10 core aggregate classes) is evaluated in the
 # co-coverage module during the verify phase of the second invocation.
 #
-# Prerequisites: MySQL 127.0.0.1:3307 and Redis 127.0.0.1:6379 must be reachable.
+# Prerequisites: Docker reachable (`docker info` prints a Server Version).
+# The integration phase pulls its own mysql:8.4 and redis:7-alpine through Testcontainers, so no local
+# MySQL / Redis instance or fixed port (3307 / 6379) is required any more.
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lab7/verify-coverage.ps1
 
 $ErrorActionPreference = 'Stop'

@@ -57,7 +57,7 @@ docs/lab7/evidence/
 # 1) 规范检查
 mvn -B -ntp -f backend/pom.xml checkstyle:check
 
-# 2) 覆盖率：两阶段（需要 MySQL 3307 / Redis 6379）
+# 2) 覆盖率：两阶段（集成阶段由 Testcontainers 拉起 mysql:8.4 与 redis:7-alpine，只需 Docker 可用）
 mvn -B -ntp -f backend/pom.xml clean verify -DskipITs -Djacoco.check.skip=true -Djacoco.merged.datafile="$PWD/target/jacoco-all.exec"
 mvn -B -ntp -f backend/pom.xml verify -Dsurefire.skip=true -Djacoco.merged.datafile="$PWD/target/jacoco-all.exec"
 

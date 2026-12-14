@@ -24,7 +24,7 @@
 #   阶段 2/9 单元测试    业务逻辑错
 #   阶段 3/9 静态质量    分层越界（ArchUnit FF-1 ~ FF-6）、规范违规、前端 lint/format/typecheck/build
 #   阶段 4/9 覆盖率门禁  ← 覆盖率唯一判定点（单元 + 集成合并口径）
-#   阶段 5/9 集成测试    真实 MySQL / Redis 链路断（只采不判）
+#   阶段 5/9 集成测试    Testcontainers 拉真实 MySQL 8.4，链路断（只采不判）
 #   阶段 6/9 镜像构建    backend/web 两个镜像；只构建不推送，构建后起完整栈做容器冒烟
 #                         （PR 上也验证「镜像能起来、能过就绪探针、接口能取到数据」）
 #   阶段 7/9 镜像推送    GHCR，tag = sha + latest
@@ -205,10 +205,17 @@ jobs:
       - name: 前端构建验证
         working-directory: campus-overflow-student/frontend
         run: pnpm build
+
   # ===========================================================================
-  # 阶段 5/9 集成测试（真实 MySQL 8 + Redis 7 service 容器，只采不判）
+  # 阶段 5/9 集成测试（Testcontainers 自带 MySQL 8.4 与 Redis 7，只采不判）
   # 执行顺序 5 → 4 的原因：覆盖率要合并「单元 + 集成」两次 exec，集成必须先跑完。
   # 但可读性上仍按业务顺序编号，job 名固定写「阶段 N/9」。
+  #
+  # 本阶段不再声明 services：集成测试自己用 Testcontainers 拉起 mysql:8.4 与 redis:7-alpine
+  # （CampusOverflowFlowIT / QaRepositorySearchIT），端口、库名、口令、就绪探测
+  # 全部由测试代码持有，不再需要在 YAML 里与服务端逐项对齐——
+  # 「CI 上钉了 3307、本机连着别的库」这类环境差异连同它带来的一堆等待脚本一起消失。
+  # 代价：runner 必须有可用的 Docker（GitHub 托管 runner 自带；自建 runner 需自行安装）。
   # ===========================================================================
   stage5-integration:
     name: 阶段 5/9 集成测试
@@ -217,31 +224,6 @@ jobs:
     defaults:
       run:
         working-directory: campus-overflow-student
-
-    services:
-      mysql:
-        image: mysql:8.4   # 与测试机 docker-compose.prod.yml 同版本，避免「CI 绿、生产炸」
-        env:
-          # CampusOverflowFlowIT 在 @DynamicPropertySource 里把数据源固定为
-          # jdbc:mysql://127.0.0.1:3307/campus_overflow_it、用户 root、空密码
-          # （见该类注释中的 -Dco.it.jdbc-url 默认值），服务端口、库名、口令
-          # 必须与之逐项对齐，否则会以 08S01「Communications link failure」报错。
-          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-          MYSQL_DATABASE: campus_overflow_it
-        ports: ["3307:3306"]
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=12
-      redis:
-        image: redis:7-alpine
-        ports: ["6379:6379"]
-        options: >-
-          --health-cmd="redis-cli ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
 
     steps:
       - uses: actions/checkout@v4
@@ -254,54 +236,19 @@ jobs:
           cache: maven
           cache-dependency-path: campus-overflow-student/backend/pom.xml
 
-      # 只等端口通不够：宿主机端口在 MySQL 初始化完成前就被 docker-proxy 占住，
-      # 此时连上去会拿到 08S01「服务器未收到数据包」，集成测试随即全红。
-      # 故 MySQL 用容器内 mysqladmin ping 判定"真的能接受连接"，Redis 才用端口探测。
-      - name: 等待 MySQL / Redis 真正就绪
+      # 双保险：pom 已把 Testcontainers 升到 1.21.4（其内置 docker-java 不再固定用 API 1.32），
+      # 这里再显式声明一次握手版本，避免将来 BOM 回退或其它模块单独引入 1.20.x 时静默复现。
+      # 依据：docker-java 读 ~/.docker-java.properties 的 api.version（注意不是 ~/.docker/io.properties，
+      # 环境变量 DOCKER_API_VERSION 也不生效，均已实测）。新版 runner 的 Server API 已是 1.54。
+      - name: 配置 docker-java API 版本（新版 Engine 最低 1.40）
         run: |
-          wait_port() {
-            local host=$1 port=$2 name=$3
-            for i in $(seq 1 30); do
-              if (echo > "/dev/tcp/${host}/${port}") >/dev/null 2>&1; then
-                echo "${name} ${host}:${port} 端口可连（等待 ${i} 次）"
-                return 0
-              fi
-              sleep 2
-            done
-            echo "::error::${name} ${host}:${port} 在 60s 内不可连通"
-            return 1
-          }
-          wait_mysql() {
-            local cid
-            cid=$(docker ps -q --filter ancestor=mysql:8.4 | head -n 1)
-            if [ -z "$cid" ]; then
-              echo "::error::未找到 mysql:8.4 服务容器"
-              docker ps -a
-              return 1
-            fi
-            for i in $(seq 1 40); do
-              if docker exec "$cid" mysqladmin ping -uroot --silent >/dev/null 2>&1; then
-                echo "MySQL 可接受连接（第 ${i} 次探测，约 $((i * 3))s）"
-                return 0
-              fi
-              sleep 3
-            done
-            echo "::error::MySQL 在 120s 内未就绪，打印容器日志："
-            docker logs "$cid" 2>&1 | tail -n 30
-            return 1
-          }
-          wait_port 127.0.0.1 3307 MySQL
-          wait_port 127.0.0.1 6379 Redis
-          wait_mysql
-          docker ps
+          printf 'api.version=1.44\n' > ~/.docker-java.properties
+          cat ~/.docker-java.properties
+          docker version --format 'Server={{.Server.APIVersion}} Client={{.Client.APIVersion}}'
 
       - name: mvn -B verify（含 Failsafe 集成测试）
         env:
           SPRING_PROFILES_ACTIVE: test
-          # FlowIT 用 @DynamicPropertySource 覆盖 spring.datasource.*，优先级高于环境变量，
-          # 这里再设 SPRING_DATASOURCE_* 只会造成"配了却不生效"的假象，故不设。
-          SPRING_DATA_REDIS_HOST: 127.0.0.1
-          SPRING_DATA_REDIS_PORT: "6379"
         # 覆盖率门禁就在这一步里：co-coverage 模块把 jacoco:report + jacoco:check
         # （haltOnFailure=true）绑在 verify 上，整体行覆盖 ≥70% 与 10 个核心类
         # 各自的 ≥90% 任一不达标都会让本步骤失败（不再有按类 ratchet 下限）。

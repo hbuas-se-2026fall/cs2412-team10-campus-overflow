@@ -39,6 +39,12 @@
         <!-- Lab 4 · T-033：日志 JSON 化，编码器与 Spring Boot 3.4 自带的 logback 1.5.x 兼容 -->
         <logstash-encoder.version>8.0</logstash-encoder.version>
         <jacoco.version>0.8.12</jacoco.version>
+        <!-- Testcontainers：Spring Boot 3.4.5 BOM 带的是 1.20.6，其内置 docker-java 固定按
+             API 1.32 握手，被 Docker Engine 29+（GitHub Actions ubuntu-24.04 runner 已升级到
+             Server API 1.54、最低支持 1.44）以 400 拒绝：
+             "client version 1.32 is too old. Minimum supported API version is 1.40/1.44"。
+             1.21.4 起修正了握手版本，故在此覆盖 BOM（见下方 dependencyManagement 的 import）。 -->
+        <testcontainers.version>1.21.4</testcontainers.version>
         <!-- 领域层行覆盖率门禁（适应度函数 FF-4）。学生版初始为 0，Sprint 4 前应提升到 0.80 -->
         <domain.coverage.minimum>0.70</domain.coverage.minimum>
 
@@ -73,6 +79,16 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 覆盖父 POM（Spring Boot 3.4.5）带来的 Testcontainers 1.20.6。放在本项目
+                 dependencyManagement 最前面：Maven 取第一个匹配的版本声明，本项目优先于继承。
+                 原因见 properties 中 testcontainers.version 的注释（新版 Docker Engine 拒绝 1.32）。 -->
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers-bom</artifactId>
+                <version>${testcontainers.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.campusoverflow</groupId>
                 <artifactId>co-identity-api</artifactId>
