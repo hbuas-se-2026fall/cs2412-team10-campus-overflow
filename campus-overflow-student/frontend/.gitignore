@@ -29,3 +29,9 @@ Thumbs.db
 npm-debug.log*
 pnpm-debug.log*
 yarn-error.log*
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/

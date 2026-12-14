@@ -374,6 +374,92 @@ jobs:
           if-no-files-found: ignore
 
   # ===========================================================================
+  # 阶段 5b 端到端冒烟（Playwright）—— Lab 7「至少 1 条端到端测试」
+  #
+  # 为什么必须独立成阶段，而不是并进阶段 3 或阶段 6：
+  #   阶段 3 只有前端静态检查与单测，全程 mock，绕过了 CSRF 双提交 Cookie、
+  #   Spring Session 会话、nginx 反代、后端 @Valid 四道真实关卡；
+  #   阶段 6 的容器冒烟用 curl 打接口，证明「服务活着」，但不证明「浏览器里点得通」。
+  #   本阶段是唯一从真实浏览器出发、穿过四道关卡的检查。
+  #
+  # 为什么在这里 compose up --build，而不复用阶段 6 的 buildx 产物：
+  #   compose 的 backend/web 是 build 段、没有 image 字段，阶段 6 用 buildx 打的是
+  #   ghcr 标签，二者不是同一套命名，跨 job 传递镜像还要额外导出/导入。
+  #   本阶段与阶段 6 在不同 runner 上并行，重复构建换来的是「一条命令起整套栈」的
+  #   简洁与可复现，代价约 5 分钟，只在独立 job 内，不拖慢必过路径上的其他阶段。
+  #
+  # 失败语义：端到端红 = 代码或编排坏了（提交者负责），与阶段 1–5 同类。
+  # ===========================================================================
+  stage5b-e2e:
+    name: 阶段 5b 端到端冒烟（Playwright）
+    runs-on: ubuntu-latest
+    needs: [stage1-compile]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 起完整栈（compose 构建 backend/web，含 mysql + redis）
+        working-directory: campus-overflow-student
+        run: |
+          docker compose -f deploy/docker-compose.yml up -d --build
+          # 就绪判定与阶段 6/9 同口径：backend 就绪探针 UP 且 web 首页可访问。
+          # 最多等 3 分钟（MySQL 首次初始化 + Flyway 6 个迁移 + demo 种子）。
+          ready=0
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/actuator/health/readiness > /dev/null 2>&1 \
+               && curl -fsS -o /dev/null http://localhost/ 2>/dev/null; then
+              echo "栈已就绪（第 $i 次探测）"
+              ready=1
+              break
+            fi
+            sleep 3
+          done
+          docker compose -f deploy/docker-compose.yml ps
+          [ "$ready" -eq 1 ] || { echo "::error::栈在 180s 内未就绪"; docker compose -f deploy/docker-compose.yml logs --tail 80 backend; exit 1; }
+
+      - name: 配置 pnpm 9
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: 配置 Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: campus-overflow-student/frontend/pnpm-lock.yaml
+
+      - name: 安装前端依赖
+        working-directory: campus-overflow-student/frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: 安装 Chromium（含系统依赖）
+        working-directory: campus-overflow-student/frontend
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: 端到端冒烟（真实浏览器 → nginx → backend → MySQL）
+        working-directory: campus-overflow-student/frontend
+        env:
+          E2E_BASE_URL: http://localhost
+        run: pnpm e2e
+
+      - name: 归档 Playwright 报告与失败现场
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5b-playwright-report
+          path: |
+            campus-overflow-student/frontend/playwright-report
+            campus-overflow-student/frontend/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: 收栈（无论成败都释放容器与数据卷）
+        if: always()
+        working-directory: campus-overflow-student
+        run: docker compose -f deploy/docker-compose.yml down -v
+
+  # ===========================================================================
   # 阶段 6/9 镜像构建（只构建，不推送）
   # 拆成「构建」与「推送」两段的价值在于：PR 也做构建验证，但绝不动 registry。
   # 构建失败时镜像根本不存在，此时讨论推送无意义；两段分开，日志读起来也更清楚。
@@ -946,7 +1032,17 @@ jobs:
   ci-gate:
     name: 九阶段门禁
     runs-on: ubuntu-latest
-    needs: [stage1-compile, stage2-unit, stage3-arch, stage4-coverage, stage5-integration, stage6-image, stage7-push, stage8-deploy, stage9-smoke]
+    needs:
+      - stage1-compile
+      - stage2-unit
+      - stage3-arch
+      - stage4-coverage
+      - stage5-integration
+      - stage5b-e2e
+      - stage6-image
+      - stage7-push
+      - stage8-deploy
+      - stage9-smoke
     if: always()
     steps:
       - name: 判定
@@ -960,6 +1056,7 @@ jobs:
           echo "| 3/9 架构约束 | ${{ needs.stage3-arch.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| 4/9 覆盖率门禁 | ${{ needs.stage4-coverage.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| 5/9 集成测试 | ${{ needs.stage5-integration.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 5b 端到端冒烟（Lab 7 要求，与九阶段同等判定） | ${{ needs.stage5b-e2e.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| 6/9 镜像构建 | ${{ needs.stage6-image.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| 7/9 镜像推送 | ${{ needs.stage7-push.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| 8/9 部署 | ${{ needs.stage8-deploy.result }} |" >> "$GITHUB_STEP_SUMMARY"
@@ -972,6 +1069,7 @@ jobs:
             "${{ needs.stage3-arch.result }}" \
             "${{ needs.stage4-coverage.result }}" \
             "${{ needs.stage5-integration.result }}" \
+            "${{ needs.stage5b-e2e.result }}" \
             "${{ needs.stage6-image.result }}"; do
             case "$r" in
               success|skipped) ;;
