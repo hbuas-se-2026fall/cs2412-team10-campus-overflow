@@ -236,16 +236,14 @@ jobs:
           cache: maven
           cache-dependency-path: campus-overflow-student/backend/pom.xml
 
-      # Testcontainers 1.20.6 内置的 docker-java 固定按 API 1.32 发请求，而新版
-      # Docker Engine 已把最低支持版本抬到 1.40，`/info` 直接回 400
-      # （"client version 1.32 is too old"），表现为 Could not find a valid Docker environment。
-      # docker-java 只认 ~/.docker/io.properties 的 api.version，环境变量 DOCKER_API_VERSION
-      # 不生效（已实测），故在此显式写入；1.44 是 Engine 29 的最低要求，向下兼容 1.40+。
+      # 双保险：pom 已把 Testcontainers 升到 1.21.4（其内置 docker-java 不再固定用 API 1.32），
+      # 这里再显式声明一次握手版本，避免将来 BOM 回退或其它模块单独引入 1.20.x 时静默复现。
+      # 依据：docker-java 读 ~/.docker-java.properties 的 api.version（注意不是 ~/.docker/io.properties，
+      # 环境变量 DOCKER_API_VERSION 也不生效，均已实测）。新版 runner 的 Server API 已是 1.54。
       - name: 配置 docker-java API 版本（新版 Engine 最低 1.40）
         run: |
-          mkdir -p ~/.docker
-          printf 'api.version=1.44\n' > ~/.docker/io.properties
-          cat ~/.docker/io.properties
+          printf 'api.version=1.44\n' > ~/.docker-java.properties
+          cat ~/.docker-java.properties
           docker version --format 'Server={{.Server.APIVersion}} Client={{.Client.APIVersion}}'
 
       - name: mvn -B verify（含 Failsafe 集成测试）

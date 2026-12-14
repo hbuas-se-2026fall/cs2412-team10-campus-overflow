@@ -158,11 +158,14 @@ mvn -f backend/pom.xml verify -Dit.test=CampusOverflowFlowIT
 > 且 CI 里那段「等端口 → 等 mysqladmin ping」的等待脚本必须与服务端配置逐项对齐。改为 Testcontainers 后，
 > 两个容器的地址与端口由实例在运行时给出，CI 阶段 5 的 `services:` 一并删除，
 > 测试的环境依赖从「两台自备服务 + 一份对齐说明」收敛为「一个 Docker」。
-> 注：新版 Docker Engine（最低支持 API 1.40 及以上，含 29.x）下，Testcontainers 1.20/1.21 内置的 docker-java
-> 固定按 API 1.32 发请求，`/info` 会被引擎以 400 拒绝，表现为 `Could not find a valid Docker environment`
-> （消息含 `client version 1.32 is too old`）。**解决办法**：在 `~/.docker/io.properties` 写入 `api.version=1.44`
-> —— docker-java 只认这个文件，环境变量 `DOCKER_API_VERSION` 不生效（已实测）。CI 阶段 5 已内置「配置 docker-java
-> API 版本」步骤自动完成，本机按同一方式处理即可。这是测试基础设施与引擎版本的兼容问题，不要为它改动测试代码。
+> 注：新版 Docker Engine（最低支持 API 1.40 及以上，含 29.x；GitHub ubuntu-24.04 runner 现为
+> Server API 1.54）下，Testcontainers 1.20.x 内置的 docker-java 固定按 API 1.32 握手，`/info`
+> 会被引擎以 400 拒绝，报 `client version 1.32 is too old`。本仓库已在 `backend/pom.xml` 里把
+> Testcontainers 覆盖到 **1.21.4**（该版本修正了握手版本），并在 CI 阶段 5 额外写入
+> `~/.docker-java.properties` 的 `api.version=1.44` 作为双保险。若在自己机器上仍遇到该报错，
+> 确认没有别的模块把 Testcontainers 拉回 1.20.x；需要手工兜底时写的是
+> `~/.docker-java.properties`（**不是** `~/.docker/io.properties`，环境变量 `DOCKER_API_VERSION` 也不生效）。
+> 这是测试基础设施与引擎版本的兼容问题，不要为它改动测试代码。
 
 ### 9.4 数字口径
 
