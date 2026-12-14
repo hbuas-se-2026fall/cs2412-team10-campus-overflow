@@ -83,7 +83,7 @@ mvn -B -ntp -f backend/pom.xml clean verify -DskipITs `
   -Djacoco.check.skip=true `
   -Djacoco.merged.datafile="$PWD/target/jacoco-all.exec"
 
-# 阶段二：集成测试采集 + 覆盖率门禁判定（需要 MySQL 3307 / Redis 6379）
+# 阶段二：集成测试采集 + 覆盖率门禁判定（集成测试由 Testcontainers 拉起 mysql:8.4 与 redis:7-alpine，无需预设 3307/6379）
 mvn -B -ntp -f backend/pom.xml verify -Dsurefire.skip=true `
   -Djacoco.merged.datafile="$PWD/target/jacoco-all.exec"
 

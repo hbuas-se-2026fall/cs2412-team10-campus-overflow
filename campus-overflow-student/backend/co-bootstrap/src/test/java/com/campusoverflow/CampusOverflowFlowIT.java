@@ -25,28 +25,46 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
  * 端到端集成测试（质量场景 R-2 的验收）：注册 → 登录 → 提问 → 回答 → 采纳 → 声誉结算 → 搜索命中 → 收到通知。
- * 使用真实的 MySQL 8 与 Redis，因此也验证了 Flyway 迁移、ngram 全文索引与发件箱中继。
+ * 使用真实的 MySQL 8.4 与 Redis 7，因此也验证了 Flyway 迁移、ngram 全文索引、发件箱中继与登录节流。
  *
  * <p><b>Sprint 3（T-063）已解除 Sprint 2 的临时禁用（原 D1 / T-038 / A-08）。</b>
- * 容器装配由 Testcontainers 改为连接本机原生 MySQL / Redis：本机无 Docker 时用例同样可执行，
- * 且被测代码与验收断言未做任何放宽。连接参数可用 {@code -D} 覆盖，默认值见常量：
- * <pre>
- * mvn verify -Dit.test=CampusOverflowFlowIT
- *     -Dco.it.jdbc-url=jdbc:mysql://127.0.0.1:3307/campus_overflow_it
- *     -Dco.it.db-user=root -Dco.it.db-password=
- *     -Dco.it.redis-host=127.0.0.1 -Dco.it.redis-port=6379
- * </pre>
- * 目标库需为专用空库：每次运行先 {@code flyway.clean()} 再 {@code migrate()}（见内部配置类），
- * 以免上一轮遗留的固定测试账号（2026001 等）导致唯一键冲突。
  *
- * <p><b>遗留待办：</b>构建口径由 {@code mvn clean install -DskipITs} 改回含集成测试的完整构建，
- * 并同步更新 {@code campus-overflow-student/README.md}。
+ * <p><b>运行环境自持（Lab 7 收口）：</b>MySQL 与 Redis 都由 Testcontainers 在本机 Docker 上拉起，
+ * 不再要求预先安装这两个服务、不再占用 3307 / 6379 固定端口、也不再需要 {@code -Dco.it.*} 参数。
+ * <pre>
+ * mvn verify -Dit.test=CampusOverflowFlowIT     # 首次运行会拉取 mysql:8.4 与 redis:7-alpine
+ * </pre>
+ * <b>Docker 是硬前置，缺失时本类直接报错而不是静默跳过。</b>这里刻意没有用
+ * {@code disabledWithoutDocker = true}：本类是覆盖率门禁与质量场景 R-2 的数据来源，
+ * 一旦「跳过」也能让构建变绿，报告里就会出现「3 个用例 0 失败」的假象
+ * （README 9.5 明确禁止这种「看起来跑起来」）。宁可让缺环境的人看到
+ * 「Could not find a valid Docker environment」，也不要让证据链静默断掉。
+ * 容器一次性使用、用完即弃，因此不再需要「专用库」约定：每轮都从容器内的空库起步，
+ * {@code flyway.clean()} + {@code migrate()} 在 {@link CleanDatabaseConfig} 中执行，
+ * 固定测试账号（2026001 等）可反复注册而不会撞唯一键。
+ *
+ * <p><b>为什么连接串仍钉死 collation 与时区：</b>与 {@code application.yml} 的生产口径保持一致。
+ * 只声明 {@code characterEncoding=UTF-8} 时，会话的 {@code collation_connection} 由服务端协商，
+ * 一旦与表列的 {@code utf8mb4_0900_ai_ci} 不一致，任何含中文字面量的比较都会抛
+ * 「Illegal mix of collations」；时区不钉死则会让发件箱与通知的时间断言随宿主机漂移。
+ *
+ * <p><b>为什么 Redis 也是必需品：</b>会话虽然走内存（{@code SessionAutoConfiguration} 被排除，
+ * MockMvc 复用 {@link MockHttpSession}），但登录节流（{@code RedisLoginThrottle}）、问题列表缓存
+ * （{@code RedisQuestionListCache}）、浏览量计数与排行榜（{@code RedisViewCounter} /
+ * {@code RedisLeaderboardStore}）四处都在真实读写 Redis。缺了它，第一个登录请求就会以
+ * 500（{@code RedisConnectionException}）收场——这一点已实测确认，不是可选项。
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Testcontainers
 @TestPropertySource(properties = {
         "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.session.SessionAutoConfiguration",
         "co.outbox.poll-interval-ms=200",
@@ -54,23 +72,47 @@ import org.springframework.test.web.servlet.MvcResult;
 })
 class CampusOverflowFlowIT {
 
-    /** 集成测试专用库（本机原生 MySQL，非 Docker 容器）。 */
-    private static final String JDBC_URL = System.getProperty("co.it.jdbc-url",
-            "jdbc:mysql://127.0.0.1:3307/campus_overflow_it"
-                    + "?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_0900_ai_ci"
-                    + "&connectionTimeZone=UTC"
-                    + "&forceConnectionTimeZoneToSession=true&rewriteBatchedStatements=true");
+    /**
+     * 一次性 MySQL 8.4（与 {@code deploy/docker-compose.yml} 及 CI 同版本，避免「测试绿、生产炸」）。
+     *
+     * <p>{@code ngram_token_size} 取镜像默认值 2，与迁移脚本里 ngram 解析器的建索引口径一致，
+     * 因此「跳表」这类两字关键词能被全文索引命中；若被改成其他值，搜索断言会失效。
+     */
+    @Container
+    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
+            .withDatabaseName("campus_overflow_it")
+            .withUsername("campus")
+            .withPassword("campus_dev_pwd")
+            .withUrlParam("useUnicode", "true")
+            .withUrlParam("characterEncoding", "UTF-8")
+            .withUrlParam("connectionCollation", "utf8mb4_0900_ai_ci")
+            .withUrlParam("connectionTimeZone", "UTC")
+            .withUrlParam("forceConnectionTimeZoneToSession", "true")
+            .withUrlParam("rewriteBatchedStatements", "true");
+
+    /**
+     * 一次性 Redis 7（与 {@code deploy/docker-compose.yml}、CI 同版本）。
+     *
+     * <p>关掉 RDB/AOF：测试数据没有保留价值，也避免容器退出时多一次落盘。
+     * 等「Ready to accept connections」再放行——端口先被 docker-proxy 占住的那一小段里，
+     * Lettuce 连上去会直接抛 {@code RedisConnectionException}，登录用例会莫名其妙变红。
+     */
+    @Container
+    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7-alpine")
+            .withExposedPorts(6379)
+            .withCommand("redis-server", "--save", "", "--appendonly", "no")
+            .waitingFor(Wait.forLogMessage(".*Ready to accept connections.*", 1));
 
     @DynamicPropertySource
     static void externalServices(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", () -> JDBC_URL);
-        registry.add("spring.datasource.username", () -> System.getProperty("co.it.db-user", "root"));
-        registry.add("spring.datasource.password", () -> System.getProperty("co.it.db-password", ""));
-        registry.add("spring.data.redis.host", () -> System.getProperty("co.it.redis-host", "127.0.0.1"));
-        registry.add("spring.data.redis.port", () -> System.getProperty("co.it.redis-port", "6379"));
+        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
+        registry.add("spring.datasource.username", MYSQL::getUsername);
+        registry.add("spring.datasource.password", MYSQL::getPassword);
+        registry.add("spring.data.redis.host", REDIS::getHost);
+        registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
     }
 
-    /** 每轮启动前清空专用库再迁移，保证固定账号可重复注册。 */
+    /** 每轮启动前清空容器内的库再迁移，保证固定账号可重复注册。 */
     @TestConfiguration
     static class CleanDatabaseConfig {
 

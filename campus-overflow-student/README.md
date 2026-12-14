@@ -118,7 +118,7 @@ mvn test                             # 期望：Failures: 0, Errors: 0, Skipped:
 # ③ 架构约束（FF-1 ~ FF-6，共 6 条 ArchUnit 规则）
 mvn test -pl co-bootstrap -Dtest=ArchitectureTest    # 期望：6 条规则全部通过
 
-# ④ 集成测试（已恢复；需本机 MySQL 8 + Redis，前置条件见 9.3）
+# ④ 集成测试（已恢复；需 Docker，Testcontainers 自动拉起 MySQL 8.4，见 9.3）
 mvn verify -Dit.test=CampusOverflowFlowIT             # 期望：3 个用例全绿
 ```
 
@@ -131,32 +131,36 @@ Sprint 2 期间，其中**声誉结算、搜索投影、通知投递**三项属�
 `docs/lab4/提交物与验收口径.md`「向教师的确认话术」）。该临时禁用已在 Sprint 3 的 **T-063** 解除：
 搜索投影、通知投递、声誉结算已实现，用例于 2026-11-25 实测通过（见 9.3、9.4）。
 
-标准构建仍保留 `-DskipITs`，原因不再是「用例必然失败」，而是**该用例需要一套运行中的 MySQL 8 与 Redis**，
-评审环境不一定具备；把它塞进默认 `mvn clean install` 会让构建结果依赖环境状态。集成测试改为按 9.3 的命令显式执行，
-失败同样是硬失败（未使用 `-Dmaven.test.failure.ignore`）。
+标准构建仍保留 `-DskipITs`，原因不再是「用例必然失败」，而是**该用例要拉一个真实 MySQL 容器**（见 9.3）：
+Docker 就绪、首次拉镜像都需要额外时间，塞进默认 `mvn clean install` 只会让基础构建变慢变脆。
+集成测试改为按 9.3 的命令显式执行，失败同样是硬失败（未使用 `-Dmaven.test.failure.ignore`）。
 
 ### 9.3 集成测试运行前置条件
 
-`CampusOverflowFlowIT` 不再使用 Testcontainers，改为连接**本机原生 MySQL 8 与 Redis**，因此本机无 Docker 也可执行。
-默认连接参数（可用 `-Dco.it.*` 覆盖）：
+`CampusOverflowFlowIT` 由 **Testcontainers** 在 Docker 上拉起一次性 `mysql:8.4` 与 `redis:7-alpine`，用完整例即销毁。因此：
 
-| 参数 | 默认值 | 说明 |
-| --- | --- | --- |
-| `co.it.jdbc-url` | `jdbc:mysql://127.0.0.1:3307/campus_overflow_it` | 专用库，勿指向开发库 |
-| `co.it.db-user` / `co.it.db-password` | `root` / 空 | 需具备该库建表权限 |
-| `co.it.redis-host` / `co.it.redis-port` | `127.0.0.1` / `6379` | 任意可用 Redis 实例 |
-
-用例启动时先 `flyway.clean()` 再 `migrate()`，保证固定测试账号（`2026001` 等）可重复注册，
-所以**目标库必须是专用库**。MySQL 侧还需 `ngram_token_size=2`（全文索引按 2 字切分），否则搜索断言会失效。
+- 唯一前置条件是**本机 Docker 可用**（`docker info` 能返回 Server Version 即可），无需预装 MySQL / Redis、无需占用 3307 / 6379、无需 `-Dco.it.*` 参数；
+- 首次运行会自动 `pull mysql:8.4`（约 600 MB）与 `redis:7-alpine`（约 40 MB），之后走本地镜像缓存；
+- MySQL 容器内空库起步，用例启动时先 `flyway.clean()` 再 `migrate()`，固定测试账号（`2026001` 等）可反复注册，不再需要「专用库」约定；
+- 镜像默认 `ngram_token_size=2`，与迁移脚本里 ngram 全文索引的切分口径一致，中文关键词（如「跳表」）能被命中；
+- **Redis 不是可选项**：会话虽然走内存（`SessionAutoConfiguration` 被排除），但登录节流、问题列表缓存、浏览量计数、排行榜四处都在真实读写 Redis，缺了它第一个登录请求就会 500；
+- 本机没有 Docker 时，用例**直接报错**（`Could not find a valid Docker environment`）而不是静默跳过：
+  该类是覆盖率门禁与质量场景 R-2 的数据来源，跳过也能变绿等于让证据链悄悄断掉（见 9.5 第 1 条）。
+  需要看真实结论请在有 Docker 的环境执行，或参考 CI 阶段 5 的日志与 `failsafe-reports`。
 
 ```bash
-# 本机 MySQL 实例（示例：独立数据目录 + 3307 端口，my.ini 中设置 ngram_token_size=2）
-mysqld --defaults-file=/path/to/my.ini
-mysql -h127.0.0.1 -P3307 -uroot -e "CREATE DATABASE IF NOT EXISTS campus_overflow_it CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"
-
-# Redis（示例：免安装 Windows 版）
-redis-server --port 6379 --bind 127.0.0.1 --save "" --appendonly no
+# 只要 Docker 已启动，一条命令即可（与 9.1 ④ 相同）
+cd campus-overflow-student
+mvn -f backend/pom.xml verify -Dit.test=CampusOverflowFlowIT
 ```
+
+> 变更说明（Lab 7 收口）：此前该类为「连接本机原生 MySQL + Redis、端口 3307 写死」，评审环境与 CI 需要各自准备服务，
+> 且 CI 里那段「等端口 → 等 mysqladmin ping」的等待脚本必须与服务端配置逐项对齐。改为 Testcontainers 后，
+> 两个容器的地址与端口由实例在运行时给出，CI 阶段 5 的 `services:` 一并删除，
+> 测试的环境依赖从「两台自备服务 + 一份对齐说明」收敛为「一个 Docker」。
+> 注：若 `docker version` 显示 Server API 为 1.44 以上且 Testcontainers 仍报「Could not find a valid Docker environment」，
+> 那是 Testcontainers 1.20/1.21 内置 docker-java 请求的 API 版本偏低、被新引擎以 400 拒绝（实测于 Docker Engine 29.10），
+> 与本类代码无关；本仓库 CI 与演示机所用 Docker 27/28 不受影响，换用 27/28 的引擎即可复跑。
 
 ### 9.4 数字口径
 
