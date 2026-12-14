@@ -14,6 +14,7 @@
 | Checkstyle 会拦人 | **已验证**：新建 `import java.util.*` 被 `AvoidStarImport` 拦下 | `logs/checkstyle-negative.log` |
 | 契约测试（P1-1/P1-9） | **已接入并通过**：`OpenApiContractTest` 双向比对 36 个端点，双向差集为空；漂移清零（补 14 个操作 + 12 个 schema） | `contract-test.md` + `logs/contract-test-green.log` |
 | 契约测试会拦人 | **已验证**：删掉 `/v1/tags/popular` 后 `BUILD FAILURE`，报错精确到端点 | `logs/contract-test-negative.log` |
+| 端到端测试（E2E） | **已接入并通过**：Playwright 2 条用例（未登录守卫 / 登录→提问→详情→回列表），本机 2 passed / 6.6s，落库 id=4 可查；CI 由「阶段 5b 端到端冒烟」承担并纳入门禁判定 | `e2e.md` 第 2–5 节 |
 | SonarQube 首扫 | **未完成（阻塞项）**：本机无 Docker / PostgreSQL，服务无法拉起；编排 `deploy/sonar/docker-compose.sonar.yml`、`sonar-project.properties`、ci.yml 阶段 7 均已就绪，只缺首扫两项证据 | `sonar-baseline.md` + 本文件 5.1 节三条补齐路径 |
 | CI 七阶段 | **已跑通并归档**：push 通道 run #79（id 46414695710）、#90（id 47005534408，日志归档后复跑）、#98（id 47009690662，Dockerfile 修复后）全绿；PR 通道 run #99（id 47010802870）后端 12 步 success / 1 步 skipped，step 10 输出 `All coverage checks have been met.` + `BUILD SUCCESS`；证据回补 PR #50 的 run #109（id 48192335919）后端 12 步 + 前端 9 步全 success | `ci-gate.md` 第 4 / 4.1 / 4.2 节 + `logs/ci-run99-pr-coverage.log` |
 | 合并 main | **已完成**：main 最新 40 个提交并入 `sprint/lab7-quality-gate`（merge commit `fdb2551`），`ci.yml` 三方合并后七阶段完整保留 | `ci-gate.md` 4.2 节 |
@@ -33,6 +34,7 @@ docs/lab7/evidence/
 ├─ sonar-baseline.md          ← T-067 Sonar 首扫：已交付项、启动步骤、阻塞说明
 ├─ ci-gate.md                 ← CI 七阶段改造说明 + 各次实跑取证与 run 链接
 ├─ contract-test.md           ← P1-1/P1-9 契约测试：双向比对原理、白名单、补齐清单、正负向复算
+├─ e2e.md                     ← 端到端测试：两条用例、复算命令、实测记录、CI 阶段 5b 接入说明
 ├─ reviews/                   ← PR 评审材料：登记表、命名规范、验收口径（PDF 由评审人提交）
 ├─ jacoco/                    ← JaCoCo 聚合 HTML（整体 + 201 个类逐类），可直接双击 index.html
 └─ logs/                      ← 原始日志（Maven 控制台原样归档，共 11 份）
