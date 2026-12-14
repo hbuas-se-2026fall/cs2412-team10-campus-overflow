@@ -19,9 +19,9 @@
 ## 2. 基线实测（单元 + 集成合并）
 
 - 数据文件：`target/jacoco-all.exec`（单元阶段 + 集成阶段追加写入）
-- 结果：**行覆盖 2203 / 2690 = 0.8190（分支 516 / 714 = 0.7227），BUNDLE 门禁 0.70 通过**，`All coverage checks have been met.` + `BUILD SUCCESS`
+- 结果：**行覆盖 2207 / 2692 = 0.8198（分支 518 / 714 = 0.7255），BUNDLE 门禁 0.70 通过**，`All coverage checks have been met.` + `BUILD SUCCESS`
 - 首版基线（2026-11-30）：行覆盖 1967 / 2662 = 0.7389；差额来自后续补测与新增用例
-- 快照说明：`evidence/jacoco/` 下的 HTML 报告仍是 2026-11-30 生成的那一版（其中 `Course` 仍显示 0.8462）。本次补测后的权威数字是本节的表格与 CI 阶段 4 的判定；要刷新快照，跑完 `verify` 后把 `backend/co-coverage/target/site/jacoco/` 整目录覆盖到 `evidence/jacoco/` 即可。
+- 快照说明：`evidence/jacoco/` 已于 2026-12-14 用 `mvn -B -f backend/pom.xml verify` 的产物整目录刷新（旧快照为 11-30 版本，`Course` 曾显示 0.8462；现为 1.0000）。实测时间 2026-12-14 22:16，脚本统计与 HTML 同源。
 
 | 核心类 | 行覆盖 | 实测比率 | 门禁阈值 | 判定 |
 | --- | --- | --- | --- | --- |
