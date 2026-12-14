@@ -7,12 +7,14 @@
 # 让验收演示不必记忆 -f 路径。需要监控栈（Prometheus / Alertmanager / Grafana）时用：
 #   docker compose -f deploy/docker-compose.yml --profile observability up -d
 #
-# 不要与仓库根的 docker-compose.yml 同时启动：那一份只提供 mysql + redis 依赖容器
-# （库 campusoverflow / 账号 co_user），供「后端在本机进程里跑」的场景使用，
-# 且两端的 mysql container_name 同为 co-mysql。
 # 项目名必须与 deploy/ 入口保持一致：include 会忽略被包含文件的顶层 name，
-# 不显式指定就会按目录名生成 campus-overflow-student，导致两套入口各自持有一套
-# 数据卷、且 co-mysql 等容器名互相冲突。
+# 不显式指定就会按目录名生成 campus-overflow-student，导致两条命令各自持有一套数据卷。
+# 写死同一个项目名 = 两条命令操作的是同一套容器，不会互相顶掉。
+#
+# 仓库根的 docker-compose.yml 是另一套编排（项目名 campus-overflow-deps，只含 mysql + redis，
+# 供「后端在本机进程里跑」的场景）。两者库名 / 账号 / MySQL 参数完全一致，服务都不写死
+# container_name，因此容器名不会冲突；唯一需要错开的是宿主端口（默认都映射 3306 / 6379），
+# 同时启动时给 deps 入口加 DB_PORT=3308 之类的覆盖。
 name: campus-overflow
 
 include:

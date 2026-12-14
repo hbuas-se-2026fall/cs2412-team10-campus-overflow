@@ -99,18 +99,19 @@ docker compose up -d            # 首次启动自动构建并拉起 mysql / redi
 
 - 入口文件是 [`campus-overflow-student/docker-compose.yml`](campus-overflow-student/docker-compose.yml)，正文只有 `name: campus-overflow` 与一条 `include: deploy/docker-compose.yml`；服务定义仍以 `deploy/` 为唯一事实来源，不复制
 - **需要 Docker Compose ≥ 2.20**（入口用了 `include:`）。低于该版本会直接解析失败，`docker compose version` 可自查
-- 项目名写成 `campus-overflow` 是必需的：`include` 会忽略被包含文件的顶层 `name`，不写就会按目录名生成 `campus-overflow-student`，与 `-f deploy/docker-compose.yml` 的入口各自持有一套数据卷、容器名还会冲突
+- 项目名写成 `campus-overflow` 是必需的：`include` 会忽略被包含文件的顶层 `name`，不写就会按目录名生成 `campus-overflow-student`，两条命令各持一套数据卷。写死同一个项目名 = 两条命令操作同一套容器
+- 服务都不写 `container_name`，容器名由项目名派生（`campus-overflow-mysql-1`、`campus-overflow-backend-1` …）。进容器请用 `docker compose exec mysql …` / `docker compose ps`，不要依赖固定容器名——写死 `co-mysql` 会让多份检出互相顶掉容器，报 `Conflict. The container name "/co-mysql" is already in use`
 - 前端 `http://localhost`，后端 `http://localhost:8080/actuator/health`，演示账号 `admin01` / `Campus2026`
 - **从别的电脑访问（`http://<你的局域网 IP>`）**：保持 `COOKIE_SECURE=false`（compose 默认值）。会话 Cookie 在明文 HTTP 上不能带 `Secure`，否则浏览器拒收，登录后的下一个请求就掉回未登录——localhost 不受影响，所以这个坑只在换用 IP/域名时出现。改用 HTTPS 域名发布时设 `COOKIE_SECURE=true`，或直接用 `deploy/docker-compose.prod.yml`（后端 prod profile 默认 true）
 - 首次构建 10–15 分钟（依赖下载层最慢），命中缓存约 2–3 分钟；改代码后重建用 `docker compose up -d --build`
 - 未提供 `.env` 时按 `deploy/docker-compose.yml` 的默认值启动，足以演示；要覆盖 `DB_PORT`（宿主机 3306 被占用时设 3307）等，先 `cp .env.example .env` 再改
-- **`CO_FIELD_KEY` 一旦用于写入数据就不要改**：它加密学号等字段，换钥后历史密文无法解密，后端会在启动时的演示数据初始化阶段报「字段解密失败（密钥是否被更换？）」。数据卷已有数据时，要么沿用原密钥，要么 `docker compose down -v` 清库重来
+- **`CO_FIELD_KEY` 一旦用于写入数据就不要改**：它加密学号等字段，换钥后历史密文无法解密，后端会在启动时的演示数据初始化阶段报「字段解密失败（密钥是否被更换？）」。数据卷已有数据时，要么沿用原密钥，要么 `docker compose down -v` 清库重来。`.env.example` 里放的就是与 compose / `application.yml` 同一个公开开发密钥，`cp .env.example .env` 可直接启动；正式对外前用 `openssl rand -base64 32` 换掉（必须是 Base64、解码后 32 字节）
 - 需要监控栈时用 `docker compose -f deploy/docker-compose.yml --profile observability up -d`
 - 发布、回滚、Secrets 与故障处置见 [`ops/runbook.md`](campus-overflow-student/ops/runbook.md)
 
 ### 路线 B：本机进程
 
-先起依赖容器（**在仓库根目录执行**，勿在 `campus-overflow-student/` 下执行——那里的一键入口会拉起整套服务）：`docker compose up -d mysql redis`。仓库根的 `docker-compose.yml` 只含 mysql 与 redis，库名 `campusoverflow`、账号 `co_user` / `co_pass`。若本机已装 MySQL / Redis，跳过此步并覆盖连接参数（`DB_HOST`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`），例如 `set DB_USER=root` 与 `set DB_PASSWORD=***`。
+先起依赖容器（**在仓库根目录执行**，勿在 `campus-overflow-student/` 下执行——那里的一键入口会拉起整套服务）：`docker compose up -d`。仓库根的 `docker-compose.yml`（项目名 `campus-overflow-deps`）只含 mysql 与 redis，库名 `campus_overflow`、账号 `campus` / `campus_dev_pwd`，与 Docker 全栈、`application.yml` 的 dev 默认值完全一致，切路线不用改环境变量。若本机已装 MySQL / Redis，跳过此步并覆盖连接参数（`DB_HOST`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`），例如 `set DB_USER=root` 与 `set DB_PASSWORD=***`。
 
 后端（默认 `dev` profile，对应上面的依赖容器；需要演示数据时加 `-Dspring-boot.run.profiles=dev,demo`）：
 
@@ -131,4 +132,4 @@ pnpm dev
 
 默认地址：前端 `http://localhost:5173`，后端 `http://localhost:8080`，Swagger `http://localhost:8080/swagger-ui.html`。
 
-> 两条路线不要混用：Docker 全栈用的是 `campus_overflow` 库与 `campus` 账号，本机进程走的是 `campusoverflow` 库与 `co_user` 账号，且两者容器名同为 `co-mysql`，同时启动会冲突。
+> 两条路线可以混用：库名 `campus_overflow`、账号 `campus`、MySQL 参数（`utf8mb4_0900_ai_ci`、UTC、ngram）三处一致，服务也都不写死容器名。唯一要错开的是宿主端口——两套默认都映射 3306 / 6379，同时启动时给依赖入口加覆盖：`DB_PORT=3308 docker compose up -d`（Windows PowerShell：`$env:DB_PORT=3308; docker compose up -d`）。

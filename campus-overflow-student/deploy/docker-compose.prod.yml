@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   backend:
     image: ghcr.io/hbuas-se-2026fall/cs2412-team10-campus-overflow/backend:${IMAGE_TAG:-latest}
@@ -35,8 +33,15 @@ services:
   mysql:
     image: mysql:8.4
     restart: always
+    # 变量名与 deploy/.env.example、CI Secrets 对齐：只用 DB_PASSWORD 一个口令。
+    # 原写法读 ${DB_ROOT_PASSWORD}，而样例与部署契约里根本没有这个变量——MySQL 会以空
+    # root 口令初始化直接退出；且全新数据卷里不会创建应用库与应用账号，backend 必然
+    # 报 Unknown database / Access denied。这里让 MySQL 首次启动时一并建库建账号。
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?deploy/.env 缺少 DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-campus_overflow}
+      MYSQL_USER: ${DB_USER:-campus}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?deploy/.env 缺少 DB_PASSWORD}
     volumes:
       - mysql_data:/var/lib/mysql
     expose:
