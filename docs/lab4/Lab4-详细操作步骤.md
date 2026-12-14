@@ -46,7 +46,7 @@ docker compose up -d
 docker ps
 ```
 
-期望看到 `co-mysql (healthy)`、`co-redis (healthy)`，端口分别是 3306、6379。
+期望 `docker compose ps` 里 mysql、redis 两个服务都是 `healthy`（容器名为 `campus-overflow-deps-mysql-1`、`campus-overflow-deps-redis-1`，由项目名派生），端口分别是 3306、6379。
 
 > 为什么必须有 Redis：ADR-003 采用服务端会话（Spring Session + Redis），登录成功后 `SESSION` Cookie 对应的会话写在 Redis 里。只有 MySQL 时登录会失败或会话立刻失效。这是本轮补进 compose 的原因。
 
@@ -247,22 +247,15 @@ spring:
       port: ${REDIS_PORT:6379}
 ```
 
-### 4.2 三套 compose 不要混用
+### 4.2 三套 compose 的关系
 
-| 文件 | 库名 | 账号 | 密码 | 是否含 Redis |
-| --- | --- | --- | --- | --- |
-| 仓库根 `docker-compose.yml`（**推荐**） | `campusoverflow` | `co_user` | `co_pass` | 是（本轮已补） |
-| `backend/docker-compose.yml` | `campus_overflow` | `campus` | `campus_dev_pwd` | 是 |
-| `deploy/docker-compose.yml` | `campus_overflow` | `campus` | `campus_dev_pwd` | 是（还含 app/web） |
+| 文件 | 项目名 | 库名 | 账号 | 密码 | 内容 |
+| --- | --- | --- | --- | --- | --- |
+| 仓库根 `docker-compose.yml`（**本机进程推荐**） | `campus-overflow-deps` | `campus_overflow` | `campus` | `campus_dev_pwd` | mysql + redis |
+| `backend/docker-compose.yml` | `campus-overflow-deps` | 同上（include 根文件） | 同上 | 同上 | mysql + redis |
+| `deploy/docker-compose.yml` | `campus-overflow` | `campus_overflow` | `campus` | `campus_dev_pwd` | 全栈（含 backend / web，可选监控） |
 
-若坚持用后两套，启动时必须显式覆盖环境变量（PowerShell 写法）：
-
-```
-$env:DB_NAME="campus_overflow"; $env:DB_USER="campus"; $env:DB_PASSWORD="campus_dev_pwd"
-$env:DB_HOST="localhost"; $env:REDIS_HOST="localhost"
-```
-
-否则会报 `Access denied for user 'co_user'` 或 `Unknown database 'campusoverflow'`。
+三处已统一到同一套库名 / 账号 / MySQL 参数（`utf8mb4_0900_ai_ci`、UTC、ngram），且服务都不写死 `container_name`，容器名由项目名派生。因此**不再需要覆盖 `DB_NAME` / `DB_USER` / `DB_PASSWORD`**，也不会再出现 `Access denied for user 'co_user'`、`Unknown database 'campusoverflow'` 或容器名冲突；同时启动依赖入口与全栈入口时，只需错开宿主端口（如 `DB_PORT=3308`）。
 
 ### 4.3 启动应用
 
@@ -300,7 +293,7 @@ co-discovery/co-discovery-infrastructure/src/main/resources/db/migration/discove
 应用启动后执行：
 
 ```
-docker exec -it co-mysql mysql -uco_user -pco_pass campusoverflow -e "SELECT installed_rank, version, description, success FROM flyway_schema_history ORDER BY installed_rank; SHOW TABLES; DESC qa_question;"
+docker compose exec mysql mysql -ucampus -pcampus_dev_pwd campus_overflow -e "SELECT installed_rank, version, description, success FROM flyway_schema_history ORDER BY installed_rank; SHOW TABLES; DESC qa_question;"
 ```
 
 期望：`flyway_schema_history` 有 5 行且 `success=1`；表清单里有 `qa_question`、`qa_answer`、`qa_question_tag`、`id_user`、`id_course`、`outbox_event` 等；`qa_question` 含 `title`、`body`、`author_id`、`course_id`、`deleted_at`、`version` 字段。
@@ -402,7 +395,7 @@ GET {{baseUrl}}/api/v1/questions?page=1&size=20
 **第 5 步 · 数据库落库校验（T-034 的硬证据）**
 
 ```
-docker exec -it co-mysql mysql -uco_user -pco_pass campusoverflow -e "SELECT id,title,author_id,course_id,created_at FROM qa_question ORDER BY id DESC LIMIT 1; SELECT * FROM qa_question_tag WHERE question_id=N; SELECT event_type,attempts,last_error FROM outbox_event ORDER BY id DESC LIMIT 3;"
+docker compose exec mysql mysql -ucampus -pcampus_dev_pwd campus_overflow -e "SELECT id,title,author_id,course_id,created_at FROM qa_question ORDER BY id DESC LIMIT 1; SELECT * FROM qa_question_tag WHERE question_id=N; SELECT event_type,attempts,last_error FROM outbox_event ORDER BY id DESC LIMIT 3;"
 ```
 
 把 `N` 换成第 3 步返回的 id。期望：问题记录的标题/作者/课程正确；`qa_question_tag` 有对应标签行；`outbox_event` 有 `QuestionPostedEvent`。

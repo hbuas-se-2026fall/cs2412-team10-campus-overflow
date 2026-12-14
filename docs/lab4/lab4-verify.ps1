@@ -42,19 +42,19 @@ Note "[OK] docker compose up -d"
 # --- 3. Wait until both containers are healthy ---
 $ready = $false
 for ($i = 0; $i -lt 60; $i++) {
-    $m = (docker inspect -f "{{.State.Health.Status}}" co-mysql 2>$null)
-    $r = (docker inspect -f "{{.State.Health.Status}}" co-redis 2>$null)
+    $m = (docker inspect -f "{{.State.Health.Status}}" (docker compose ps -q mysql) 2>$null)
+    $r = (docker inspect -f "{{.State.Health.Status}}" (docker compose ps -q redis) 2>$null)
     if ($m -eq "healthy" -and $r -eq "healthy") { $ready = $true; break }
     Start-Sleep -Seconds 2
 }
 if (-not $ready) {
     throw "MySQL or Redis did not become healthy within 120s. Run 'docker compose ps' and check logs."
 }
-Note "[OK] co-mysql and co-redis are healthy"
+Note "[OK] mysql and redis services are healthy"
 Note ""
 Note "## Containers"
 Note '```'
-Note ((docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" | Where-Object { $_ -match "co-mysql|co-redis" }) -join "`n")
+Note ((docker compose ps --format "table {{.Name}}\t{{.Status}}\t{{.Publishers}}" | Where-Object { $_ -match "mysql|redis|NAME" }) -join "`n")
 Note '```'
 Note ""
 
@@ -93,7 +93,7 @@ Note '```'
 Note "cd campus-overflow-student\backend"
 Note "java -jar co-bootstrap\target\campus-overflow.jar"
 Note "curl http://localhost:8080/actuator/health"
-Note 'docker exec -it co-mysql mysql -uco_user -pco_pass campusoverflow -e "SELECT installed_rank, version, description, success FROM flyway_schema_history ORDER BY installed_rank; SHOW TABLES;"'
+Note 'docker compose exec mysql mysql -ucampus -pcampus_dev_pwd campus_overflow -e "SELECT installed_rank, version, description, success FROM flyway_schema_history ORDER BY installed_rank; SHOW TABLES;"'
 Note '```'
 Note ""
 Note "Then in Postman: GET /api/v1/auth/csrf -> POST /api/v1/auth/login (2023001 / Campus2026)"

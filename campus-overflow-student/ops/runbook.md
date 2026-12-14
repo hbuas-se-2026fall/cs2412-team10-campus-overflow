@@ -10,12 +10,14 @@
 
 ## 0. 拓扑与环境前提
 
-| 服务 | 容器名 | 镜像 | 宿主端口 | 说明 |
+| 服务（compose service） | 容器名（由项目名派生） | 镜像 | 宿主端口 | 说明 |
 | --- | --- | --- | --- | --- |
-| mysql | `co-mysql` | `mysql:8.4` | `${DB_PORT:-3306}` | 库 `campus_overflow`，应用账号 `campus` |
-| redis | `co-redis` | `redis:7-alpine` | 6379 | 会话与缓存 |
-| backend | `co-backend` | `ghcr.io/…/backend:${IMAGE_TAG}` | 8080 | Spring Boot，jlink 裁剪 JRE，`USER app` |
-| web | `co-web` | `ghcr.io/…/web:${IMAGE_TAG}` | 80 | `nginx-unprivileged` 反代 `/api` → backend |
+| mysql | `campus-overflow-mysql-1` | `mysql:8.4` | `${DB_PORT:-3306}` | 库 `campus_overflow`，应用账号 `campus` |
+| redis | `campus-overflow-redis-1` | `redis:7-alpine` | 6379 | 会话与缓存 |
+| backend | `campus-overflow-backend-1` | `ghcr.io/…/backend:${IMAGE_TAG}` | 8080 | Spring Boot，jlink 裁剪 JRE，`USER app` |
+| web | `campus-overflow-web-1` | `ghcr.io/…/web:${IMAGE_TAG}` | 80 | `nginx-unprivileged` 反代 `/api` → backend |
+
+容器名由 compose 项目名派生，**编排里不写 `container_name`**：写死（历史版本的 `co-mysql`）会让多份检出、多套编排互相顶掉容器，报 `Conflict. The container name "/co-mysql" is already in use`。运维命令一律用服务名，不要依赖固定容器名：`docker compose ps` / `docker compose exec mysql …` / `docker compose logs -f backend`。
 
 前提条件：
 
@@ -23,7 +25,7 @@
 2. 部署目录（默认 `/opt/campus-overflow`，含 `deploy/` 与 `.env`）已存在；`.env` 由 PO 按 `.env.example` 生成，**不入库**。
 3. 部署账号在 `docker` 组内，且能被 CI 以 `SSH_USER` 免密登录。
 
-> 两条启动路线不要混用：`deploy/docker-compose.yml`（库 `campus_overflow`、用户 `campus`）用于容器全栈；仓库根目录的 `docker-compose.yml` 只提供 mysql + redis 两个依赖容器（库 `campusoverflow`、用户 `co_user`），供「后端在本机进程里跑」的场景使用。两者 `container_name` 都是 `co-mysql`，同时使用会冲突。
+> 两条启动路线可以混用：`deploy/docker-compose.yml`（库 `campus_overflow`、用户 `campus`）用于容器全栈；仓库根目录的 `docker-compose.yml`（项目名 `campus-overflow-deps`）只提供 mysql + redis 两个依赖容器，供「后端在本机进程里跑」的场景使用，库名 / 账号 / MySQL 参数与全栈完全一致。两者都不写死 `container_name`，容器名不会冲突；同时启动时只需错开宿主端口（如 `DB_PORT=3308`）。
 >
 > 本地演示可用等价的短入口：`cd campus-overflow-student && docker compose up -d`。该目录的 `docker-compose.yml` 只做 `include: deploy/docker-compose.yml`，并显式声明 `name: campus-overflow`（`include` 会忽略被包含文件的顶层 name），因此与 `-f deploy/docker-compose.yml` 共用同一数据卷与容器名，不会重复初始化。
 
@@ -91,10 +93,10 @@ bash deploy/scripts/rollback.sh <git-sha>    # 回退到指定版本
 
 ### 4.1 502 Bad Gateway（web 起了，backend 不可用）
 
-1. `docker compose -f deploy/docker-compose.prod.yml ps` —— 看 `co-backend` 是否 `healthy`。
+1. `docker compose -f deploy/docker-compose.prod.yml ps` —— 看 `backend` 服务是否 `healthy`。
 2. `docker compose ... logs --tail=100 backend` —— 找 `Application run failed` 或 `Caused by`。
 3. 若容器 `Restarting`：按 4.5 处理。
-4. 若容器在跑但 nginx 报 502：确认 `web` 的 `proxy_pass` 目标为 `http://backend:8080`，且 backend 确实监听 8080（`docker exec co-backend wget -qO- http://localhost:8080/actuator/health`）。
+4. 若容器在跑但 nginx 报 502：确认 `web` 的 `proxy_pass` 目标为 `http://backend:8080`，且 backend 确实监听 8080（`docker compose -f deploy/docker-compose.prod.yml exec backend wget -qO- http://localhost:8080/actuator/health`）。
 
 ### 4.2 500 Internal Server Error（请求已到后端）
 
