@@ -154,9 +154,13 @@ docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
 
 ```bash
 cd campus-overflow-student
-cp .env.example .env                 # 把 CO_FIELD_KEY 换成 openssl rand -base64 32 的输出
+cp .env.example .env                 # 样例自带可用的开发密钥（与 compose 默认一致），复制即可启动
+                                     # 正式对外前再把 CO_FIELD_KEY 换成 openssl rand -base64 32 的输出
 docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
 ```
+
+- `CO_FIELD_KEY` 必须是 Base64 编码、解码后正好 32 字节（`openssl rand -base64 32`，44 字符）。
+  写成 `openssl rand -base64 48` 会解出 36 字节，backend 启动即退出
 
 - 访问：前端 `http://localhost`，后端 `http://localhost:8080/actuator/health`
 - 演示账号：`admin01` / `Campus2026`（`demo` profile 写入；正式环境去掉 `SPRING_PROFILES` 里的 `demo`）
