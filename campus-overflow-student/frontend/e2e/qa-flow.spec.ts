@@ -75,5 +75,11 @@ test.describe('校园问答全链路', () => {
     await page.getByRole('link', { name: '问题' }).click();
     await expect(page).toHaveURL(/\/questions$/);
     await expect(page.getByRole('link', { name: TITLE })).toBeVisible();
+
+    // 8. 搜索：前端搜索框调用全文检索接口，命中刚发布的问题
+    await page.getByLabel('搜索问题').fill('红黑树插入');
+    await page.getByRole('button', { name: '搜索' }).click();
+    await expect(page.getByRole('status')).toContainText('共找到');
+    await expect(page.getByRole('link', { name: TITLE })).toBeVisible();
   });
 });

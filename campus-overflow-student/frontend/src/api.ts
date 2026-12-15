@@ -50,6 +50,8 @@ export const api = {
       answerId,
     } satisfies Schema<'AcceptRequest'>),
   endorse: (answerId: number) => post<void>(`/v1/answers/${answerId}/endorsement`),
+  /** 删除/下架回答（软删除）：回答作者或课程管理者（含管理员）可调用。 */
+  deleteAnswer: (answerId: number) => del<void>(`/v1/answers/${answerId}`),
   vote: (targetType: 'QUESTION' | 'ANSWER', targetId: number, value: -1 | 0 | 1) =>
     put<{ myVote: number; scoreDelta: number }>('/v1/votes', {
       targetType,
