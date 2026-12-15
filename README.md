@@ -61,7 +61,7 @@ CampusOverflow 是面向高校课程的校园问答平台。本仓库用于软�
 
 ### Lab 7：测试、代码评审与质量门禁
 
-- 门禁证据：[`docs/lab7/evidence/`](campus-overflow-student/docs/lab7/evidence/)——覆盖率基线（60.4% → **81.90%**，2203/2690 行；分支 516/714）、Checkstyle 基线、CI 门禁判定（`ci-gate.md`）、JaCoCo HTML 报告
+- 门禁证据：[`docs/lab7/evidence/`](campus-overflow-student/docs/lab7/evidence/)——覆盖率基线（60.4% → **81.98%**，2207/2692 行；分支 518/714）、Checkstyle 基线、CI 门禁判定（`ci-gate.md`）、JaCoCo HTML 报告（2026-12-14 刷新）
 - 质量门禁：[`config/checkstyle/checkstyle.xml`](campus-overflow-student/config/checkstyle/checkstyle.xml)；覆盖率判定在 CI 的 `阶段 4/9 覆盖率门禁`——JaCoCo BUNDLE 行覆盖 ≥70%，另对 10 个核心类逐类设限（**全部 ≥90%**，逐类下限已于 2026-12-13 补测收口后统一，不再保留 ratchet）
 - 评审流程：[团队章程 v1.0](docs/team/charter-v1.0.md) 的「代码评审」一节；已合入 PR 的合并记录见 [`first-pr-merge-records.md`](docs/team/first-pr-merge-records.md)
 - 契约：[`frontend/openapi.yaml`](campus-overflow-student/frontend/openapi.yaml)（33 条路径）
