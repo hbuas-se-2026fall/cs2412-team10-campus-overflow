@@ -101,6 +101,7 @@ aside {
   flex-wrap: wrap;
 }
 .toolbar input[type='text'],
+.toolbar input[type='search'],
 .toolbar input:not([type]) {
   flex: 1;
   min-width: 220px;
@@ -138,6 +139,14 @@ button.link {
   background: none;
   color: var(--brand);
   padding: 4px 0;
+}
+button.danger {
+  color: #b42318;
+  border-color: #f1b5ae;
+}
+button.danger:hover {
+  border-color: #b42318;
+  background: #fff5f4;
 }
 .check {
   display: flex;

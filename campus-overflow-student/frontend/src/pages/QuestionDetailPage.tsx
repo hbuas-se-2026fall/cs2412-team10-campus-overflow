@@ -62,6 +62,12 @@ export function QuestionDetailPage() {
     onError: onMutationError,
   });
 
+  const deleteAnswerMutation = useMutation({
+    mutationFn: (answerId: number) => api.deleteAnswer(answerId),
+    onSuccess: refresh,
+    onError: onMutationError,
+  });
+
   const answerMutation = useMutation({
     mutationFn: (body: string) => api.answer(questionId, body),
     onSuccess: async () => {
@@ -93,6 +99,8 @@ export function QuestionDetailPage() {
   const q = detailQuery.data;
   const related = relatedQuery.data ?? [];
   const canManage = q.permissions.canManage;
+  // 管理员对任意问题都有管理权（包括未关联课程的问题）；课程教师/助教由后端 canManage 给出
+  const canTakedownAnswer = !!me && (me.role === 'ADMIN' || canManage);
   const answerError = validateAnswerBody(draft);
 
   return (
@@ -218,6 +226,20 @@ export function QuestionDetailPage() {
                 )}
                 {canManage && !a.endorsedBy && (
                   <button onClick={() => endorseMutation.mutate(a.id)}>教师认证</button>
+                )}
+                {canTakedownAnswer && (
+                  <button
+                    className="danger"
+                    disabled={deleteAnswerMutation.isPending}
+                    onClick={() => {
+                      if (window.confirm('确认下架该回答？下架后普通用户不可见。')) {
+                        setError('');
+                        deleteAnswerMutation.mutate(a.id);
+                      }
+                    }}
+                  >
+                    下架回答
+                  </button>
                 )}
               </div>
               <CommentList
