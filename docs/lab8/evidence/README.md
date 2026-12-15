@@ -36,10 +36,10 @@ AIGC:
 | 3 部署成功记录 | `deploy-<sha>.txt` | **未产出** | `deploy.sh` 仅在阶段 8 实际执行时生成，阶段 8 当前短路 |
 | 4 镜像体积对比 | `campus-overflow-student/docs/lab8/evidence/image-size.md` | **已回填实测**：backend 117 MB（content）/ 271 MB（disk）、web 21.2 MB / 74.5 MB，tag `e6e5052852` | 117 MB 超 110 MB 目标 7 MB；jlink JRE 层体积未采集 |
 | 5 线上地址 + https 头 | `online-url.md` + `https-headers.txt` | **待填**（当前为模板） | 无测试服务器，无对外地址 |
-| 6 运维手册引用 | `runbook-ref.md` → `../../ops/runbook.md` | **待填**：手册文件在仓库中不存在（`docs/ops/runbook.md` 路径为空） | 需补写手册或由 P1-8 交付方补齐 |
+| 6 运维手册引用 | `runbook-ref.md` → `../../../campus-overflow-student/ops/runbook.md` | **已具备**：`campus-overflow-student/ops/runbook.md` v1.0（2026-12-15 按 main 当前内容修订），四块要求逐条覆盖 | 待 SM 按四块内容点检 |
 | 7 监控告警验收（补充） | [`campus-overflow-student/docs/lab8/evidence/monitoring-alerts-ke1226.md`](../../../campus-overflow-student/docs/lab8/evidence/monitoring-alerts-ke1226.md) | **已具备**（2026-12-13）：7 指标有真实曲线，三条告警均实测 pending → firing → inactive 并各投递 firing 与 resolved，8 张看板截图与两份压测日志已落盘 | 无（`alertmanager.yml` 仍为占位收件人，真实收件端不入库） |
 
-结论：六项证据中仅第 4 项达到判定标准；第 1 项缺截图且 8/9 未执行；第 2/3/5/6 项尚未产出。
+结论：六项证据中第 4、6 项达到判定标准；第 1 项缺截图且 8/9 未执行；第 2/3/5 项尚未产出。
 共性根因是**缺少测试服务器**（仓库 Actions secrets 与 variables 均为空，`vars.APP_URL` 为空），
 不是流水线代码缺陷——阶段 1–7 已在 main 上连续 3 次全绿，阶段 6 的容器冒烟 5 条断言全部通过。
 
@@ -113,7 +113,7 @@ AIGC:
 
 | 项 | 内容 |
 | --- | --- |
-| 文件 | [`runbook-ref.md`](runbook-ref.md) → 指向 [`../../ops/runbook.md`](../../ops/runbook.md) |
+| 文件 | [`runbook-ref.md`](runbook-ref.md) → 指向 [`../../../campus-overflow-student/ops/runbook.md`](../../../campus-overflow-student/ops/runbook.md) |
 | 证明什么 | 有人能在没有当事人指导的情况下照着手册完成发布、回滚与故障定位 |
 | 判定 | 手册内至少覆盖：发布流程、回滚流程、六项 Secrets 说明、常见故障（502 / 500 / 启动超时）的排查顺序 |
 
