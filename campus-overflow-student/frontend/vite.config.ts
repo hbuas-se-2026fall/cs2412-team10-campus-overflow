@@ -21,4 +21,17 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // 第三方依赖按稳定维度拆包：页面本身已路由级懒加载，
+        // 这里让 react / antd / 数据层的更新互不牵连浏览器缓存。
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          antd: ['antd'],
+          data: ['@tanstack/react-query', 'axios'],
+        },
+      },
+    },
+  },
 });

@@ -381,3 +381,96 @@ article h1 {
   color: #fff;
   font-size: 13px;
 }
+
+/* ---- 列表筛选、分页与空态 ---- */
+.qmain {
+  flex: 1;
+  min-width: 0;
+}
+.filters label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.filters select {
+  padding: 4px 8px;
+}
+.popular-tags .tag {
+  cursor: pointer;
+}
+.tag.active {
+  outline: 2px solid var(--brand);
+}
+.pagination {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin: 14px 0;
+}
+.empty-state {
+  padding: 20px;
+  background: #f5f5f5;
+  color: #888;
+  border-radius: 4px;
+}
+.unread-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 12px;
+}
+
+/* ---- 悬赏卡片与表单 ---- */
+.bounty-card {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border: 1px solid #f5d48a;
+  border-radius: 6px;
+  background: #fff8e6;
+  font-size: 14px;
+}
+.bounty-form {
+  max-width: none;
+  margin: 0;
+}
+
+/* ---- 通用卡片 / 网格表单 / 流水与对账 ---- */
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.card h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  max-width: none;
+}
+.delta-plus {
+  color: var(--accent);
+  font-weight: 600;
+}
+.delta-minus {
+  color: var(--danger);
+  font-weight: 600;
+}

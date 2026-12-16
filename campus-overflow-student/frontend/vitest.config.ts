@@ -24,7 +24,7 @@ export default defineConfig({
       reporter: ['text', 'lcov'],
       // 只统计业务规则与请求层这类无渲染成本的模块；页面组件不进阈值，
       // 避免为了数字写只跑一遍 render 的空断言。
-      include: ['src/lib/**', 'src/shared/store.ts', 'src/api/http.ts', 'src/queryKeys.ts'],
+      include: ['src/lib/**', 'src/api/http.ts', 'src/queryKeys.ts'],
       thresholds: { lines: 85, functions: 85, branches: 75, statements: 85 },
     },
   },

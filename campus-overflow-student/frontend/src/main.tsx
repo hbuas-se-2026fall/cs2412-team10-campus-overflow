@@ -1,14 +1,12 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { App } from './App';
-import './styles.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { OpenAPI } from './api/generated/core/OpenAPI';
 
-// 1. 配置生成的 API 客户端指向代理路径
-OpenAPI.BASE = '/api';
+import { App } from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import './styles.css';
 
-// 2. 创建 React Query 客户端
+// 创建 React Query 客户端
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -21,7 +19,9 @@ const queryClient = new QueryClient({
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </QueryClientProvider>
   </React.StrictMode>,
 );

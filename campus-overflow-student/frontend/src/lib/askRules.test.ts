@@ -8,6 +8,7 @@ import {
   parseTags,
   renderMarkdownPreview,
   validateAnswerBody,
+  validateBounty,
   validateQuestionBody,
   validateTags,
   validateTitle,
@@ -113,5 +114,18 @@ describe('renderMarkdownPreview（写作自查预览）', () => {
     expect(renderMarkdownPreview('')).toBe('');
     expect(renderMarkdownPreview('a\n\n\n\nb')).toBe('<p>a</p><p>b</p>');
     expect(renderMarkdownPreview('第一行\n第二行')).toBe('<p>第一行<br />第二行</p>');
+  });
+});
+
+describe('validateBounty（悬赏积分 10–500 整数、天数 1–14 整数）', () => {
+  it('FE-42 边界值通过，越界与非整数被拦截', () => {
+    expect(validateBounty(10, 1)).toBe('');
+    expect(validateBounty(500, 14)).toBe('');
+    expect(validateBounty(9, 7)).toContain('10–500');
+    expect(validateBounty(501, 7)).toContain('10–500');
+    expect(validateBounty(50.5, 7)).toContain('10–500');
+    expect(validateBounty(50, 0)).toContain('1–14');
+    expect(validateBounty(50, 15)).toContain('1–14');
+    expect(validateBounty(50, 3.5)).toContain('1–14');
   });
 });

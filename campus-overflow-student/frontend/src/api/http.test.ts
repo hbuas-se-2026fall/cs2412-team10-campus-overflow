@@ -132,6 +132,25 @@ describe('http 拦截器（RFC 9457 → ApiError）', () => {
     expect(headerOf(0, 'X-XSRF-TOKEN')).toBeUndefined();
   });
 
+  it('FE-14b CSRF 预取走 /api 前缀（与业务实例同源），否则生产 nginx 会回落到 SPA 首页', async () => {
+    // 场景：退出登录后 Cookie 被清空，再次登录需要经拦截器预取 CSRF
+    document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    respond(
+      { data: { token: 'ignored' }, setCookie: 'XSRF-TOKEN=fresh; path=/' },
+      { data: { id: 1 } },
+    );
+
+    await request({
+      method: 'POST',
+      url: '/v1/auth/login',
+      data: { username: 'a', password: 'b' },
+    });
+
+    expect(seen[0]?.url).toBe('/v1/auth/csrf');
+    expect(seen[0]?.baseURL).toBe('/api');
+    expect(headerOf(1, 'X-XSRF-TOKEN')).toBe('fresh');
+  });
+
   it('FE-14 缺少 Cookie 时先 GET /v1/auth/csrf 预取，再带新 token 重放业务请求', async () => {
     respond(
       { data: { token: 'ignored' }, setCookie: 'XSRF-TOKEN=zzz; path=/' },
@@ -175,5 +194,33 @@ describe('http 拦截器（RFC 9457 → ApiError）', () => {
 
     unsubscribe();
     expect(events.at(-1)).toBe(false);
+  });
+
+  it('FE-20b 业务请求失败时 Loading 计数同样回落（try/finally 覆盖所有出口）', async () => {
+    const events: boolean[] = [];
+    const unsubscribe = onLoadingChange((loading) => events.push(loading));
+    http.defaults.adapter = async () => {
+      throw new Error('network down');
+    };
+
+    await expect(request({ method: 'GET', url: '/v1/a' })).rejects.toBeInstanceOf(ApiError);
+    expect(events.at(-1)).toBe(false);
+
+    unsubscribe();
+  });
+
+  it('FE-20c 写请求预取 CSRF 失败时不会泄漏 Loading 计数', async () => {
+    const events: boolean[] = [];
+    const unsubscribe = onLoadingChange((loading) => events.push(loading));
+    // 请求拦截器里 raw.get('/v1/auth/csrf') 走同一个自定义 adapter，消耗这条失败计划
+    respond({ networkError: new Error('csrf fetch failed') });
+
+    await expect(
+      request({ method: 'POST', url: '/v1/questions', data: { title: 'x' } }),
+    ).rejects.toBeTruthy();
+    expect(seen.map((config) => config.url)).toEqual(['/v1/auth/csrf']);
+    expect(events.at(-1)).toBe(false);
+
+    unsubscribe();
   });
 });

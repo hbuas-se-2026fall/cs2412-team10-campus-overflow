@@ -26,12 +26,13 @@ vi.mock('../api', () => ({
 }));
 
 /** 用 / 路由作为「已跳走」的探针：登录成功后 navigate('/') 会渲染它。 */
-function renderLogin() {
+function renderLogin(state?: unknown) {
   return render(
-    <MemoryRouter initialEntries={['/login']}>
+    <MemoryRouter initialEntries={[{ pathname: '/login', state }]}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<p>首页占位</p>} />
+        <Route path="/questions/new" element={<p>提问页占位</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -112,7 +113,30 @@ describe('LoginPage', () => {
     );
   });
 
-  it('FE-28 密码框不回显明文', () => {
+  it('FE-28 被路由守卫拦截后，登录成功回到来源页面', async () => {
+    const user = userEvent.setup();
+    h.login.mockResolvedValueOnce(undefined);
+    renderLogin({ from: '/questions/new' });
+
+    await fillCredentials(user);
+    await user.click(submitButton());
+
+    expect(await screen.findByText('提问页占位')).toBeInTheDocument();
+    expect(screen.queryByText('首页占位')).not.toBeInTheDocument();
+  });
+
+  it('FE-28b 来源不是站内路径时忽略，避免开放重定向', async () => {
+    const user = userEvent.setup();
+    h.login.mockResolvedValueOnce(undefined);
+    renderLogin({ from: '//evil.example.com/phish' });
+
+    await fillCredentials(user);
+    await user.click(submitButton());
+
+    expect(await screen.findByText('首页占位')).toBeInTheDocument();
+  });
+
+  it('FE-28c 密码框不回显明文', () => {
     renderLogin();
 
     expect(screen.getByLabelText('密码')).toHaveAttribute('type', 'password');
