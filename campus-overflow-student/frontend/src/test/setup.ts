@@ -9,8 +9,12 @@ import '@testing-library/jest-dom/vitest';
  *    不显式调用会残留 DOM，getBy* 在第二个用例里会命中上一个用例的节点；
  * 2) 清空 cookie —— http 拦截器从 document.cookie 读 XSRF-TOKEN，残留会让下一个用例
  *    误判为“已预取”，从而跳过 GET /v1/auth/csrf 分支。
- * （zustand store 是模块级单例，重置由 store.test.ts 的 beforeEach 负责。）
+ * 3) getComputedStyle 去伪元素参数 —— antd Modal 挂载时测量滚动条宽度会传 pseudoElt，
+ *    jsdom 未实现该分支，会在 stderr 刷 “Not implemented” 噪声（返回值本身用不到）。
  */
+const rawGetComputedStyle = window.getComputedStyle.bind(window);
+window.getComputedStyle = ((element: Element) =>
+  rawGetComputedStyle(element)) as typeof window.getComputedStyle;
 afterEach(() => {
   cleanup();
 

@@ -201,11 +201,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** 课程问题分页列表 */
+        /** 课程问题分页列表（最新优先，可按课程过滤） */
         get: {
             parameters: {
                 query?: {
                     page?: number;
+                    size?: number;
                     courseId?: number;
                 };
                 header?: never;
@@ -613,15 +614,22 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** 全文检索问题 */
+        /**
+         * 搜索与筛选问题（全文检索支持中文；q 可省略，省略时仅按筛选条件列出）
+         * @description q 为空时走筛选列表；sort 取值 relevance / newest / active / hot（relevance 仅在有关键词时有意义，其余情况退化为 newest）。
+         *     tag 精确匹配标签；unanswered=true 仅未解决；bounty=true 仅有进行中悬赏。
+         */
         get: {
             parameters: {
-                query: {
-                    q: string;
+                query?: {
+                    q?: string;
+                    courseId?: number;
                     tag?: string;
-                    sort?: string;
+                    sort?: "relevance" | "newest" | "active" | "hot";
                     unanswered?: boolean;
+                    bounty?: boolean;
                     page?: number;
+                    size?: number;
                 };
                 header?: never;
                 path?: never;
@@ -734,8 +742,9 @@ export interface paths {
         /** 声誉排行榜 */
         get: {
             parameters: {
-                query: {
-                    period: "daily" | "weekly" | "term";
+                query?: {
+                    period?: "week" | "month" | "term" | "all";
+                    limit?: number;
                 };
                 header?: never;
                 path?: never;
@@ -807,7 +816,36 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** 查询该问题最新的悬赏（无悬赏返回 204 空响应） */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    questionId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 最新悬赏 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BountyView"];
+                    };
+                };
+                /** @description 该问题暂无悬赏 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         put?: never;
         /** 发起悬赏 */
         post: {
@@ -852,7 +890,10 @@ export interface paths {
         /** 通知分页列表 */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    page?: number;
+                    size?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -944,6 +985,491 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用户分页列表（管理员） */
+        get: {
+            parameters: {
+                query?: {
+                    verified?: boolean;
+                    page?: number;
+                    size?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 用户分页（学号已脱敏） */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserPage"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        put?: never;
+        /** 创建教职工账号（教师/助教/管理员） */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateStaffRequest"];
+                };
+            };
+            responses: {
+                /** @description 新账号 id */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["IdResponse"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                403: components["responses"]["Forbidden"];
+                409: components["responses"]["Conflict"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{userId}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 校园身份认证（管理员） */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 认证成功 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{userId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 调整账号角色（管理员） */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeRoleRequest"];
+                };
+            };
+            responses: {
+                /** @description 角色已更新 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["BadRequest"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/reputation/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 声誉账本对账（管理员） */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 账本与流水不一致的用户 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReputationMismatch"][];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 课程列表 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 课程清单 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CourseView"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** 新建课程（教师/管理员） */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateCourseRequest"];
+                };
+            };
+            responses: {
+                /** @description 新课程 id */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["IdResponse"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 我参与的课程 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 课程清单 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CourseView"][];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses/{courseId}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 加入课程 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    courseId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已加入 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses/{courseId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 课程成员列表 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    courseId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 成员清单 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CourseMemberView"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses/{courseId}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 调整成员课程角色（教师/管理员） */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    courseId: number;
+                    userId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AssignRoleRequest"];
+                };
+            };
+            responses: {
+                /** @description 角色已更新 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["BadRequest"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 单条通知标记已读 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已标记 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{userId}/reputation/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 声誉流水（仅本人与管理员） */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    size?: number;
+                };
+                header?: never;
+                path: {
+                    userId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 流水分页 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LedgerEntryPage"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1089,8 +1615,9 @@ export interface components {
             id?: number;
             type?: string;
             title?: string;
-            link?: string;
+            link?: string | null;
             read?: boolean;
+            invalidated?: boolean;
             /** Format: date-time */
             createdAt?: string;
         };
@@ -1163,6 +1690,99 @@ export interface components {
         BountyRequest: {
             points: number;
             days: number;
+        };
+        CourseView: {
+            id?: number;
+            code?: string;
+            name?: string;
+            term?: string;
+            teacherId?: number;
+            teacherName?: string;
+            /** @enum {string|null} */
+            myRole?: "STUDENT" | "TA" | "TEACHER" | null;
+        };
+        CourseMemberView: {
+            userId?: number;
+            displayName?: string;
+            /** @enum {string} */
+            role?: "STUDENT" | "TA" | "TEACHER";
+        };
+        UserView: {
+            id?: number;
+            maskedUsername?: string;
+            displayName?: string;
+            /** @enum {string} */
+            role?: "STUDENT" | "TA" | "TEACHER" | "ADMIN";
+            verified?: boolean;
+            college?: string | null;
+            className?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        UserPage: components["schemas"]["PageMeta"] & {
+            items: components["schemas"]["UserView"][];
+        };
+        LedgerEntry: {
+            id?: number;
+            /** @description 声誉原因编码，如 ANSWER_ACCEPTED */
+            reason?: string;
+            /** @description 中文标签，如「回答被采纳」 */
+            reasonLabel?: string;
+            delta?: number;
+            refType?: string;
+            refId?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        LedgerEntryPage: components["schemas"]["PageMeta"] & {
+            items: components["schemas"]["LedgerEntry"][];
+        };
+        BountyView: {
+            id?: number;
+            questionId?: number;
+            sponsorId?: number;
+            sponsorName?: string;
+            points?: number;
+            /** @enum {string} */
+            status?: "OPEN" | "CLOSED" | "EXPIRED" | "AWARDED";
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            winnerId?: number | null;
+            answerId?: number | null;
+        };
+        /** @description 账本余额与流水合计不一致的用户（对账用） */
+        ReputationMismatch: {
+            userId?: number;
+            accountReputation?: number;
+            ledgerSum?: number;
+        };
+        CreateStaffRequest: {
+            /** @description 工号，4–20 位字母或数字 */
+            username: string;
+            /** @description 8–64 位且同时包含字母与数字 */
+            password: string;
+            displayName: string;
+            email?: string;
+            /** @enum {string} */
+            role: "TEACHER" | "TA" | "ADMIN";
+            college?: string;
+        };
+        ChangeRoleRequest: {
+            /** @enum {string} */
+            role: "STUDENT" | "TA" | "TEACHER" | "ADMIN";
+        };
+        CreateCourseRequest: {
+            /** @description 课程号，如 CS2001 */
+            code: string;
+            name: string;
+            /** @description 学期，如 2026-秋 */
+            term: string;
+        };
+        AssignRoleRequest: {
+            /** @enum {string} */
+            role: "STUDENT" | "TA" | "TEACHER";
         };
     };
     responses: {

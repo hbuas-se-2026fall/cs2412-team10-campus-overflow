@@ -76,10 +76,11 @@ describe('RequireAuth 路由守卫', () => {
     expect(window.location.pathname).toBe('/questions/new');
   });
 
-  it('FE-24 已登录时放行，渲染受保护页面', () => {
+  it('FE-24 已登录时放行，渲染受保护页面', async () => {
     h.auth.me = ME;
     renderAt('/questions/new');
 
-    expect(screen.getByRole('heading', { name: '提出一个问题' })).toBeInTheDocument();
+    // 路由级懒加载：页面 chunk 异步解析完成后才出现标题
+    expect(await screen.findByRole('heading', { name: '提出一个问题' })).toBeInTheDocument();
   });
 });

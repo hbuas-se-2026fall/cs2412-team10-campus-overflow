@@ -9,10 +9,11 @@ import QuestionListPage from './QuestionListPage';
 const h = vi.hoisted(() => ({
   questions: vi.fn(),
   search: vi.fn(),
+  popularTags: vi.fn(),
 }));
 
 vi.mock('../api', () => ({
-  api: { questions: h.questions, search: h.search },
+  api: { questions: h.questions, search: h.search, popularTags: h.popularTags },
 }));
 
 const listQuestion = {
@@ -53,6 +54,8 @@ describe('QuestionListPage 搜索', () => {
   beforeEach(() => {
     h.questions.mockReset();
     h.search.mockReset();
+    h.popularTags.mockReset();
+    h.popularTags.mockResolvedValue([]);
   });
 
   it('FE-29 关键词为空时加载普通问题列表', async () => {
@@ -74,7 +77,9 @@ describe('QuestionListPage 搜索', () => {
     await user.type(screen.getByLabelText('搜索问题'), ' 红黑树 ');
     await user.click(screen.getByRole('button', { name: '搜索' }));
 
-    await waitFor(() => expect(h.search).toHaveBeenCalledWith('红黑树', { page: 1 }));
+    await waitFor(() =>
+      expect(h.search).toHaveBeenCalledWith('红黑树', { sort: 'relevance', page: 1 }),
+    );
     expect(await screen.findByText(searchQuestion.title)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('关键词「红黑树」共找到 1 条结果');
     expect(screen.queryByText(listQuestion.title)).not.toBeInTheDocument();
@@ -91,7 +96,7 @@ describe('QuestionListPage 搜索', () => {
     await user.click(screen.getByRole('button', { name: '搜索' }));
 
     expect(await screen.findByText(/没有找到与「不存在的关键词」匹配的问题/)).toBeInTheDocument();
-    expect(h.search).toHaveBeenCalledWith('不存在的关键词', { page: 1 });
+    expect(h.search).toHaveBeenCalledWith('不存在的关键词', { sort: 'relevance', page: 1 });
 
     await user.click(screen.getByRole('button', { name: '清除搜索条件' }));
 

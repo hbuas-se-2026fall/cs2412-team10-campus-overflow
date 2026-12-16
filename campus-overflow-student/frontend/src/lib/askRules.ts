@@ -11,6 +11,21 @@ export const ANSWER_BODY_MIN = 5;
 export const ANSWER_BODY_MAX = 5000;
 export const TAG_MAX_COUNT = 5;
 export const TAG_MAX_LENGTH = 30;
+export const BOUNTY_POINTS_MIN = 10;
+export const BOUNTY_POINTS_MAX = 500;
+export const BOUNTY_DAYS_MIN = 1;
+export const BOUNTY_DAYS_MAX = 14;
+
+/** 悬赏表单校验：与后端 BountyRequest 的 @Min/@Max 一致（积分 10–500、天数 1–14）。 */
+export function validateBounty(points: number, days: number): string {
+  if (!Number.isInteger(points) || points < BOUNTY_POINTS_MIN || points > BOUNTY_POINTS_MAX) {
+    return `悬赏积分需为 ${BOUNTY_POINTS_MIN}–${BOUNTY_POINTS_MAX} 的整数`;
+  }
+  if (!Number.isInteger(days) || days < BOUNTY_DAYS_MIN || days > BOUNTY_DAYS_MAX) {
+    return `悬赏有效天数需为 ${BOUNTY_DAYS_MIN}–${BOUNTY_DAYS_MAX} 的整数`;
+  }
+  return '';
+}
 
 /** 标签解析：逗号/空格分隔，去 #、去重、小写，与后端 Tags 值对象一致。 */
 export function parseTags(raw: string): string[] {

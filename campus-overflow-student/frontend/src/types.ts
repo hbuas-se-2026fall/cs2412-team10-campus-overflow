@@ -90,6 +90,8 @@ export interface LeaderboardEntry {
   verified: boolean;
   score: number;
 }
+export type LeaderboardPeriod = 'week' | 'month' | 'term' | 'all';
+
 export interface Notification {
   id: number;
   type: string;
@@ -108,3 +110,66 @@ export interface ReputationProfile {
   frozenPoints?: number;
   badges: { code: string; name: string; description: string; awardedAt: string }[];
 }
+
+/** 声誉流水（只追加账本的一条记录）。 */
+export interface LedgerEntry {
+  id: number;
+  reason: string;
+  reasonLabel: string;
+  delta: number;
+  refType: string;
+  refId: number;
+  createdAt: string;
+}
+
+export type BountyStatus = 'OPEN' | 'CLOSED' | 'EXPIRED' | 'AWARDED';
+
+/** 问题最新悬赏；无悬赏时接口返回 204，前端归一为 null。 */
+export interface Bounty {
+  id: number;
+  questionId: number;
+  sponsorId: number;
+  sponsorName: string;
+  points: number;
+  status: BountyStatus;
+  createdAt: string;
+  expiresAt: string;
+  winnerId?: number | null;
+  answerId?: number | null;
+}
+
+export interface Course {
+  id: number;
+  code: string;
+  name: string;
+  term: string;
+  teacherId?: number;
+  teacherName?: string;
+  myRole?: 'STUDENT' | 'TA' | 'TEACHER' | null;
+}
+
+export interface CourseMember {
+  userId: number;
+  displayName: string;
+  role: 'STUDENT' | 'TA' | 'TEACHER';
+}
+
+export interface AdminUser {
+  id: number;
+  maskedUsername: string;
+  displayName: string;
+  role: Role;
+  verified: boolean;
+  college?: string | null;
+  className?: string | null;
+  createdAt: string;
+}
+
+export interface ReputationMismatch {
+  userId: number;
+  accountReputation: number;
+  ledgerSum: number;
+}
+
+/** 搜索/筛选统一排序口径（后端 sort 枚举）。 */
+export type QuestionSort = 'relevance' | 'newest' | 'active' | 'hot';

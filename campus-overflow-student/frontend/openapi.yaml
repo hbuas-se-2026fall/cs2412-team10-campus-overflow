@@ -80,9 +80,14 @@ paths:
   /v1/questions:
     get:
       tags: [Questions]
-      summary: 课程问题分页列表
+      summary: 课程问题分页列表（最新优先，可按课程过滤）
       parameters:
         - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - {
+            name: size,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 20 },
+          }
         - { name: courseId, in: query, schema: { type: integer } }
       responses:
         '200':
@@ -233,13 +238,27 @@ paths:
   /v1/search/questions:
     get:
       tags: [Discovery]
-      summary: 全文检索问题
+      summary: 搜索与筛选问题（全文检索支持中文；q 可省略，省略时仅按筛选条件列出）
+      description: |
+        q 为空时走筛选列表；sort 取值 relevance / newest / active / hot（relevance 仅在有关键词时有意义，其余情况退化为 newest）。
+        tag 精确匹配标签；unanswered=true 仅未解决；bounty=true 仅有进行中悬赏。
       parameters:
-        - { name: q, in: query, required: true, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: courseId, in: query, schema: { type: integer } }
         - { name: tag, in: query, schema: { type: string } }
-        - { name: sort, in: query, schema: { type: string } }
-        - { name: unanswered, in: query, schema: { type: boolean } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [relevance, newest, active, hot] },
+          }
+        - { name: unanswered, in: query, schema: { type: boolean, default: false } }
+        - { name: bounty, in: query, schema: { type: boolean, default: false } }
         - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - {
+            name: size,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 20 },
+          }
       responses:
         '200':
           description: 检索结果分页
@@ -285,8 +304,12 @@ paths:
         - {
             name: period,
             in: query,
-            required: true,
-            schema: { type: string, enum: [daily, weekly, term] },
+            schema: { type: string, enum: [week, month, term, all], default: week },
+          }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 20 },
           }
       responses:
         '200':
@@ -313,16 +336,16 @@ paths:
   /v1/questions/{questionId}/bounty:
     get:
       tags: [Reputation]
-      summary: 查询该问题最新的悬赏
+      summary: 查询该问题最新的悬赏（无悬赏返回 204 空响应）
       parameters:
         - { name: questionId, in: path, required: true, schema: { type: integer } }
       responses:
         '200':
-          description: 最新悬赏（无悬赏时 404）
+          description: 最新悬赏
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BountyView' }
-        '404': { $ref: '#/components/responses/NotFound' }
+        '204': { description: 该问题暂无悬赏 }
     post:
       tags: [Reputation]
       summary: 发起悬赏
@@ -344,6 +367,13 @@ paths:
     get:
       tags: [Discovery]
       summary: 通知分页列表
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - {
+            name: size,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 20 },
+          }
       responses:
         '200':
           description: 通知分页
