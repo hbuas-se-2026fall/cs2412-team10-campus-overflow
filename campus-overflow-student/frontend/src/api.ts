@@ -40,9 +40,17 @@ export const api = {
     get<Page<QuestionSummary>>(`/v1/questions`, { page, ...(courseId ? { courseId } : {}) }),
   question: (id: number) => get<QuestionDetail>(`/v1/questions/${id}`),
   ask: (body: Schema<'AskQuestionRequest'>) => post<{ id: number }>('/v1/questions', body),
+  /** 编辑问题：提问者本人或课程管理者；请求体与发布一致（courseId 不参与修改）。 */
+  updateQuestion: (id: number, body: Schema<'AskQuestionRequest'>) =>
+    put<void>(`/v1/questions/${id}`, body),
   deleteQuestion: (id: number) => del(`/v1/questions/${id}`),
   answer: (questionId: number, body: string) =>
     post<{ id: number }>(`/v1/questions/${questionId}/answers`, {
+      body,
+    } satisfies Schema<'AnswerRequest'>),
+  /** 编辑回答：回答作者本人或课程管理者。 */
+  updateAnswer: (answerId: number, body: string) =>
+    put<void>(`/v1/answers/${answerId}`, {
       body,
     } satisfies Schema<'AnswerRequest'>),
   accept: (questionId: number, answerId: number) =>

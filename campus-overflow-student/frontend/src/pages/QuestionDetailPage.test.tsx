@@ -11,7 +11,9 @@ const h = vi.hoisted(() => ({
   me: null as Me | null,
   question: vi.fn(),
   related: vi.fn(),
+  deleteQuestion: vi.fn(),
   deleteAnswer: vi.fn(),
+  updateAnswer: vi.fn(),
   vote: vi.fn(),
   bounty: vi.fn(),
   accept: vi.fn(),
@@ -38,7 +40,9 @@ vi.mock('../api', () => ({
   api: {
     question: h.question,
     related: h.related,
+    deleteQuestion: h.deleteQuestion,
     deleteAnswer: h.deleteAnswer,
+    updateAnswer: h.updateAnswer,
     vote: h.vote,
     bounty: h.bounty,
     accept: h.accept,
@@ -99,11 +103,37 @@ function renderDetail() {
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/questions/4']}>
         <Routes>
+          <Route path="/questions/:id/edit" element={<div>编辑问题页</div>} />
           <Route path="/questions/:id" element={<QuestionDetailPage />} />
+          <Route path="/questions" element={<div>问题列表页</div>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   );
+}
+
+function authorDetail(overrides: Partial<QuestionDetail> = {}): QuestionDetail {
+  const base = answerDetail(false);
+  return {
+    ...base,
+    answerCount: 1,
+    permissions: { canEdit: true, canDelete: true, canAccept: true, canManage: false },
+    answers: [
+      {
+        id: 3,
+        body: '这是我自己的回答，内容足够长。',
+        bodyHtml: '<p>这是我自己的回答，内容足够长。</p>',
+        author: { id: 4, displayName: '小明', role: 'STUDENT', verified: true },
+        score: 0,
+        accepted: false,
+        myVote: 0,
+        canEdit: true,
+        createdAt: '2026-12-15T04:01:00Z',
+        comments: [],
+      },
+    ],
+    ...overrides,
+  };
 }
 
 describe('QuestionDetailPage 管理员下架回答', () => {
@@ -111,7 +141,9 @@ describe('QuestionDetailPage 管理员下架回答', () => {
     h.me = null;
     h.question.mockReset();
     h.related.mockReset();
+    h.deleteQuestion.mockReset();
     h.deleteAnswer.mockReset();
+    h.updateAnswer.mockReset();
     h.related.mockResolvedValue([]);
   });
 
@@ -153,5 +185,99 @@ describe('QuestionDetailPage 管理员下架回答', () => {
 
     expect(await screen.findByText(/违规广告/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '下架回答' })).not.toBeInTheDocument();
+  });
+});
+
+describe('QuestionDetailPage 作者自服务（编辑/删除）', () => {
+  beforeEach(() => {
+    h.me = null;
+    h.question.mockReset();
+    h.related.mockReset();
+    h.deleteQuestion.mockReset();
+    h.deleteAnswer.mockReset();
+    h.updateAnswer.mockReset();
+    h.related.mockResolvedValue([]);
+  });
+
+  it('FE-35 提问者点击「编辑问题」进入编辑页', async () => {
+    const user = userEvent.setup();
+    h.me = STUDENT;
+    h.question.mockResolvedValue(authorDetail());
+
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: '编辑问题' }));
+    expect(await screen.findByText('编辑问题页')).toBeInTheDocument();
+  });
+
+  it('FE-36 无回答时提问者可删除自己的问题，确认后调用接口并回到列表', async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    h.me = STUDENT;
+    h.question.mockResolvedValue(authorDetail({ answerCount: 0, answers: [] }));
+    h.deleteQuestion.mockResolvedValueOnce(undefined);
+
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: '删除问题' }));
+    await waitFor(() => expect(h.deleteQuestion).toHaveBeenCalledTimes(1));
+    expect(confirmSpy).toHaveBeenCalledWith('确认删除该问题？删除后普通用户不可见。');
+    expect(await screen.findByText('问题列表页')).toBeInTheDocument();
+    confirmSpy.mockRestore();
+  });
+
+  it('FE-37 已有回答时提问者的删除问题按钮禁用（与后端 QA-1009 一致）', async () => {
+    h.me = STUDENT;
+    h.question.mockResolvedValue(authorDetail());
+
+    renderDetail();
+
+    const button = await screen.findByRole('button', { name: '删除问题' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('title', '已有回答的问题不能由提问者删除');
+  });
+
+  it('FE-38 回答者可编辑自己的回答并保存', async () => {
+    const user = userEvent.setup();
+    h.me = STUDENT;
+    h.question.mockResolvedValue(authorDetail());
+    h.updateAnswer.mockResolvedValueOnce(undefined);
+
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: '编辑回答' }));
+    const editor = screen.getByLabelText('编辑回答内容');
+    await user.clear(editor);
+    await user.type(editor, '修改后的回答内容');
+    await user.click(screen.getByRole('button', { name: '保存修改' }));
+
+    await waitFor(() => expect(h.updateAnswer).toHaveBeenCalledWith(3, '修改后的回答内容'));
+  });
+
+  it('FE-39 回答者可删除自己未被采纳的回答，确认后调用接口', async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    h.me = STUDENT;
+    h.question.mockResolvedValue(authorDetail());
+    h.deleteAnswer.mockResolvedValueOnce(undefined);
+
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: '删除回答' }));
+    await waitFor(() => expect(h.deleteAnswer).toHaveBeenCalledWith(3));
+    expect(confirmSpy).toHaveBeenCalledWith('确认删除该回答？删除后普通用户不可见。');
+    confirmSpy.mockRestore();
+  });
+
+  it('FE-40 被采纳的回答对作者只显示禁用的删除按钮（与后端 QA-2004 一致）', async () => {
+    h.me = STUDENT;
+    const detail = authorDetail({ acceptedAnswerId: 3 });
+    h.question.mockResolvedValue(detail);
+
+    renderDetail();
+
+    const button = await screen.findByRole('button', { name: '删除回答' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('title', '已被采纳的回答不能由作者删除');
   });
 });
