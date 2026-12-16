@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import { AuthProvider, useAuth } from './auth';
 import { AskPage } from './pages/AskPage';
+import { EditQuestionPage } from './pages/EditQuestionPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotificationsPage } from './pages/NotificationsPage';
@@ -34,6 +35,14 @@ export function App() {
               element={
                 <RequireAuth>
                   <AskPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/questions/:id/edit"
+              element={
+                <RequireAuth>
+                  <EditQuestionPage />
                 </RequireAuth>
               }
             />
